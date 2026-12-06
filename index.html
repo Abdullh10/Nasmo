@@ -9274,19 +9274,26 @@ async function runExamIndividualSort(){
   if (!redRows.length){ toast('لا يوجد طلاب دون المستوى لإنشاء خطط فردية لهم.'); return; }
   toast('جارٍ إنشاء الخطط الفردية…');
   const allExisting = (await DB.listSubmissions({ school:State.user.school })).filter(function(s){ return s.form_type==='individualAgreement' && s.created_by===State.user.id && s.status==='draft'; });
-  let added=0, existing=0;
+  let added=0, existing=0, firstCreated=null, firstExisting=null;
   for (let i=0;i<redRows.length;i++){
     const r = redRows[i];
     const found = allExisting.find(function(s){ return (s.payload.studentName||'').trim()===r.name.trim(); });
-    if (found){ existing++; } else {
+    if (found){ existing++; if (!firstExisting) firstExisting = found; } else {
       const payload = blankData('individualAgreement');
       payload.studentName = r.name; payload.grade = r.grade||''; payload.section = r.section||'';
-      await DB.createSubmission({ form_type:'individualAgreement', school:State.user.school, created_by:State.user.id, created_by_name:State.user.full_name, payload:payload, status:'draft' });
+      if (ExamAnalysisUI.subject && payload.sessions && payload.sessions[0]) payload.sessions[0].subject = ExamAnalysisUI.subject;
+      const created = await DB.createSubmission({ form_type:'individualAgreement', school:State.user.school, created_by:State.user.id, created_by_name:State.user.full_name, payload:payload, status:'draft' });
+      if (created && !firstCreated) firstCreated = created;
       added++;
     }
   }
   if (added) invalidateAllScreenCaches();
   toast('تم إنشاء '+added+' خطة فردية جديدة'+(existing?' ('+existing+' موجودة مسبقاً)':'')+'.');
+  const firstPlan = firstCreated || firstExisting;
+  if (firstPlan && confirm('تم تجهيز الخطط الفردية ('+(added+existing)+' طالب).\nهل تريد فتح نموذج التعبئة الجماعية لتعبئة الخطط كلها مرة واحدة؟')){
+    try{ clearTimeout(_examSyncTimer); await persistExamAnalysis(); }catch(e){}
+    openEditor('individualAgreement', firstPlan);
+  }
 }
 function examPassScore(){ return ExamAnalysisUI.customPassScore != null ? ExamAnalysisUI.customPassScore : Math.round(ExamAnalysisUI.maxScore / 2); }
 function examTier(score, maxScore){
@@ -17898,6 +17905,10 @@ async function screenEditor(){
   if (studentForms.includes(EditorState.formType) && !EditorState.students.length){
     EditorState.students = await DB.listStudents({ school: EditorState.school });
   }
+  if (EditorState.formType === 'individualAgreement' && !readonly && !EditorState.batchTargets){
+    EditorState.batchTargets = await loadIndividualBatchTargets();
+    EditorState.batchSel = EditorState.batchTargets.map(function(t){ return t.id; });
+  }
   const teachers = EditorState.teachers;
   const students = EditorState.students;
   let body = '';
@@ -18231,7 +18242,7 @@ function dropdownPicker(name, options, selected, otherVal, ro){
   return (
     '<div class="dropdown-picker">' +
       '<div class="picker-row">' +
-        '<select id="'+selId+'" class="input" style="flex:1;min-width:0;" onchange="'+onchangeJs+'">' +
+        '<select id="'+selId+'" class="input" style="flex:1;min-width:0;" onchange="'+onchangeJs.replace(/"/g,'&quot;')+'">' +
           '<option value="">— اختر بنداً —</option>' +
           available.map(function(opt){ return '<option value="'+esc(opt)+'">'+esc(opt)+'</option>'; }).join('') +
           (isOtherSelected ? '' : '<option value="أخرى">أخرى…</option>') +
@@ -18284,6 +18295,126 @@ function renderIndicatorReport(d, ro, teachers){
   );
 }
 
+/* ---- التعبئة الجماعية للخطط الفردية: نموذج واحد يُطبَّق على خطط عدة طلاب ---- */
+async function loadIndividualBatchTargets(){
+  try{
+    const all = await DB.listSubmissions({ school: EditorState.school });
+    return all.filter(function(s){
+      return s.form_type==='individualAgreement' && s.created_by===State.user.id && s.id!==EditorState.id &&
+        (s.status==='draft' || s.status==='returned') && s.payload && (s.payload.studentName||'').trim();
+    }).map(function(s){
+      return { id:s.id, name:s.payload.studentName, grade:s.payload.grade||'', section:s.payload.section||'', status:s.status, sessions:(s.payload.sessions||[]).length };
+    }).sort(function(a,b){ return (a.grade+a.section+a.name).localeCompare(b.grade+b.section+b.name, 'ar'); });
+  }catch(e){ return []; }
+}
+function individualBatchCardHtml(d, teachers){
+  if (!EditorState) return '';
+  if (!d._batch) d._batch = {};
+  const b = d._batch;
+  const targets = EditorState.batchTargets || [];
+  const sel = EditorState.batchSel || [];
+  const evalOpts = WEEKLY_EVAL_RESULTS.map(function(r){ return '<option value="'+esc(r)+'"'+(b.weekEval===r?' selected':'')+'>'+esc(r)+'</option>'; }).join('');
+  const thisName = (d.studentName||'').trim() || 'هذه الخطة';
+  const targetRows = targets.map(function(t){
+    const on = sel.indexOf(t.id) > -1;
+    return '<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:13px;">' +
+      '<input type="checkbox" class="iaBatchChk" data-id="'+esc(t.id)+'"'+(on?' checked':'')+'>' +
+      '<span style="flex:1;">'+esc(t.name)+'</span>' +
+      '<span style="color:var(--muted);font-size:12px;">'+esc(t.grade||'—')+(t.section?' / '+esc(t.section):'')+(t.status==='returned'?' · معادة':'')+'</span>' +
+    '</label>';
+  }).join('');
+  const listHtml = targets.length
+    ? ('<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">' +
+        '<b style="font-size:13px;flex:1;">الخطط الفردية المستهدفة</b>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-action="iaBatchSelAll" style="font-size:12px;">تحديد الكل</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-action="iaBatchSelNone" style="font-size:12px;">إلغاء التحديد</button>' +
+      '</div>' +
+      '<div style="max-height:240px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:4px;background:var(--surface);">' +
+        '<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;font-size:13px;opacity:.8;"><input type="checkbox" checked disabled><span style="flex:1;">'+esc(thisName)+'</span><span style="color:var(--muted);font-size:12px;">الخطة الحالية</span></label>' +
+        targetRows +
+      '</div>')
+    : '<div class="upload-note" style="margin:0;">لا توجد خطط فردية أخرى (مسودة أو معادة) باسمك. أنشئها من «تحليل الاختبار» ← «إضافة للخطط الفردية» لتظهر هنا.</div>';
+  return (
+    '<div class="session-card" style="background:color-mix(in srgb,var(--primary) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--primary) 22%,transparent);margin-bottom:16px;">' +
+      '<div class="session-head"><span class="ttl" style="color:var(--primary);">'+ic('zap')+' تعبئة جماعية — تُطبَّق على الخطط الفردية المحددة</span></div>' +
+      '<div style="font-size:12px;color:var(--muted);margin-bottom:12px;">عبّئ جلسة المتابعة مرة واحدة، ثم اضغط «تطبيق» لتُضاف إلى خطة هذا الطالب وخطط الطلاب المحددين أدناه. تُعبَّأ آخر جلسة فارغة في كل خطة، وإلا تُضاف جلسة جديدة. الحقول الفارغة لا تُطبَّق.</div>' +
+      '<div class="field-grid cols-2">' +
+        teacherSelectHtml('اسم المعلم','_batch.teacher',b.teacher,teachers,false) +
+        inputField('المادة','_batch.subject',b.subject,{}) +
+      '</div>' +
+      inputField('التاريخ','_batch.date',b.date,{type:'date'}) +
+      '<div class="field"><label>الإجراءات/الأدوات المطبقة</label>' + dropdownPicker('_batch.notesItems', INDIVIDUAL_NOTES_OPTIONS, b.notesItems, b.notesOther, false) + '</div>' +
+      '<div class="field" data-weekeval-wrap><label>نتيجة تقويم الأسبوع</label>' +
+        '<select class="input" data-field="_batch.weekEval" data-action="weekEvalChange" style="margin-top:4px;"><option value="">— اختر النتيجة —</option>'+evalOpts+'</select>' +
+        '<textarea class="input" data-field="_batch.notes" rows="2" style="margin-top:6px;'+(b.weekEval==='أخرى'?'':'display:none;')+'" placeholder="اكتب نتيجة التقويم بحرية…">'+esc(b.notes||'')+'</textarea>' +
+      '</div>' +
+      inputField('الخطوات المقترحة من ولي أمر الطالب','_batch.parentSuggested',b.parentSuggested,{type:'textarea'}) +
+      '<div class="field"><label>توقيع المعلم (اختياري — يُطبَّق على جلسة كل خطة)</label>' + buildSignaturePad('_batchSig', null, false) + '</div>' +
+      listHtml +
+      '<button class="btn btn-primary" data-action="applyBatchIndividual" style="margin-top:10px;width:100%;">'+ic('check')+' <span class="ia-batch-label">تطبيق على '+(sel.length+1)+' خطة فردية</span></button>' +
+    '</div>'
+  );
+}
+function _iaSessionIsEmpty(s){
+  return !s || (!(s.subject||'').trim() && !(s.notesItems||[]).length && !s.weekEval && !(s.notes||'').trim() && !s.sig && !(s.evidenceFiles||[]).length);
+}
+function _iaApplyBatchToPayload(payload, b, sig){
+  if (!Array.isArray(payload.sessions)) payload.sessions = [];
+  let target = payload.sessions[payload.sessions.length-1];
+  if (!_iaSessionIsEmpty(target) || !target){ target = blankSession(); payload.sessions.push(target); }
+  if ((b.teacher||'').trim()){ target.teacher = b.teacher; target.teacher_id = b.teacher_id || null; }
+  if ((b.subject||'').trim()) target.subject = b.subject;
+  if (b.date) target.date = b.date;
+  if ((b.notesItems||[]).length){ target.notesItems = b.notesItems.slice(); target.notesOther = b.notesOther || ''; }
+  if (b.weekEval){ target.weekEval = b.weekEval; target.notes = b.weekEval==='أخرى' ? (b.notes||'') : ''; }
+  if (sig) target.sig = sig;
+  if ((b.parentSuggested||'').trim()) payload.parentSuggested = b.parentSuggested;
+  delete payload._batch;
+  return payload;
+}
+async function _iaFetchFresh(id){
+  if (isRemote()){
+    const rows = await remoteFetch('submissions?id=eq.'+encodeURIComponent(id)+'&school=eq.'+encodeURIComponent(EditorState.school), { timeout:15000 });
+    return (rows && rows[0]) || null;
+  }
+  return await DB.getSubmission(id);
+}
+async function applyIndividualBatch(btn){
+  const b = Object.assign({}, EditorState.data._batch || {});
+  const pad = Pads['pad__batchSig'];
+  let sig = (pad && !pad.isEmpty()) ? pad.toDataUrl() : null;
+  const hasAny = (b.teacher||'').trim() || (b.subject||'').trim() || b.date || (b.notesItems||[]).length || b.weekEval || (b.parentSuggested||'').trim() || sig;
+  if (!hasAny){ toast('لم تُعبّئ أي حقل للتطبيق الجماعي.'); return; }
+  const ids = (EditorState.batchSel || []).slice();
+  if (!confirm('سيتم تطبيق القيم على '+(ids.length+1)+' خطة فردية (هذه الخطة'+(ids.length?' + '+ids.length+' خطة أخرى':'')+'). متابعة؟')) return;
+  btn.disabled = true;
+  try{
+    /* احتفظ بتوقيعات الجلسات المرسومة حالياً قبل إعادة الرسم */
+    (EditorState.data.sessions||[]).forEach(function(sess, i){
+      const sp = Pads['pad_sessions.'+i];
+      if (sp && !sp.isEmpty()) sess.sig = sp.toDataUrl();
+    });
+    toast('جارٍ التطبيق على الخطط…');
+    if (sig && isRemote()) sig = await uploadSignatureToStorage(sig);
+    let ok = 0, failed = 0;
+    for (let i=0;i<ids.length;i++){
+      try{
+        const sub = await _iaFetchFresh(ids[i]);
+        if (!sub || sub.form_type!=='individualAgreement' || (sub.status!=='draft' && sub.status!=='returned')){ failed++; continue; }
+        const payload = _iaApplyBatchToPayload(JSON.parse(JSON.stringify(sub.payload||{})), b, sig);
+        await DB.updateSubmission(sub.id, { payload: payload });
+        ok++;
+      }catch(e){ failed++; }
+    }
+    _iaApplyBatchToPayload(EditorState.data, b, sig);
+    EditorState.data._batch = {};
+    EditorState.batchTargets = null; /* يُعاد تحميلها لتعكس الحالة الحالية */
+    invalidateAllScreenCaches();
+    toast('تم التطبيق على '+(ok+1)+' خطة فردية'+(failed?' (تعذّر تحديث '+failed+')':'')+'. احفظ هذه الخطة لتثبيت تعديلاتها.');
+    render(); bindEditor();
+  }catch(e){ toast(arabicError(e)); btn.disabled = false; }
+}
+
 function renderIndividualAgreement(d, ro, teachers, students){
   const sessions = d.sessions.map(function(s,i){
     return (
@@ -18334,6 +18465,7 @@ function renderIndividualAgreement(d, ro, teachers, students){
         : studentSelectHtml('اسم الطالب','studentName',d.studentName,students,false));
   return (
     studentBlock +
+    (ro ? '' : individualBatchCardHtml(d, teachers)) +
     '<div class="upload-note">انطلاقًا من حرص المدرسة على دعم تحصيل الطلاب، أُدرج الطالب أعلاه في الخطة الفردية. تُسجَّل أدناه جلسات المتابعة الأسبوعية لكل معلم على حدة.</div>' +
     '<div class="block-title"><span class="dot"></span> جلسات المتابعة الأسبوعية</div>' +
     sessions + (ro?'':'<button class="add-row-btn" data-action="addRow" data-list="sessions">+ إضافة جلسة متابعة أسبوعية</button>') +
@@ -18988,6 +19120,30 @@ function bindEditor(){
     });
     render(); bindEditor();
   });
+  document.querySelectorAll('.iaBatchChk').forEach(function(el){
+    el.addEventListener('change', function(){
+      const id = el.getAttribute('data-id');
+      const arr = (EditorState.batchSel || []).filter(function(x){ return x!==id; });
+      if (el.checked) arr.push(id);
+      EditorState.batchSel = arr;
+      const lbl = document.querySelector('.ia-batch-label');
+      if (lbl) lbl.textContent = 'تطبيق على '+(arr.length+1)+' خطة فردية';
+    });
+  });
+  const _iaSelAll = document.querySelector('[data-action="iaBatchSelAll"]');
+  if (_iaSelAll) _iaSelAll.addEventListener('click', function(){
+    EditorState.batchSel = (EditorState.batchTargets||[]).map(function(t){ return t.id; });
+    document.querySelectorAll('.iaBatchChk').forEach(function(c){ c.checked = true; });
+    const lbl = document.querySelector('.ia-batch-label'); if (lbl) lbl.textContent = 'تطبيق على '+(EditorState.batchSel.length+1)+' خطة فردية';
+  });
+  const _iaSelNone = document.querySelector('[data-action="iaBatchSelNone"]');
+  if (_iaSelNone) _iaSelNone.addEventListener('click', function(){
+    EditorState.batchSel = [];
+    document.querySelectorAll('.iaBatchChk').forEach(function(c){ c.checked = false; });
+    const lbl = document.querySelector('.ia-batch-label'); if (lbl) lbl.textContent = 'تطبيق على 1 خطة فردية';
+  });
+  const _iaApplyBtn = document.querySelector('[data-action="applyBatchIndividual"]');
+  if (_iaApplyBtn) _iaApplyBtn.addEventListener('click', function(){ applyIndividualBatch(_iaApplyBtn); });
   document.querySelectorAll('[data-action="gpOpinionSel"]').forEach(function(sel){
     sel.addEventListener('change', function(){
       var ta = sel.parentElement && sel.parentElement.querySelector('textarea');
@@ -19118,7 +19274,7 @@ async function persistEditor(targetStatus){
 
   if (Array.isArray(EditorState.data.sessions)){
     EditorState.data.sessions.forEach(function(sess, i){
-      const sp = Pads['sessions.'+i];
+      const sp = Pads['pad_sessions.'+i];
       if (sp && !sp.isEmpty()) sess.sig = sp.toDataUrl();
     });
   }
@@ -19139,6 +19295,7 @@ async function persistEditor(targetStatus){
     await Promise.all(_sigJobs);
   }catch(sigErr){ toast('تعذّر رفع التوقيع: ' + (sigErr.message||'')); return; }
 
+  if (EditorState.formType === 'individualAgreement') delete EditorState.data._batch;
   const payload = {
     form_type: EditorState.formType, school: EditorState.school,
     created_by: EditorState.createdBy, created_by_name: EditorState.createdByName,
