@@ -18304,7 +18304,9 @@ function renderIndividualBatchForm(d, teachers){
     '</div>' +
     '<div class="block-title"><span class="dot"></span> الخطوات المقترحة من ولي أمر الطالب</div>' +
     inputField('','_batch.parentSuggested', b.parentSuggested, {type:'textarea'}) +
-    '<div class="upload-note">نظرًا لعدم امتلاك ولي الأمر حسابًا في النظام: يُرجى طباعة نموذج كل طالب بعد الاعتماد للحصول على توقيع ولي الأمر يدويًا.</div>'
+    '<div class="upload-note">نظرًا لعدم امتلاك ولي الأمر حسابًا في النظام: يُرجى طباعة نموذج كل طالب بعد الاعتماد للحصول على توقيع ولي الأمر يدويًا.</div>' +
+    _formEvidenceSectionHtml(d, false) +
+    '<div style="font-size:12px;color:var(--muted);margin-top:-6px;">تُرفق هذه الشواهد بخطة كل طالب في القائمة.</div>'
   );
 }
 function openIndividualBatchFromExam(){
@@ -18359,6 +18361,11 @@ async function persistIndividualBatch(targetStatus){
       if (st.student_id) payload.student_id = st.student_id;
       if (!existing) payload.sessions = [];
       _iaApplyBatchToPayload(payload, b, b.sig || null);
+      if ((d.evidenceFiles||[]).length){
+        const have = (payload.evidenceFiles||[]).map(function(f){ return f && f.url; });
+        payload.evidenceFiles = (payload.evidenceFiles||[]).concat(d.evidenceFiles.filter(function(f){ return have.indexOf(f.url)===-1; }).map(function(f){ return Object.assign({}, f); }));
+      }
+      if (d.oneDriveLink) payload.oneDriveLink = d.oneDriveLink;
       const row = {
         form_type:'individualAgreement', school:EditorState.school, created_by:State.user.id, created_by_name:State.user.full_name,
         community_id: State.user.community_id || null, payload: payload, status: targetStatus,
