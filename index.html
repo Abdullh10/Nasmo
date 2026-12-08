@@ -469,6 +469,38 @@ table.list tr:hover td{ background:var(--surface-2); }
 .add-row-btn{ font-size:12.5px; font-weight:700; color:var(--teal-dark); background:#EAF6F5; border:1px dashed var(--teal); padding:7px 14px; border-radius:8px; }
 
 .session-card{ border:1.5px solid var(--border); border-radius:10px; padding:14px; margin-bottom:12px; background:var(--surface-2); position:relative; }
+/* نموذج الزيارة الفنية وفق ضوابط الاعتماد المدرسي */
+.tv-domain{ margin:18px 0 8px; padding:8px 14px; border-radius:8px; background:color-mix(in srgb, var(--navy) 10%, transparent); color:var(--navy-2); font-weight:800; font-size:14.5px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.tv-domain .tv-dcount{ font-size:12px; font-weight:600; color:var(--muted); }
+.tv-item{ border:1.5px solid var(--border); border-radius:10px; padding:12px 14px; margin-bottom:10px; background:var(--surface-2); break-inside:avoid; }
+.tv-item.lv-excellent{ border-color:#16A34A; }
+.tv-item.lv-achieved{ border-color:#2563EB; }
+.tv-item.lv-improve{ border-color:#D97706; }
+.tv-item-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+.tv-item-title{ font-weight:700; font-size:13.5px; color:var(--text); }
+.tv-item-title .n{ color:var(--muted); font-weight:600; margin-left:4px; }
+.tv-btns{ display:flex; gap:6px; flex-wrap:wrap; }
+.tv-btn{ border:1.5px solid var(--border-strong); background:var(--surface,#fff); color:var(--text); border-radius:999px; padding:6px 14px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; transition:all .15s; }
+.tv-btn:hover{ transform:translateY(-1px); }
+.tv-btn.excellent.on{ background:#16A34A; border-color:#16A34A; color:#fff; }
+.tv-btn.achieved.on{ background:#2563EB; border-color:#2563EB; color:#fff; }
+.tv-btn.improve.on{ background:#D97706; border-color:#D97706; color:#fff; }
+.tv-btn.excellent:not(.on){ color:#15803D; } .tv-btn.achieved:not(.on){ color:#1D4ED8; } .tv-btn.improve:not(.on){ color:#B45309; }
+.tv-detail{ margin-top:10px; font-size:12.8px; line-height:1.9; }
+.tv-detail .lbl{ font-weight:700; color:var(--muted); margin-left:4px; }
+.tv-detail .rec{ margin-top:4px; padding:6px 10px; border-radius:6px; background:color-mix(in srgb, #16A34A 9%, transparent); }
+.tv-item.lv-improve .tv-detail .rec{ background:color-mix(in srgb, #D97706 10%, transparent); }
+.tv-opts{ margin-top:8px; display:flex; flex-direction:column; gap:6px; }
+.tv-opt{ text-align:right; border:1.5px dashed color-mix(in srgb, #D97706 55%, transparent); background:transparent; color:var(--text); border-radius:8px; padding:7px 10px; font-size:12.5px; cursor:pointer; font-family:inherit; }
+.tv-opt.on{ border-style:solid; border-color:#D97706; background:color-mix(in srgb, #D97706 14%, transparent); font-weight:700; }
+.tv-hint{ font-size:12px; color:#B45309; margin-top:6px; font-weight:600; }
+.tv-summary{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin:10px 0 6px; }
+.tv-stat{ border:1.5px solid var(--border); border-radius:10px; padding:10px; text-align:center; background:var(--surface-2); }
+.tv-stat .v{ font-size:22px; font-weight:800; }
+.tv-stat .k{ font-size:12px; color:var(--muted); font-weight:600; }
+.tv-progress{ height:8px; border-radius:99px; background:var(--border); overflow:hidden; margin:4px 0 12px; }
+.tv-progress > span{ display:block; height:100%; background:var(--teal,#0E7C7B); }
+.tv-list{ margin:0; padding-right:20px; font-size:13px; line-height:1.9; }
 .session-card .session-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
 .session-card .session-head .ttl{ font-weight:700; font-size:13px; color:var(--navy-2); }
 .session-card .session-head .rmv{ background:none; border:none; color:var(--danger); font-size:12.5px; font-weight:600; padding:2px 6px; }
@@ -3216,7 +3248,8 @@ const FORM_DEFS = [
   { id:'peerObservation', no:8, title:'الزيارة الصفية التبادلية', desc:'توثيق ملاحظة معلم زميل لحصة معلم آخر، وأبرز نقاط القوة وفرص التحسين والمتابعة.', icon:'👀', color:'#9D174D', source:false, teacherAccess:true },
   { id:'behavioralPlan', no:9, title:'الخطة العلاجية السلوكية', desc:'تسجيل السلوكيات المستهدفة لدى الطلاب، وتحليل أسبابها المحتملة، واستراتيجيات التدخل والمتابعة وإشعار ولي الأمر.', icon:'🧩', color:'#C2410C', source:false, teacherAccess:true },
   { id:'teacherInitiative', no:10, title:'توثيق مبادرة تعليمية', desc:'توثيق مبادرات المعلم التعليمية مع الشواهد وإرسالها للمدير للاعتماد الرسمي.', icon:'💡', color:'#0F766E', source:false, teacherAccess:false },
-  { id:'demoLessonEval', no:11, title:'تقييم الحصة التوضيحية', desc:'تقييم أداء المعلم أثناء الحصة التوضيحية وفق محاور الأداء التدريسي، مع رصد نقاط القوة ومجالات التطوير.', icon:'⭐', color:'#1D4ED8', source:false, teacherAccess:true }
+  { id:'demoLessonEval', no:11, title:'تقييم الحصة التوضيحية', desc:'تقييم أداء المعلم أثناء الحصة التوضيحية وفق محاور الأداء التدريسي، مع رصد نقاط القوة ومجالات التطوير.', icon:'⭐', color:'#1D4ED8', source:false, teacherAccess:true },
+  { id:'techVisit', no:12, title:'الزيارة الفنية للحصص الدراسية وفق ضوابط الاعتماد المدرسي', desc:'زيارة فنية يقيّم فيها المعلم الزائر حصة المعلم المُزار وفق بنود بطاقة الزيارة الصفية (مميز / حقق الهدف / فرصة للتحسين) مع توصيات تلقائية.', icon:'✅', color:'#15803D', source:true, teacherAccess:true }
 ];
 
 const INITIATIVE_TYPES = [
@@ -3384,7 +3417,7 @@ let NotifUI = { open:false, compose:false };
 let SiteSettings = { program_title:'منصة رافد للتحصيل الدراسي', program_subtitle:'والتطوير المهني', academic_year:'', schools:[] };
 const NOTIF_TYPE_LABEL = { meeting:'تذكير اجتماع', submission:'تسليم عمل', demo:'حصة توضيحية', general:'عام' };
 const PENDING_KIND_LABEL = { submission:'نموذج بانتظار الاعتماد', task:'مهمة بانتظار التقييم', goal:'هدف بانتظار التقييم', practice:'ممارسة بانتظار الاعتماد' };
-const FORM_ICONS = { groupPlan:'users', indicatorReport:'bar-chart-3', individualAgreement:'file-text', modelLesson:'monitor', plcMeetingMinutes:'clipboard-list', motivationInitiative:'award', plcSelfEval:'target', peerObservation:'school', behavioralPlan:'user', teacherInitiative:'lightbulb', demoLessonEval:'star' };
+const FORM_ICONS = { groupPlan:'users', indicatorReport:'bar-chart-3', individualAgreement:'file-text', modelLesson:'monitor', plcMeetingMinutes:'clipboard-list', motivationInitiative:'award', plcSelfEval:'target', peerObservation:'school', behavioralPlan:'user', teacherInitiative:'lightbulb', demoLessonEval:'star', techVisit:'circle-check' };
 const LOGOUT_SVG = ic('log-out','si-flip');
 const PERSON_SVG = ic('user');
 const BELL_SVG = ic('bell');
@@ -3993,6 +4026,7 @@ function blankData(formType){
     case 'peerObservation': return { school:State.user.school, observerName:State.user.full_name, observedTeacher:'', subject:'', date:today, lessonTopic:'', observedPractice:'', strengths:['',''], improvements:['',''], followUp:'' };
     case 'behavioralPlan': return { school:State.user.school, grade:'', section:'', date:today, parentNotified:'لا', behaviorStudents:[ blankBehaviorRow() ], teacherOpinion:'' };
     case 'teacherInitiative': return { initiativeTitle:'', initiativeType:'', targetGroup:'', estimatedBeneficiaries:'', executionDate:today, description:'', evidenceType:'description', evidenceContent:'', expectedOutcome:'' };
+    case 'techVisit': return { school:State.user.school, observerName:State.user.full_name, observedTeacher:'', subject:'', date:today, period:'', grade:'', section:'', lessonTopic:'', ratings:{}, notes:'' };
     case 'demoLessonEval': return { school:State.user.school, plc:'', day:'', date:today, period:'', teacher:'', subject:'', lessonTopic:'', objectives:'', criteria:DEMO_LESSON_CRITERIA_DEFAULT.map(function(item){ return { item:item, rating:'', notes:'' }; }), strengths:['',''], developments:['',''], recommendations:'', evaluatorName:State.user.full_name };
   }
   return {};
@@ -6030,7 +6064,7 @@ function visitScheduleTableHtml(sch, opts){
   const currentUserId = opts.userId || null;
   const rowsHtml = (sch.rows||[]).map(function(r){
     const canDoc = currentUserId && r.visitingTeacherId === currentUserId;
-    const rowDataAttr = canDoc ? ' data-row="'+esc(JSON.stringify({ observerName: r.visitingTeacherName||'', observedTeacher: r.visitedTeacherName||'', date: r.date||'' }))+'"' : '';
+    const rowDataAttr = canDoc ? ' data-row="'+esc(JSON.stringify({ observerName: r.visitingTeacherName||'', observedTeacher: r.visitedTeacherName||'', date: r.date||'', period: r.period||'', grade: r.grade||'', section: r.section||'' }))+'"' : '';
     return (
       '<tr>' +
         '<td>'+esc(r.day||'—')+'</td>' +
@@ -6040,7 +6074,7 @@ function visitScheduleTableHtml(sch, opts){
         '<td>'+esc(r.section||'—')+'</td>' +
         '<td>'+esc(r.visitingTeacherName||'—')+'</td>' +
         '<td>'+esc(r.visitedTeacherName||'—')+'</td>' +
-        (currentUserId ? '<td>'+(canDoc ? '<button class="btn btn-primary btn-sm" data-action="startPeerObsFromVisit"'+rowDataAttr+'>'+ic('pencil')+' توثيق</button>' : '')+'</td>' : '') +
+        (currentUserId ? '<td>'+(canDoc ? '<button class="btn btn-primary btn-sm" data-action="startPeerObsFromVisit"'+rowDataAttr+'>'+ic('pencil')+' توثيق</button> <button class="btn btn-ghost btn-sm" data-action="startTechVisitFromVisit"'+rowDataAttr+'>'+ic('circle-check')+' زيارة فنية</button>' : '')+'</td>' : '') +
       '</tr>'
     );
   }).join('');
@@ -17865,7 +17899,7 @@ async function screenEditor(){
   const def = formDef(EditorState.formType);
   const isPrivileged = State.user.role === 'admin' || State.user.role === 'super_admin';
   const readonly = !isPrivileged && (EditorState.status === 'pending' || EditorState.status === 'approved');
-  const teacherForms = ['individualAgreement','modelLesson','plcMeetingMinutes','indicatorReport','peerObservation','demoLessonEval'];
+  const teacherForms = ['individualAgreement','modelLesson','plcMeetingMinutes','indicatorReport','peerObservation','demoLessonEval','techVisit'];
   if (teacherForms.includes(EditorState.formType) && !EditorState.teachers.length){
     EditorState.teachers = (await DB.listUsers({ school: EditorState.school })).filter(function(u){
       if (u.role !== 'teacher' && u.role !== 'coordinator') return false;
@@ -17894,6 +17928,7 @@ async function screenEditor(){
     case 'behavioralPlan': body = renderBehavioralPlan(EditorState.data, readonly, students); break;
     case 'teacherInitiative': body = renderTeacherInitiative(EditorState.data, readonly); break;
     case 'demoLessonEval': body = renderDemoLessonEval(EditorState.data, readonly, teachers); break;
+    case 'techVisit': body = renderTechVisit(EditorState.data, readonly, teachers); break;
   }
 
   const returnBox = EditorState.status==='returned' && EditorState.returnComment
@@ -18843,6 +18878,311 @@ function renderDemoLessonEval(d, ro, teachers){
   );
 }
 
+
+/* ---------------------- نموذج (12): الزيارة الفنية للحصص الدراسية وفق ضوابط الاعتماد المدرسي ----------------------
+   يختار المعلم الزائر لكل عنصر أحد التقديرات الثلاثة (مميز / حقق الهدف / فرصة للتحسين)،
+   فيظهر مؤشر الأداء والتوصية تلقائيًا كما وردت في بطاقة الزيارة الصفية المعتمدة. */
+/* بنود بطاقة الزيارة الصفية المعتمدة (إدارة التعليم العام بالجبيل) كما وردت نصًا */
+const TECH_VISIT_RUBRIC = [
+  { id:'planning', title:'التخطيط للتدريس', items:[
+    { id:'p1', title:'الإعداد للخطة والدرس',
+      excellent:{ ind:'الإعداد مكتمل بطريقة مميزة وبجهد ذاتي من المعلم وموافق للخطة.', rec:'تميزكم في الإعداد له بالغ الأثر في تنظيم مجريات التدريس.' },
+      achieved:{ ind:'الإعداد مكتمل وموافق للخطة.', rec:'' },
+      improve:[
+        { ind:'الإعداد مكتمل وغير موافق للخطة.', rec:'الالتزام بالخطة الفصلية، تمكن المعلم من إعطاء كل درس حقه.' },
+        { ind:'الإعداد غير مكتمل العناصر.', rec:'بناء الإعداد واستكمال جميع عناصره تمكن المعلم من التخطيط الجيد.' },
+        { ind:'لم يتم إعداد الدرس.', rec:'إعداد الدرس هو خطة منظمة مقصودة يسير عليها المعلم مع طلابه من أجل تحقيق أهداف التعلم.' }
+      ] },
+    { id:'p2', title:'تحديد الأهداف وشموليتها',
+      excellent:{ ind:'الأهداف محددة، وشاملة، وتراعي مهارات التفكير العليا، ويمكن قياسها', rec:'تميزكم في تحديد أهدافكم وشموليتها ومراعاتها لمهارات التفكير العليا انعكس إيجابا على عملية التعلم ورفع مستوى التمكن لدى الطلاب.' },
+      achieved:{ ind:'الأهداف محددة وشاملة ويمكن قياسها.', rec:'' },
+      improve:[
+        { ind:'الأهداف محددة و شاملة، ولا يمكن قياسها.', rec:'قابلية القياس للأهداف شرط أساسي في بناء هدف صحيح، يؤدي إلى النتائج المرجوة من عملية التعلم.' },
+        { ind:'الأهداف محددة وغير شاملة.', rec:'شمولية الأهداف لجميع عناصر الدرس يجعل من الدرس كتلة واحده يمارسها الطالب ويبني عليها تعلمه اللاحق.' },
+        { ind:'الأهداف غير موجودة', rec:'وجود الأهداف التعليمة هي الخطوة الأساسية لما سيقدم في الحصة وفي ضوئها يبني المعلم خطة سير الحصة.' }
+      ] },
+    { id:'p3', title:'تحديد الاستراتيجيات المطبقة ومناسبتها',
+      excellent:{ ind:'استراتيجيات التدريس محددة، ومبتكرة، ومناسبة للدرس، ويمكن تنفيذها.', rec:'تميزكم واهتمامكم بالتنوع والابتكار في استراتيجيات التعلم انعكس إيجابا على المتعة والجودة في عملية التعلم.' },
+      achieved:{ ind:'استراتيجيات التدريس محددة، ومناسبة للدرس، ويمكن تنفيذها.', rec:'' },
+      improve:[
+        { ind:'استراتيجيات التدريس محددة، وغير مناسبة للدرس.', rec:'انتقاء استراتيجيات التدريس أثناء الإعداد تمكن المعلم من تحديد الأدوار والمهام التي يقوم بها المعلم والمتعلم من أجل تحقيق أهداف الدرس، وتساعد في انتقاء الوسائل التعليمية المناسبة.' },
+        { ind:'استراتيجيات التدريس غير محددة.', rec:'تحديد استراتيجيات التدريس أثناء الإعداد تمكن المعلم من تحديد الأدوار والمهام التي يقوم بها المعلم والمتعلم من أجل تحقيق أهداف الدرس، وتساعد في انتقاء الوسائل التعليمية المناسبة.' }
+      ] }
+  ]},
+  { id:'procedures', title:'إجراءات وأنشطة الدرس', items:[
+    { id:'a1', title:'تهيئة المناسبة',
+      excellent:{ ind:'مرتبطة بالدرس وزمنها ومناسب ومثيرة للتفكير ومشوقة', rec:'تميزكم في تقديم التهيئة كان له الأثر في إثارة دافعية الطلاب.' },
+      achieved:{ ind:'مرتبطة بالدرس وذات زمن مناسب.', rec:'' },
+      improve:[
+        { ind:'مرتبطة بالدرس وذات زمن غير مناسب.', rec:'الوقت المناسب للتهيئة يحقق الهدف المرجو منها.' },
+        { ind:'غير مرتبطة بالدرس', rec:'ارتباط التهيئة بالدرس يثير دافعية الطلاب للتعلم.' },
+        { ind:'لا يوجد تهيئة', rec:'وجود التهيئة يسهم في بناء تعلم منظم.' }
+      ] },
+    { id:'a2', title:'أهداف الدرس',
+      excellent:{ ind:'الأهداف معروضة وقابلة للتنفيذ وتم مناقشتها.', rec:'تميزكم في عرض الأهداف ومناقشتها ساهم في توجيه الجهد وزيادة الدافعية.' },
+      achieved:{ ind:'الأهداف معروضة وقابلة للتنفيذ.', rec:'' },
+      improve:[
+        { ind:'الأهداف معروضة.', rec:'مناسبة الأهداف يسهم في بناء معرفة الطلاب لمفاهيم الدرس.' },
+        { ind:'الأهداف غير معروضة.', rec:'معرفة الطلاب بأهداف الدرس يزيد من فرص التعلم وتوجيه الجهود.' }
+      ] },
+    { id:'a3', title:'طريقة التدريس وملاءمتها لتحقيق الأهداف',
+      excellent:{ ind:'مناسبة للدرس ومنفذة بشكل يراعي بيئة التعلم ومشوقة.', rec:'تميزكم في اختيار طريقة التدريس المناسبة ساهم في تحقيق الأهداف.' },
+      achieved:{ ind:'مناسبة للدرس ومنفذة بشكل يراعي بيئة التعلم.', rec:'' },
+      improve:[
+        { ind:'مناسبة للدرس ومنفذة بشكل لا يراعي بيئة التعلم.', rec:'مراعاة بيئة التعلم عند اختيار طريقة التدريس يسهم في تحقيق الأهداف.' },
+        { ind:'غير مناسبة للدرس.', rec:'اختيار طريقة التدريس المناسبة يحقق أهداف الدرس.' }
+      ] },
+    { id:'a4', title:'العلاقة بين الدرس والبيئة المحيطة',
+      excellent:{ ind:'توظيف البيئة المحيطة بما يناسب مفاهيم الدرس وربطها بحياة المتعلم.', rec:'تميزكم في توظيف البيئة المحيطة في مفاهيم الدرس وربطها بحياة المتعلم ساهم في بقاء أثر التعلم.' },
+      achieved:{ ind:'توظيف البيئة المحيطة بما يناسب مفاهيم الدرس.', rec:'' },
+      improve:[
+        { ind:'عدم توظيف البيئة المحيطة بما يناسب مفاهيم الدرس.', rec:'الاستفادة من البيئة المحيطة يسهم في بقاء أثر التعلم.' }
+      ] },
+    { id:'a5', title:'فاعلية الوسيلة في تحقيق أهداف التعلم',
+      excellent:{ ind:'مناسبة للموقف التعليمي وسليمة من الأخطاء ومرتبطة بالدرس ومشوقة.', rec:'تميزكم في اختيار الوسيلة المناسبة للدرس كان له الأثر في بقاء أثر التعلم.' },
+      achieved:{ ind:'مناسبة للموقف التعليمي وسليمة من الأخطاء ومرتبطة بالدرس.', rec:'' },
+      improve:[
+        { ind:'الوسيلة غير مناسبة للموقف التعليمي.', rec:'الوسيلة المناسبة للدرس تسهم في بناء التعلم.' },
+        { ind:'لا يوجد وسيلة تعليمية.', rec:'وجود الوسيلة المناسبة للدرس ضرورة لبناء التعلم.' }
+      ] },
+    { id:'a6', title:'فاعلية الأنشطة الصفية ودور الطلاب في تنفيذها',
+      excellent:{ ind:'أنشطة صفية منفذة من خلال تفاعل معظم الطلاب الإيجابي وتعزز من تعلم الأقران.', rec:'تميزكم مع طلابكم وتعزيز التفاعل الإيجابي وتعلم الأقران ساهم في فاعلية الأنشطة وتحقيق أهداف الدرس.' },
+      achieved:{ ind:'أنشطة صفية منفذة من خلال تفاعل معظم الطلاب الإيجابي.', rec:'' },
+      improve:[
+        { ind:'أنشطة صفية منفذة من خلال تفاعل بعض الطلاب.', rec:'تفعيل دور جميع الطلاب في تنفيذ أنشطة الدرس يسهم في تنمية قدرات المتعلم وتحقيق الأهداف.' },
+        { ind:'أنشطة صفية غير فاعلة.', rec:'فاعلية الطالب في تنفيذ الأنشطة تنعكس إيجاباً على أدائه وتسهم في تحقيق الأهداف.' }
+      ] },
+    { id:'a7', title:'مراعاة الفروق الفردية بين الطلاب',
+      excellent:{ ind:'أساليب التدريس منوعة، ومستويات الأسئلة الصفية متمايزة ويتم تقديم الدعم المناسب لجميع فئات الطلاب والعناية بالطلاب لأكثر احتياجاً.', rec:'تميزكم في مراعاة الفروق الفردية أثناء التدريس وتقديم الدعم اللازم لجميع فئات الطلاب حقق العدل في فرص التعلم وحقق الأهداف.' },
+      achieved:{ ind:'أساليب التدريس منوعة، ومستويات الأسئلة الصفية متمايزة ويتم تقديم الدعم المناسب لجميع فئات الطلاب', rec:'' },
+      improve:[
+        { ind:'أساليب التدريس منوعة، ولم يتم تقديم الدعم المناسب لجميع الطلاب.', rec:'تقديم الدعم المناسب لجميع فئات الطلاب يسهم في تحقيق العدل في فرص التعلم ويحقق أهدافه.' },
+        { ind:'لا يوجد تنويع في أساليب التدريس.', rec:'التنويع في أساليب التدريس يسهم في مشاركة جميع الطلاب في عملية التعلم وتحقيق أهدافه' }
+      ] },
+    { id:'a8', title:'إغلاق الدرس',
+      excellent:{ ind:'إغلاق الدرس مرتبط بالأفكار الرئيسة وبزمن مناسب ومحدد المهام (واجب ، مشروع ، ..........) ويعزز مهارة البحث والاستقصاء.', rec:'تميزكم في إغلاق الدرس ساهم في إبراز وربط الأفكار الرئيسة للمتعلم.' },
+      achieved:{ ind:'إغلاق الدرس مرتبط بالأفكار الرئيسة وبزمن مناسب ومحدد المهام', rec:'' },
+      improve:[
+        { ind:'إغلاق الدرس مرتبط بالأفكار الرئيسة وبزمن مناسب وغير محدد المهام', rec:'تحديد المهام المطلوبة من المتعلم يسهم في تكامل بناء المعرفة.' },
+        { ind:'إغلاق الدرس مرتبط بالأفكار الرئيسة بزمن غير مناسب', rec:'تحديد الزمن المناسب لإغلاق الدرس يسهم في تنظيم إجراءات التعلم.' },
+        { ind:'إغلاق الدرس غير مرتبط بالأفكار الرئيسة', rec:'ربط الأفكار الرئيسة للدرس يسهم في تنظيم وتسلسل المعرفة.' },
+        { ind:'لا يوجد إغلاق للدرس.', rec:'إغلاق الدرس يسهم في تكامل وتنظيم المعرفة.' }
+      ] }
+  ]},
+  { id:'classroom', title:'إدارة الصف', items:[
+    { id:'c1', title:'البيئة الصفية',
+      excellent:{ ind:'البيئة الصفية منظمة ومناسبة لتطبيق استراتيجيات التدريس وتحقق الانضباط الصفي ومحفزة للتعلم', rec:'تميزكم في تهيئة البيئة الصفية وتنظيمها ومناسبتها ساهم في تحقق الانضباط الصفي وتحفيز المتعلمين لعملية التعلم.' },
+      achieved:{ ind:'البيئة الصفية منظمة ومناسبة لتطبيق استراتيجيات التدريس وتحقق الانضباط الصفي', rec:'' },
+      improve:[
+        { ind:'البيئة الصفية منظمة ومناسبة لتطبيق استراتيجيات التدريس ولكن لا تحقق الانضباط الصفي.', rec:'الانضباط الصفي يسهم في تحفيز المتعلمين للتعلم وتحقيق أهداف التعلم' },
+        { ind:'البيئة الصفية منظمة وغير مناسبة لتطبيق استراتيجيات التدريس', rec:'مناسبة البيئة لاستراتيجية التدريس يسهم في تنفيذها بشكل فاعل.' },
+        { ind:'البيئة الصفية غير منظمة', rec:'تنظيم البيئة الصفية يسهم في تحقيق أهداف الدرس' }
+      ] },
+    { id:'c2', title:'مهارات التواصل',
+      excellent:{ ind:'التواصل يتسم بـ “الوضوح - الاحترام - الانصات ...” ويشجع الأفكار ويتسم بالإيجابية والحكمة في المواقف المختلفة ويحقق التواصل الفعال بين الطلاب.', rec:'تميزكم في مهارات التواصل ساهم في إدارة الصف بفاعلية وإبراز دور المتعلم في عملية التعلم.' },
+      achieved:{ ind:'التواصل يتسم بـ “الوضوح - الاحترام - الانصات ...” ويشجع الأفكار ويتسم بالإيجابية والحكمة في المواقف المختلفة', rec:'' },
+      improve:[
+        { ind:'التواصل يتسم بـ “الوضوح - الاحترام - الانصات ...” ويشجع الأفكار.', rec:'التصرف الإيجابي في المواقف المختلفة يحقق التواصل الفعال.' },
+        { ind:'التواصل يتسم بـ “الوضوح - الاحترام - الانصات ...”.', rec:'تشجيع أفكار المتعلم يسهم في تحقيق التواصل الفعال.' },
+        { ind:'التواصل ضعيف.', rec:'التواصل الفعال بين أطراف العملية التعليمية يحقق أهداف التعلم.' }
+      ] },
+    { id:'c3', title:'إدارة الوقت',
+      excellent:{ ind:'توزيع الوقت بشكل مناسب على مراحل التعلم، وإعطاء المتعلم وقتاً كافياً للتعلم، واستثمار وقت الحصة كاملاً.', rec:'تميزكم في إدارة وقت الحصة ساهم في استثماره بما يتناسب مع أنشطة الدرس وإجراءاته.' },
+      achieved:{ ind:'توزيع الوقت بشكل مناسب مراحل التعلم، وإعطاء المتعلم وقتاً كافياً للتعلم.', rec:'' },
+      improve:[
+        { ind:'توزيع الوقت بشكل مناسب مراحل التعلم.', rec:'إعطاء المتعلم الوقت الكافي للتعلم يسهم في تحقيق أهداف التعلم بفاعلية.' },
+        { ind:'الوقت غير مناسب.', rec:'توزيع الوقت بما تناسب مع مراحل التعلم يسهم في تحقيق أهدافها.' }
+      ] }
+  ]},
+  { id:'assessment', title:'التقويم', items:[
+    { id:'e1', title:'مراحل التقويم والتغذية الراجعة',
+      excellent:{ ind:'مراحل التقويم مفعلة، ويتم تقديم تغذية راجعة مناسبة للطلاب، بتوظيف استراتيجيات مناسبة.', rec:'تميزكم في تفعيل مراحل التقويم وتفعيل الاستراتيجيات المناسبة وتقديم التغذية الراجعة ساهم في بقاء أثر التعلم.' },
+      achieved:{ ind:'مراحل التقويم مفعلة، ويتم تقديم تغذية راجعة مناسبة للطلاب', rec:'' },
+      improve:[
+        { ind:'مراحل التقويم مفعلة ولم يتم تقديم التغذية الراجعة.', rec:'تقديم التغذية الراجعة يسهم في بقاء أثر التعلم.' },
+        { ind:'مراحل التقويم مفعلة جزئياً ولم يتم تقديم التغذية الراجعة.', rec:'تفعيل جميع مراحل التقويم وتقديم التغذية الراجعة يسهم في بقاء أثر التعلم.' },
+        { ind:'مراحل التقويم غير مفعلة.', rec:'تفعيل مراحل التقويم وتقديم التغذية الراجعة يسهم في بقاء أثر التعلم.' }
+      ] },
+    { id:'e2', title:'توثيق التقويم والمهام الأدائية أثناء التدريس',
+      excellent:{ ind:'سجل المتابعة مفعل في مراحل التقويم المختلفة. ويتم توظيفه في تحفيز وتعزيز تعلم وسلوك الطلاب.', rec:'تميزكم في تفعيل سجل المتابعة وتوظيفه في تحفيز وتعزيز وتعديل سلوكهم ساهم في تحسين نواتج التعلم.' },
+      achieved:{ ind:'سجل المتابعة مفعل في مراحل التقويم المختلفة', rec:'' },
+      improve:[
+        { ind:'سجل المتابعة مفعل في بعض مراحل التقويم.', rec:'تفعيل سجل المتابعة في مراحل التقويم المختلفة يسهم في تحفيز وتعزيز تعلم الطلاب وتعديل سلوكهم وتحسين نواتج التعلم.' },
+        { ind:'سجل المتابعة غير مفعل.', rec:'تفعيل سجل المتابعة يسهم في تحفيز وتعزيز تعلم الطلاب وتعديل سلوكهم وتحسين نواتج التعلم.' }
+      ] },
+    { id:'e3', title:'تنويع أساليب التقويم وأدواته (شفهي، كتابي، الكتروني)',
+      excellent:{ ind:'أساليب التقويم وأدواته منوعة، وتشمل التطبيقات والبرامج الإلكترونية.', rec:'تميزكم في تنويع أساليب التقويم وأدواته وتوظيف التطبيقات والبرامج الإلكترونية ساهم في إيجاد بيئة تعلم فاعلة.' },
+      achieved:{ ind:'أساليب التقويم منوعة', rec:'' },
+      improve:[
+        { ind:'أساليب التقويم غير منوعة', rec:'تنويع أساليب التقويم وأدواته يسهم في إيجاد بيئة تعلم فاعلة ويحسن من نواتج التعلم.' }
+      ] }
+  ]}
+];
+const TV_LEVELS = [
+  { key:'excellent', label:'مميز', score:3 },
+  { key:'achieved',  label:'حقق الهدف', score:2 },
+  { key:'improve',   label:'فرصة للتحسين', score:1 }
+];
+function tvLevelLabel(k){ var l = TV_LEVELS.find(function(x){ return x.key===k; }); return l ? l.label : ''; }
+function tvAllItems(){
+  var out = [];
+  TECH_VISIT_RUBRIC.forEach(function(dm){ dm.items.forEach(function(it){ out.push({ domain:dm, item:it }); }); });
+  return out;
+}
+/* مؤشر الأداء والتوصية للتقدير المختار */
+function tvResolve(it, r){
+  if (!r || !r.level) return null;
+  if (r.level==='excellent') return it.excellent;
+  if (r.level==='achieved') return it.achieved;
+  var opts = it.improve || [];
+  if (opts.length===1) return opts[0];
+  var i = (r.idx===undefined || r.idx===null || r.idx==='') ? -1 : +r.idx;
+  return opts[i] || null;
+}
+function tvStats(d){
+  var ratings = (d && d.ratings) || {};
+  var items = tvAllItems();
+  var c = { excellent:0, achieved:0, improve:0, done:0, total:items.length, score:0 };
+  items.forEach(function(x){
+    var r = ratings[x.item.id];
+    if (!r || !r.level) return;
+    var lv = TV_LEVELS.find(function(l){ return l.key===r.level; });
+    if (!lv) return;
+    c[r.level]++; c.done++; c.score += lv.score;
+  });
+  c.pct = c.done ? Math.round((c.score / (c.done*3))*100) : 0;
+  c.overall = !c.done ? '—' : (c.pct>=85 ? 'مميز' : c.pct>=65 ? 'حقق الهدف' : 'فرصة للتحسين');
+  return c;
+}
+/* التحقق قبل الإرسال: كل العناصر مقيّمة، وفرصة التحسين محدد مؤشرها */
+function tvValidate(d){
+  if (!String(d.observedTeacher||'').trim()) return 'اختر المعلم المُزار.';
+  if (!String(d.subject||'').trim()) return 'أدخل المادة الدراسية.';
+  var ratings = d.ratings || {};
+  var items = tvAllItems();
+  for (var i=0;i<items.length;i++){
+    var it = items[i].item, r = ratings[it.id];
+    if (!r || !r.level) return 'لم يُقيَّم عنصر: «'+it.title+'».';
+    if (r.level==='improve' && !tvResolve(it, r)) return 'حدّد مؤشر فرصة التحسين لعنصر: «'+it.title+'».';
+  }
+  return '';
+}
+function tvItemHtml(it, n, r, ro){
+  r = r || {};
+  var lv = r.level || '';
+  var btns = ro
+    ? (lv ? '<span class="tv-btn '+lv+' on">'+esc(tvLevelLabel(lv))+'</span>' : '<span class="tv-btn" style="opacity:.6;">لم يُقيَّم</span>')
+    : TV_LEVELS.map(function(l){
+        return '<button type="button" class="tv-btn '+l.key+(lv===l.key?' on':'')+'" data-tv-level="'+l.key+'" data-tv-item="'+it.id+'">'+(lv===l.key?ic('check')+' ':'')+l.label+'</button>';
+      }).join('');
+  var detail = '';
+  var res = tvResolve(it, r);
+  if (lv==='improve' && (it.improve||[]).length>1 && !ro){
+    detail += '<div class="tv-opts">' + it.improve.map(function(o, i){
+      var on = String(r.idx)===String(i);
+      return '<button type="button" class="tv-opt'+(on?' on':'')+'" data-tv-opt="'+i+'" data-tv-item="'+it.id+'">'+(on?ic('check')+' ':'')+esc(o.ind)+'</button>';
+    }).join('') + '</div>' + (res ? '' : '<div class="tv-hint">اختر مؤشر الأداء الذي لاحظته لتظهر التوصية المناسبة.</div>');
+  }
+  if (res){
+    detail += '<div class="tv-detail">' +
+      ((lv==='improve' && (it.improve||[]).length>1 && !ro) ? '' : '<div><span class="lbl">مؤشر الأداء:</span>'+esc(res.ind)+'</div>') +
+      (res.rec ? '<div class="rec"><span class="lbl">التوصية:</span>'+esc(res.rec)+'</div>' : '') +
+    '</div>';
+  }
+  return '<div class="tv-item'+(lv?' lv-'+lv:'')+'" data-tv-card="'+it.id+'">' +
+    '<div class="tv-item-head"><div class="tv-item-title"><span class="n">'+n+'.</span>'+esc(it.title)+'</div><div class="tv-btns">'+btns+'</div></div>' +
+    detail +
+  '</div>';
+}
+function tvSummaryHtml(d){
+  var c = tvStats(d);
+  var ratings = d.ratings || {};
+  var strengths = [], recs = [];
+  tvAllItems().forEach(function(x){
+    var r = ratings[x.item.id]; if (!r) return;
+    var res = tvResolve(x.item, r); if (!res || !res.rec) return;
+    if (r.level==='excellent') strengths.push(res.rec);
+    else if (r.level==='improve') recs.push('('+x.item.title+') '+res.rec);
+  });
+  return '<div id="tvSummary">' +
+    '<div class="tv-summary">' +
+      '<div class="tv-stat"><div class="v">'+c.done+' / '+c.total+'</div><div class="k">العناصر المقيّمة</div></div>' +
+      '<div class="tv-stat"><div class="v" style="color:#16A34A;">'+c.excellent+'</div><div class="k">مميز</div></div>' +
+      '<div class="tv-stat"><div class="v" style="color:#2563EB;">'+c.achieved+'</div><div class="k">حقق الهدف</div></div>' +
+      '<div class="tv-stat"><div class="v" style="color:#D97706;">'+c.improve+'</div><div class="k">فرصة للتحسين</div></div>' +
+      '<div class="tv-stat"><div class="v">'+(c.done?c.pct+'%':'—')+'</div><div class="k">النسبة العامة</div></div>' +
+      '<div class="tv-stat"><div class="v" style="font-size:16px;padding:5px 0;">'+esc(c.overall)+'</div><div class="k">التقدير العام</div></div>' +
+    '</div>' +
+    '<div class="tv-progress"><span style="width:'+(c.total?Math.round(c.done/c.total*100):0)+'%;"></span></div>' +
+    '<div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">طريقة الحساب: مميز = 3، حقق الهدف = 2، فرصة للتحسين = 1؛ النسبة = مجموع الدرجات ÷ (عدد العناصر × 3). التقدير العام: 85% فأكثر مميز، 65% فأكثر حقق الهدف، وما دون ذلك فرصة للتحسين.</div>' +
+    '<div class="block-title"><span class="dot"></span> أبرز جوانب التميز</div>' +
+    (strengths.length ? '<ul class="tv-list">'+strengths.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>' : '<div style="color:var(--muted);font-size:12.5px;">تظهر تلقائيًا عند اختيار «مميز» لأي عنصر.</div>') +
+    '<div class="block-title"><span class="dot"></span> التوصيات (فرص التحسين)</div>' +
+    (recs.length ? '<ul class="tv-list">'+recs.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>' : '<div style="color:var(--muted);font-size:12.5px;">تظهر تلقائيًا عند اختيار «فرصة للتحسين» لأي عنصر.</div>') +
+  '</div>';
+}
+function renderTechVisit(d, ro, teachers){
+  d.ratings = d.ratings || {};
+  var n = 0;
+  var domains = TECH_VISIT_RUBRIC.map(function(dm){
+    var done = dm.items.filter(function(it){ return d.ratings[it.id] && d.ratings[it.id].level; }).length;
+    return '<div class="tv-domain"><span>'+esc(dm.title)+'</span><span class="tv-dcount" data-tv-dcount="'+dm.id+'">'+done+' / '+dm.items.length+'</span></div>' +
+      dm.items.map(function(it){ n++; return tvItemHtml(it, n, d.ratings[it.id], ro); }).join('');
+  }).join('');
+  return (
+    '<div class="field-grid cols-2">' +
+      inputField('المدرسة','school',d.school,{readonly:true}) + inputField('المعلم الزائر','observerName',d.observerName,{readonly:true}) +
+    '</div>' +
+    '<div class="field-grid cols-2">' +
+      teacherSelectHtml('المعلم المُزار','observedTeacher',d.observedTeacher,teachers,ro) + inputField('المادة','subject',d.subject,{readonly:ro}) +
+    '</div>' +
+    '<div class="field-grid cols-4">' +
+      inputField('التاريخ','date',d.date,{type:'date',readonly:ro}) + inputField('الحصة','period',d.period,{readonly:ro}) +
+      inputField('الصف','grade',d.grade,{readonly:ro}) + inputField('الفصل / الشعبة','section',d.section,{readonly:ro}) +
+    '</div>' +
+    inputField('عنوان الدرس','lessonTopic',d.lessonTopic,{readonly:ro}) +
+    (ro ? '' : '<div class="upload-note no-print" style="margin:10px 0;">اضغط لكل عنصر على أحد التقديرات: <b style="color:#15803D;">مميز</b> أو <b style="color:#1D4ED8;">حقق الهدف</b> أو <b style="color:#B45309;">فرصة للتحسين</b>، وتظهر التوصية تلقائيًا وفق بطاقة الزيارة الصفية المعتمدة.</div>') +
+    '<div class="block-title"><span class="dot"></span> بطاقة الزيارة الصفية</div>' +
+    '<div class="tv-wrap">' + domains + '</div>' +
+    '<div class="block-title"><span class="dot"></span> النتيجة العامة للزيارة</div>' +
+    tvSummaryHtml(d) +
+    '<div class="block-title"><span class="dot"></span> ملاحظات إضافية (اختياري)</div>' +
+    inputField('','notes',d.notes,{type:'textarea',readonly:ro,placeholder:'أي ملاحظات أو اتفاقات إضافية بين المعلم الزائر والمعلم المُزار...'})
+  );
+}
+/* تحديث جزئي دون إعادة رسم النموذج كاملًا (يحافظ على التوقيع وموضع التمرير) */
+function tvRefresh(itemId){
+  var d = EditorState.data;
+  var all = tvAllItems();
+  var idx = all.findIndex(function(x){ return x.item.id===itemId; });
+  if (idx<0) return;
+  var card = document.querySelector('[data-tv-card="'+itemId+'"]');
+  if (card) card.outerHTML = tvItemHtml(all[idx].item, idx+1, d.ratings[itemId], false);
+  var dm = all[idx].domain;
+  var dc = document.querySelector('[data-tv-dcount="'+dm.id+'"]');
+  if (dc) dc.textContent = dm.items.filter(function(it){ return d.ratings[it.id] && d.ratings[it.id].level; }).length + ' / ' + dm.items.length;
+  var sum = document.getElementById('tvSummary');
+  if (sum) sum.outerHTML = tvSummaryHtml(d);
+}
+function bindTechVisit(){
+  var wrap = document.querySelector('.tv-wrap');
+  if (!wrap || wrap._tvBound) return;
+  wrap._tvBound = true;
+  wrap.addEventListener('click', function(e){
+    var b = e.target.closest('[data-tv-level],[data-tv-opt]');
+    if (!b || !EditorState || !EditorState.data) return;
+    var id = b.getAttribute('data-tv-item');
+    var ratings = EditorState.data.ratings = EditorState.data.ratings || {};
+    if (b.hasAttribute('data-tv-level')){
+      var lv = b.getAttribute('data-tv-level');
+      ratings[id] = { level: lv, idx: (ratings[id] && ratings[id].level===lv) ? ratings[id].idx : null };
+    } else {
+      ratings[id] = { level:'improve', idx: +b.getAttribute('data-tv-opt') };
+    }
+    tvRefresh(id);
+  });
+}
+
 /* ---------------------- ربط أحداث المحرّر ---------------------- */
 function getPath(obj, path){
   const parts = path.split('.'); let cur = obj;
@@ -18938,6 +19278,7 @@ function bindAllStudentSearches(){
 }
 
 function bindEditor(){
+  bindTechVisit();
   document.querySelectorAll('[data-field]').forEach(function(el){
     const evt = (el.tagName==='SELECT') ? 'change' : 'input';
     el.addEventListener(evt, function(){ setPath(EditorState.data, el.getAttribute('data-field'), el.value); });
@@ -19254,6 +19595,10 @@ function bindEditor(){
 }
 
 async function persistEditor(targetStatus){
+  if (targetStatus==='pending' && EditorState.formType==='techVisit'){
+    var _tvErr = tvValidate(EditorState.data);
+    if (_tvErr){ toast(_tvErr); return; }
+  }
   if (targetStatus==='pending' && State.user.role==='teacher' && EditorState.createdBy && EditorState.createdBy !== State.user.id){
     toast('لا يمكنك إرسال نموذج لا تملكه.'); return;
   }
@@ -19361,6 +19706,7 @@ async function screenView(id){
     case 'behavioralPlan': body = renderBehavioralPlan(s.payload, true); break;
     case 'teacherInitiative': body = renderTeacherInitiative(s.payload, true); break;
     case 'demoLessonEval': body = renderDemoLessonEval(s.payload, true, []); break;
+    case 'techVisit': body = renderTechVisit(s.payload, true, []); break;
   }
   const stamp = s.status==='approved' ? (
     '<div class="stamp"><div><div class="txt">معتمد</div><div class="sm">'+ (s.approved_at? hijriDateFmt(new Date(s.approved_at)): '') +'</div></div></div>'
@@ -19472,6 +19818,7 @@ async function screenReview(id){
     case 'behavioralPlan': body = renderBehavioralPlan(s.payload, true); break;
     case 'teacherInitiative': body = renderTeacherInitiative(s.payload, true); break;
     case 'demoLessonEval': body = renderDemoLessonEval(s.payload, true, []); break;
+    case 'techVisit': body = renderTechVisit(s.payload, true, []); break;
   }
   return (
     '<div class="sheet-bar no-print"><div style="display:flex;gap:8px;align-items:center;"><button class="btn btn-ghost btn-sm" data-action="back">‹ رجوع</button><span class="badge '+s.status+'">'+STATUS_LABEL[s.status]+'</span></div>' +
@@ -19650,6 +19997,16 @@ function bindGlobalAction(el){
   else if (action==='coordActSubTab'){ el.addEventListener('click', function(){
     CoordActivitiesUI.subTab = el.getAttribute('data-tab');
     go('dashboard');
+  }); }
+  else if (action==='startTechVisitFromVisit'){ el.addEventListener('click', function(){
+    var rd; try{ rd = JSON.parse(el.getAttribute('data-row')); }catch(e){ rd = {}; }
+    var d = blankData('techVisit');
+    d.observerName = rd.observerName || State.user.full_name;
+    d.observedTeacher = rd.observedTeacher || '';
+    d.date = rd.date || new Date().toISOString().slice(0,10);
+    d.period = rd.period || ''; d.grade = rd.grade || ''; d.section = rd.section || '';
+    EditorState = { id:null, formType:'techVisit', data:d, status:'draft', prepSig:null, school:State.user.school, createdByName:State.user.full_name, createdBy:State.user.id, returnComment:null, principalSig:null, approved_at:null, community_id:State.user.community_id||null, manualTeacherFields:new Set(), teachers:[], manualStudentFields:new Set(), students:[], studentPickOpen:false, studentPickList:null, studentPickSelected:[], studentGradeFilters:{}, studentSectionFilters:{} };
+    go('editor', { formType:'techVisit' });
   }); }
   else if (action==='startPeerObsFromVisit'){ el.addEventListener('click', function(){
     var rd; try{ rd = JSON.parse(el.getAttribute('data-row')); }catch(e){ rd = {}; }
