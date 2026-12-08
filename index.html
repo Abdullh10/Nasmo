@@ -19133,9 +19133,19 @@ function tvSummaryHtml(d){
 }
 const TV_PERIOD_OPTS = ['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة'];
 /* قائمة منسدلة، مع الإبقاء على أي قيمة محفوظة سابقًا ليست ضمن الخيارات */
-function tvSelect(label, field, value, opts, ro){
+function tvSelect(label, field, value, opts, ro, otherMode){
   if (ro) return inputField(label, field, value, {readonly:true});
   var list = (opts||[]).slice();
+  /* otherMode معرّف: القائمة تتضمن «أخرى» مع خانة كتابة يدوية */
+  if (otherMode !== undefined){
+    var isOther = otherMode || !!(value && list.indexOf(value) === -1);
+    return '<div class="field"><label>'+esc(label)+'</label><select class="input" data-action="tvSelOther" data-target="'+field+'"><option value="">— اختر —</option>' +
+      list.map(function(o){ return '<option value="'+esc(o)+'"'+(!isOther && o===value?' selected':'')+'>'+esc(o)+'</option>'; }).join('') +
+      '<option value="__other__"'+(isOther?' selected':'')+'>أخرى</option>' +
+    '</select>' +
+    (isOther ? '<input class="input" style="margin-top:8px;" data-field="'+field+'" value="'+esc(value||'')+'" placeholder="اكتب اسم المادة">' : '') +
+    '</div>';
+  }
   if (value && list.indexOf(value) === -1) list.unshift(value);
   return '<div class="field"><label>'+esc(label)+'</label><select class="input" data-field="'+field+'"><option value="">— اختر —</option>' +
     list.map(function(o){ return '<option value="'+esc(o)+'"'+(o===value?' selected':'')+'>'+esc(o)+'</option>'; }).join('') +
@@ -19154,7 +19164,7 @@ function renderTechVisit(d, ro, teachers){
       inputField('المدرسة','school',d.school,{readonly:true}) + inputField('المعلم الزائر','observerName',d.observerName,{readonly:true}) +
     '</div>' +
     '<div class="field-grid cols-2">' +
-      teacherSelectHtml('المعلم المُزار','observedTeacher',d.observedTeacher,teachers,ro) + tvSelect('المادة','subject',d.subject,SPECIALTIES,ro) +
+      teacherSelectHtml('المعلم المُزار','observedTeacher',d.observedTeacher,teachers,ro) + tvSelect('المادة','subject',d.subject,SPECIALTIES,ro,!!d._subjectOther) +
     '</div>' +
     '<div class="field-grid cols-4">' +
       inputField('التاريخ','date',d.date,{type:'date',readonly:ro}) + tvSelect('الحصة','period',d.period,TV_PERIOD_OPTS,ro) +
@@ -19299,6 +19309,16 @@ function bindAllStudentSearches(){
 
 function bindEditor(){
   bindTechVisit();
+  document.querySelectorAll('[data-action="tvSelOther"]').forEach(function(el){
+    if (el._b) return; el._b = true;
+    el.addEventListener('change', function(){
+      var t = el.getAttribute('data-target');
+      var flag = '_' + t + 'Other';
+      if (el.value === '__other__'){ EditorState.data[flag] = true; setPath(EditorState.data, t, ''); }
+      else { EditorState.data[flag] = false; setPath(EditorState.data, t, el.value); }
+      render(); bindEditor();
+    });
+  });
   var _tvPrint = document.querySelector('[data-action="tvPrint"]');
   if (_tvPrint && !_tvPrint._b){ _tvPrint._b = true; _tvPrint.addEventListener('click', function(){ window.print(); }); }
   document.querySelectorAll('[data-field]').forEach(function(el){
