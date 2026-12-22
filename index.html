@@ -1011,6 +1011,63 @@ html[data-view="mobile"] .um-txt,html[data-view="mobile"] .um-chev{ display:none
   .topnav,.side-nav,.page-head,.quick-access{ display:none !important; }
   .app-frame{ display:block; min-height:0; }
 }
+/* ---------- تقارير الموجه الطلابي (صفحات A4) ---------- */
+html.cr-open, html.cr-open body{ overflow:hidden; }
+#crOverlay{ position:fixed; inset:0; z-index:9500; background:#5b6673; display:flex; flex-direction:column; }
+.cr-bar-top{ background:var(--surface); color:var(--text); border-bottom:1px solid var(--border); padding:10px 14px; display:flex; flex-direction:column; gap:8px; }
+.cr-actions,.cr-opts,#crCustom:not([hidden]){ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; }
+.cr-actions > span{ color:var(--muted); font-size:12.5px; margin-inline-end:auto; }
+.cr-opts label{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; }
+.cr-opts label[hidden]{ display:none; }
+.cr-opts .input{ width:auto; padding:6px 10px; font-size:13px; }
+.cr-bar-top details{ font-size:12.5px; } .cr-bar-top summary{ cursor:pointer; font-weight:600; } .cr-bar-top textarea{ width:100%; margin-top:6px; font-size:13px; }
+#crScroll{ flex:1; min-height:0; overflow:auto; padding:16px 8px; }
+#crPages{ width:794px; margin:0 auto; }
+.cr-hold{ position:absolute; top:0; left:-10000px; width:794px; }
+.cr-page{ width:794px; height:1122px; background:#fff; color:#1c2733; padding:28px 40px 20px; margin-bottom:16px; display:flex; flex-direction:column; direction:rtl; text-align:right; font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif; font-size:12.5px; line-height:1.7; letter-spacing:0; overflow:hidden; }
+.cr-page *{ letter-spacing:0; }
+.cr-hold .cr-page{ margin:0; }
+.cr-head{ display:flex; align-items:center; justify-content:space-between; gap:14px; padding-bottom:12px; border-bottom:3px solid #0b2a4a; }
+.cr-head .rf{ height:72px; width:auto; } .cr-head .rc{ height:58px; width:auto; }
+.cr-head-c{ flex:1; text-align:center; } .cr-head-c .t{ font-size:19px; font-weight:700; color:#0b2a4a; line-height:1.5; } .cr-head-c .s{ font-size:13px; color:#4c5a69; }
+.cr-head.sm{ padding-bottom:6px; border-bottom-width:1.5px; } .cr-head.sm .rf{ height:38px; } .cr-head.sm .rc{ height:30px; } .cr-head.sm .t{ font-size:13px; } .cr-head.sm .s{ font-size:11px; }
+.cr-meta{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 18px; background:#f2f5f9; padding:7px 12px; font-size:12px; color:#33414f; } .cr-meta b{ color:#0b2a4a; }
+.cr-body{ flex:1; min-height:0; margin-top:12px; } .cr-flow{ display:flow-root; }
+.cr-foot{ display:flex; justify-content:space-between; border-top:1px solid #cfd7e0; padding-top:6px; margin-top:8px; font-size:10.5px; color:#5b6875; }
+.cr-block{ margin-bottom:10px; } .cr-block[data-keep]{ margin-bottom:6px; }
+.cr-title{ display:flex; align-items:center; gap:8px; font-size:14.5px; font-weight:700; color:#0b2a4a; padding-top:4px; } .cr-title small{ font-size:11.5px; font-weight:400; color:#5b6875; }
+.cr-title-mark{ width:9px; height:9px; background:#12a594; border-radius:2px; flex:none; }
+.cr-kpis{ display:flex; gap:8px; } .cr-kpi{ flex:1; border:1px solid #d6dee7; border-top:3px solid #1f5fae; border-radius:6px; padding:7px 6px; text-align:center; } .cr-kpi .v{ font-size:23px; font-weight:700; color:#0b2a4a; line-height:1.4; } .cr-kpi .l{ font-size:11.5px; color:#4c5a69; }
+.cr-info{ display:grid; grid-template-columns:repeat(3,1fr); border:1px solid #d6dee7; border-radius:6px; padding:4px 0; } .cr-info > div{ padding:4px 12px; } .cr-info > div > span:first-child{ display:block; font-size:11px; color:#5b6875; line-height:1.5; } .cr-info b{ font-size:13px; }
+.cr-text{ line-height:1.9; } .cr-text b{ color:#0b2a4a; }
+.cr-note{ font-size:11px; line-height:1.7; color:#4c5a69; }
+.cr-empty{ text-align:center; color:#5b6875; border:1px solid #d6dee7; border-radius:6px; padding:36px 10px; font-size:13.5px; }
+.cr-two{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.cr-panel{ border:1px solid #d6dee7; border-radius:6px; padding:10px 14px; } .cr-panel-t{ font-weight:700; font-size:13px; color:#0b2a4a; } .cr-panel-s{ font-size:11px; color:#5b6875; margin-bottom:8px; }
+.cr-bar{ display:flex; align-items:center; gap:8px; padding:3px 0; } .cr-bar .n{ width:88px; font-size:12px; line-height:1.4; flex:none; } .cr-wide .cr-bar .n{ width:230px; } .cr-bar .t{ flex:1; height:12px; background:#eef2f6; } .cr-bar .t i{ display:block; height:12px; border-radius:4px 0 0 4px; } .cr-bar .x{ width:58px; flex:none; font-size:12px; } .cr-bar em,.cr-legend em{ font-style:normal; color:#5b6875; font-size:11px; }
+.cr-dot{ display:inline-flex; align-items:center; gap:6px; white-space:nowrap; } .cr-dot i{ width:9px; height:9px; border-radius:50%; flex:none; }
+.cr-donut{ display:flex; align-items:center; gap:16px; } .cr-donut-g{ position:relative; width:130px; height:130px; flex:none; } .cr-donut-g svg{ display:block; } .cr-donut-c{ position:absolute; top:36px; left:0; width:130px; text-align:center; } .cr-donut-c b{ display:block; font-size:24px; line-height:1.3; color:#0b2a4a; } .cr-donut-c span{ display:block; font-size:11px; line-height:1.4; color:#5b6875; }
+.cr-legend{ flex:1; } .cr-legend > div{ display:flex; align-items:center; gap:7px; padding:4px 0; font-size:12px; } .cr-legend .cr-dot{ flex:1; }
+.cr-legend-row{ display:flex; gap:18px; font-size:12px; margin-bottom:6px; }
+.cr-cols{ display:flex; } .cr-colg{ flex:1; text-align:center; } .cr-colg > span{ display:block; font-size:11px; color:#4c5a69; padding-top:4px; } .cr-colb{ display:flex; justify-content:center; align-items:flex-end; gap:2px; height:112px; border-bottom:1px solid #b9c4d0; } .cr-col{ width:20px; } .cr-col b{ display:block; font-size:11px; line-height:1.6; } .cr-col i{ display:block; border-radius:4px 4px 0 0; }
+.cr-table{ width:100%; table-layout:fixed; border-collapse:collapse; margin-bottom:12px; font-size:11.5px; line-height:1.6; } .cr-table th{ background:#0b2a4a; color:#fff; font-weight:600; padding:6px 7px; text-align:right; } .cr-table td{ border-bottom:1px solid #d6dee7; padding:6px 7px; vertical-align:top; overflow-wrap:anywhere; white-space:pre-line; } .cr-table .c{ text-align:center; } .cr-table tbody tr:nth-child(even) td{ background:#f7f9fb; }
+.cr-block:has(> .cr-li){ margin-bottom:4px; }
+.cr-li{ display:flex; gap:9px; line-height:1.8; } .cr-li i{ width:6px; height:6px; border-radius:50%; background:#12a594; flex:none; margin-top:9px; } .cr-li span{ flex:1; }
+.cr-scale{ display:flex; gap:3px; padding-top:8px; } .cr-scale > div{ flex:1; text-align:center; font-size:11px; color:#5b6875; } .cr-scale i{ display:block; height:10px; background:#e3e9ef; margin-bottom:4px; } .cr-scale .on i{ background:#12a594; } .cr-scale .zero i{ background:#8794a3; } .cr-scale .cur{ color:#0b2a4a; font-weight:700; }
+.cr-sign{ display:flex; gap:20px; margin-top:16px; padding-top:12px; border-top:1px solid #cfd7e0; } .cr-sign > div{ flex:1; min-height:84px; } .cr-sign b{ display:block; color:#0b2a4a; } .cr-sign span{ display:block; line-height:2.1; }
+@media print{
+  html.cr-open, html.cr-open body{ overflow:visible !important; height:auto !important; background:#fff !important; margin:0; padding:0; }
+  html.cr-open body > *:not(#crOverlay){ display:none !important; }
+  html.cr-open #crOverlay{ position:static; display:block; background:none; }
+  html.cr-open .cr-bar-top{ display:none; }
+  html.cr-open #crScroll{ overflow:visible; padding:0; }
+  html.cr-open #crPages{ zoom:1 !important; margin:0; }
+  html.cr-open .cr-page{ margin:0; break-after:page; page-break-after:always; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  html.cr-open .cr-page *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  html.cr-open .cr-page:last-child{ break-after:auto; page-break-after:auto; }
+  /* سفاري القديم يتجاهل هامش @page فيُصغَّر المحتوى ليبقى كل تقرير في صفحته */
+  html.cr-safari .cr-page{ zoom:.9; }
+}
 </style>
 </head>
 <body>
@@ -10892,6 +10949,7 @@ async function screenCounselorCases(){
 
   CounselorUI._students = sortedStudents;
   CounselorUI._cases = cases;
+  CounselorUI._filteredCases = filtered;
   CounselorUI._teachers = teachers;
   const caseModal = CounselorUI.modalOpen ? counselorCaseModal(editing, teachers, sortedStudents) : '';
 
@@ -10912,6 +10970,7 @@ async function screenCounselorCases(){
     cases.forEach(function(c){ var k=(c.created_at||'').slice(0,7); if(monthly[k]!==undefined) monthly[k]++; });
     const monthKeys = Object.keys(monthly); const maxM = Math.max(...Object.values(monthly),1);
     return (
+      '<div style="text-align:left;margin-bottom:10px;">'+'<button class="btn btn-ghost btn-sm" data-action="counselorReport" data-kind="stats" style="white-space:nowrap;">'+ic('printer')+' طباعة / PDF</button>'+'</div>' +
       '<div class="kpi-grid">' +
         '<div class="kpi-card accent-pending"><div class="v">'+openCount+'</div><div class="l">مفتوحة</div></div>' +
         '<div class="kpi-card accent-success"><div class="v">'+inPrgCount+'</div><div class="l">قيد المتابعة</div></div>' +
@@ -10969,6 +11028,7 @@ async function screenCounselorCases(){
   const giftedTab = CounselorUI.tab === 'gifted' ? (
     giftedReviewModal +
     '<div style="margin-top:4px;">' +
+      (counselorGiftedReports.length ? '<div style="text-align:left;margin-bottom:10px;">'+'<button class="btn btn-ghost btn-sm" data-action="counselorReport" data-kind="gifted" style="white-space:nowrap;">'+ic('printer')+' طباعة / PDF</button>'+'</div>' : '') +
       giftedReportsListHtml(counselorGiftedReports, 'لا توجد بلاغات موهوبين مرسلة إليك بعد.', { showActions: true, role: 'counselor' }) +
     '</div>'
   ) : '';
@@ -10993,6 +11053,7 @@ async function screenCounselorCases(){
       return dir * (new Date(a.created_at) - new Date(b.created_at));
     });
 
+    CounselorUI._filteredObs = obsFiltered;
     var toolbar =
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">' +
         '<select id="obsSortSel" class="input" style="max-width:180px;">' +
@@ -11010,7 +11071,7 @@ async function screenCounselorCases(){
         '</select>' +
         '<span style="color:var(--muted);font-size:12.5px;">'+obsFiltered.length+' ملاحظة</span>' +
         '<button class="btn btn-sm '+(CounselorUI.obsShowClosed?'btn-primary':'btn-ghost')+'" data-action="obsToggleClosed" style="white-space:nowrap;font-size:12px;">'+(CounselorUI.obsShowClosed?''+ic('check')+' إخفاء المُغلقة':''+ic('folder-open')+' المُغلقة')+'</button>' +
-        '<button class="btn btn-ghost btn-sm" data-action="printObs" style="margin-right:auto;white-space:nowrap;">'+ic('printer')+' طباعة</button>' +
+        '<button class="btn btn-ghost btn-sm" data-action="counselorReport" data-kind="observations" style="white-space:nowrap;margin-right:auto;">'+ic('printer')+' طباعة / PDF</button>' +
       '</div>';
 
     var rows = obsFiltered.map(function(obs){
@@ -11080,7 +11141,7 @@ async function screenCounselorCases(){
           '<td>'+esc(p.created_by_name||'—')+'</td>' +
           '<td>'+assignedDate+'</td>' +
           '<td>'+statusCell+'</td>' +
-          '<td class="row-actions">'+reportBtn+' <button class="btn btn-ghost btn-sm" data-action="viewSubReadonly" data-id="'+p.id+'" style="font-size:11.5px;">عرض</button></td>' +
+          '<td class="row-actions">'+reportBtn+' <button class="btn btn-ghost btn-sm" data-action="viewSubReadonly" data-id="'+p.id+'" style="font-size:11.5px;">عرض</button>'+(p.counselor_report_at ? ' <button class="btn btn-ghost btn-sm" data-action="counselorReport" data-kind="planOne" data-id="'+p.id+'" style="font-size:11.5px;">'+ic('printer')+' طباعة / PDF</button>' : '')+'</td>' +
         '</tr>'
       );
     }).join('');
@@ -11213,6 +11274,7 @@ async function screenCounselorCases(){
     })() : '';
     return (
       writeReportModal +
+      '<div style="text-align:left;margin-bottom:10px;">'+'<button class="btn btn-ghost btn-sm" data-action="counselorReport" data-kind="plans" style="white-space:nowrap;">'+ic('printer')+' طباعة / PDF</button>'+'</div>' +
       '<div class="table-scroll"><table class="submissions-table">' +
         '<thead><tr><th>النوع</th><th>الطالب / الصف</th><th>المادة</th><th>المعلم</th><th>تاريخ التحويل</th><th>الحالة</th><th>الإجراء</th></tr></thead>' +
         '<tbody>'+planRows+'</tbody>' +
@@ -11227,6 +11289,7 @@ async function screenCounselorCases(){
         (CounselorUI.showArchived ? ''+ic('folder-open')+' إخفاء الأرشيف' : ''+ic('folder')+' الأرشيف ('+closedCount+')') +
       '</button>' +
       '<button class="btn btn-ghost btn-sm" data-action="exportCounselorCsv" style="white-space:nowrap;">'+ic('download')+' تصدير CSV</button>' +
+      '<button class="btn btn-ghost btn-sm" data-action="counselorReport" data-kind="cases" style="white-space:nowrap;">'+ic('printer')+' طباعة / PDF</button>' +
     '</div>' +
     '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">' +
       '<select id="caseStatusFilter" class="input" style="max-width:160px;">' +
@@ -11322,10 +11385,655 @@ async function screenCounselorCases(){
     '</div>' +
     kpiHtml +
     '<div style="margin:12px 0;">' +
-      '<button class="btn btn-primary" data-action="addCase">+ إضافة حالة</button>' +
+      '<button class="btn btn-primary" data-action="addCase">+ إضافة حالة</button> ' +
+      '<button class="btn btn-ghost" data-action="counselorReport" data-kind="stats">'+ic('printer')+' التقارير: طباعة / PDF</button>' +
     '</div>' +
     staleAlert + upcomingHtml + casesTab + treatmentPlansTabHtml + giftedTab + obsTab + statsTab + profileHtml + caseModal
   );
+}
+
+/* ============================================================
+   تقارير الموجه الطلابي — معاينة A4 ثم طباعة أو تصدير PDF
+   المحتوى يُقسَّم فعلياً إلى صفحات A4، فتتطابق المعاينة والطباعة وملف PDF
+   ولا تنقطع الصفوف أو الرسوم بين صفحتين.
+   ملاحظة: html2canvas لا يدعم color-mix ولا object-fit، لذا الألوان هنا hex صريحة.
+   ============================================================ */
+const CR_KINDS = {
+  stats:        'التقرير الإحصائي للإرشاد الطلابي',
+  cases:        'كشف الحالات الإرشادية',
+  plans:        'متابعة الخطط العلاجية المحوَّلة',
+  observations: 'تقرير الملاحظات الصفية',
+  gifted:       'تقرير بلاغات اكتشاف الموهبة',
+  caseOne:      'التقرير الإرشادي الفردي',
+  student:      'الملف الإرشادي للطالب',
+  planOne:      'تقرير الإجراء الإرشادي'
+};
+const CR_MULTI = ['stats','cases','plans','observations','gifted'];
+const CR_COLOR = { blue:'#1f5fae', teal:'#12a594', amber:'#e08a00', red:'#c62f2f', track:'#e8edf3' };
+const CR_STATUS_COLOR = { open:CR_COLOR.amber, in_progress:CR_COLOR.blue, closed:CR_COLOR.teal };
+const CR_PROGRESS = [['none','لا تقدم'],['slight','تحسن طفيف'],['moderate','تحسن ملحوظ'],['good','تحسن جيد'],['resolved','تم الحل']];
+const CR_SEVERITY = { info:'عادية', follow_up:'تحتاج متابعة', urgent:'عاجلة' };
+const CR_STALE_DAYS = 14;
+let CounselorReport = null;
+
+/* ---------- أدوات مساعدة ---------- */
+function crDigits(s){ return String(s).replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }); }
+/* اليوم المحلي yyyy-mm-dd من تاريخ مجرد أو طابع زمني */
+function crDay(v){
+  if (!v) return '';
+  const s = String(v);
+  if (s.length <= 10) return s;
+  const d = new Date(s);
+  if (isNaN(d.getTime())) return s.slice(0,10);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function crDate(v){ return v ? crDigits(fmtDate(crDay(v))) : '—'; }
+/* صيغة مختصرة للجداول */
+function crDateT(v){ return crDate(v).replace(/\s*هـ$/, '').replace(/ (\d+)$/, '\u00a0$1'); }
+/* ترتيب الصفوف دراسياً لا أبجدياً (وإلا سبق «الثالث» «الثاني») */
+function crGradeRank(g){
+  const st = ['ابتدائي','متوسط','ثانوي'].findIndex(function(x){ return g.indexOf(x) > -1; });
+  const n = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس'].findIndex(function(x){ return g.indexOf(x) > -1; });
+  return (st<0?9:st)*10 + (n<0?9:n);
+}
+function crToday(){ return crDay(nowIso()); }
+function crDaysAgo(n){ const d = new Date(); d.setDate(d.getDate()-n); return crDay(d.toISOString()); }
+function crPct(n, total){ return total ? Math.round(n/total*100) : 0; }
+/* العدد مع المعدود وفق قواعد العربية */
+function crCount(n, one, two, few, many){
+  if (n === 1) return one;
+  if (n === 2) return two;
+  const r = n % 100;
+  return n + ' ' + (r >= 3 && r <= 10 ? few : many);
+}
+function crCases(n){ return crCount(n, 'حالة واحدة', 'حالتان', 'حالات', 'حالة'); }
+function crStudents(n){ return crCount(n, 'طالب واحد', 'طالبين', 'طلاب', 'طالبًا'); }
+function crSessions(n){ return crCount(n, 'جلسة واحدة', 'جلستان', 'جلسات', 'جلسة'); }
+function crTally(list, fn){ const o = {}; list.forEach(function(x){ const k = fn(x); o[k] = (o[k]||0)+1; }); return o; }
+function crUnique(list){ return Array.from(new Set(list.filter(Boolean))); }
+
+function crPeriod(R){
+  if (R.period === 'month'){
+    const p = hijriPartsOf(new Date());
+    return { from: crDay(hijriToGregorian(p.year, p.month, 1).toISOString()), to: crToday() };
+  }
+  if (R.period === '30') return { from: crDaysAgo(29), to: crToday() };
+  if (R.period === '90') return { from: crDaysAgo(89), to: crToday() };
+  if (R.period === 'custom') return { from: R.from||'', to: R.to||'' };
+  return { from:'', to:'' };
+}
+function crIn(P, v){
+  if (!P.from && !P.to) return true;
+  const d = crDay(v);
+  return !!d && (!P.from || d >= P.from) && (!P.to || d <= P.to);
+}
+function crPeriodLabel(P){
+  if (!P.from && !P.to) return 'جميع السجلات حتى '+crDate(crToday());
+  if (!P.from) return 'حتى '+crDate(P.to);
+  return 'من '+crDate(P.from)+' إلى '+crDate(P.to||crToday());
+}
+/* حالة قائمة بلا إجراء مسجل منذ أكثر من أسبوعين؛ يُحتسب التواصل مع الأسرة متابعةً أيضاً */
+function crIsStale(c){
+  if (c.status === 'closed') return false;
+  const days = [c.created_at].concat((c.sessions||[]).concat(c.contact_log||[]).map(function(x){ return x.date; })).map(crDay).filter(Boolean).sort();
+  return !!days.length && days[days.length-1] < crDaysAgo(CR_STALE_DAYS);
+}
+/* ملاحظات ذات طابع حمائي: يُحجب نصها واسم المُبلِّغ ما لم يُضمّنها الموجه صراحة */
+function crProtected(o){ return /إهمال أو سوء معاملة|إيذاء نفسه|خوف واضح من شخص/.test((o.observation_type||'')+' '+(o.description||'')+' '+(o.observation_text||'')); }
+function crObsText(R, o, N){
+  if (crProtected(o) && !R.showProtected) return 'ملاحظة ذات طابع حمائي — تُتابع وفق إجراءات الحماية المعتمدة';
+  return (o.observation_type?'['+esc(o.observation_type)+'] ':'')+(N.text(o.description||o.observation_text)||(o.observation_type?'':'—'));
+}
+function crObsTeacher(R, o){ return crProtected(o) && !R.showProtected ? 'محفوظ لدى الموجه' : esc(o.teacher_name||'—'); }
+/* إخفاء الأسماء: رمز ثابت لكل طالب، مع استبدال الاسم الكامل داخل النصوص الحرة */
+function crNamer(R){
+  const D = R.data;
+  const names = crUnique([].concat(
+    D.cases.map(function(c){ return c.student_name; }),
+    D.observations.map(function(o){ return o.student_name; }),
+    D.gifted.map(function(g){ return g.student_name; }),
+    D.plans.map(function(p){ return p.payload && p.payload.studentName; })
+  ));
+  const codes = {};
+  names.forEach(function(n, i){ codes[n] = 'طالب ('+(i+1)+')'; });
+  const byLen = names.slice().sort(function(a,b){ return b.length-a.length; });
+  return {
+    name: function(n){ return esc(R.hideNames && n ? codes[n] : (n||'—')); },
+    text: function(t){
+      let s = String(t||'');
+      if (R.hideNames) byLen.forEach(function(n){ s = s.split(n).join(codes[n]); });
+      return esc(s);
+    }
+  };
+}
+
+/* ---------- كتل المحتوى ---------- */
+function crTitle(t, sub){ return { keep:true, html:'<div class="cr-title"><span class="cr-title-mark"></span><span>'+t+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</div>' }; }
+function crNote(t){ return { html:'<div class="cr-note">'+t+'</div>' }; }
+function crLi(t){ return { html:'<div class="cr-li"><i></i><span>'+t+'</span></div>' }; }
+function crEmpty(t){ return { html:'<div class="cr-empty">'+t+'</div>' }; }
+function crKpis(items){
+  return { html:'<div class="cr-kpis">'+items.map(function(k){
+    return '<div class="cr-kpi"><div class="v">'+k[0]+'</div><div class="l">'+k[1]+'</div></div>';
+  }).join('')+'</div>' };
+}
+function crInfo(rows){
+  return { html:'<div class="cr-info">'+rows.map(function(r){
+    return '<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>';
+  }).join('')+'</div>' };
+}
+/* نص حر (مُهرَّب مسبقاً): يُقسَّم إلى فقرات كي لا تتجاوز فقرة واحدة حجم الصفحة */
+function crChunks(text, max){
+  const out = [];
+  String(text||'').split('\n').forEach(function(line){
+    line = line.trim();
+    while (line.length > max){
+      let cut = line.lastIndexOf(' ', max); if (cut < max/2) cut = max;
+      /* لا نقطع وسط كيان HTML مثل &amp; */
+      const amp = line.lastIndexOf('&', cut);
+      if (amp > cut-8 && amp > 0 && line.indexOf(';', amp) >= cut) cut = amp;
+      out.push(line.slice(0,cut)); line = line.slice(cut).trim();
+    }
+    if (line) out.push(line);
+  });
+  return out;
+}
+function crText(label, text){
+  const parts = crChunks(text, 900);
+  if (!parts.length) return [];
+  return parts.map(function(p, i){
+    return { html:'<div class="cr-text">'+(i===0 && label ? '<b>'+label+':</b> ' : '')+p+'</div>' };
+  });
+}
+/* cols: [عنوان, عرض%, محاذاة وسط] */
+function crTable(cols, rows){
+  const split = [];
+  rows.forEach(function(r){
+    const cells = r.map(function(c){ return String(c==null?'—':c); });
+    const long = cells.map(function(c){ return c.indexOf('<') === -1 && c.length > 700 ? crChunks(c, 700) : null; });
+    const n = Math.max.apply(null, long.map(function(l){ return l ? l.length : 1; }));
+    for (let i=0;i<n;i++) split.push(cells.map(function(c, j){ return long[j] ? (long[j][i]||'') : (i ? '' : c); }));
+  });
+  return { table:true,
+    head:'<colgroup>'+cols.map(function(c){ return '<col style="width:'+c[1]+'%">'; }).join('')+'</colgroup><thead><tr>'+cols.map(function(c){ return '<th'+(c[2]?' class="c"':'')+'>'+c[0]+'</th>'; }).join('')+'</tr></thead>',
+    rows: split.map(function(r){ return '<tr>'+r.map(function(c, j){ return '<td'+(cols[j][2]?' class="c"':'')+'>'+c+'</td>'; }).join('')+'</tr>'; })
+  };
+}
+function crDot(color, label){ return '<span class="cr-dot"><i style="background:'+color+'"></i>'+label+'</span>'; }
+function crStatus(s){ return crDot(CR_STATUS_COLOR[s]||'#6b7785', esc(CASE_STATUS_LABEL[s]||s||'—')); }
+function crPriority(p){ p = p||'normal'; return p==='urgent' ? '<b style="color:'+CR_COLOR.red+'">عاجل</b>' : esc(CASE_PRIORITY_LABEL[p]||p); }
+
+/* ---------- الرسوم البيانية (القيمة مكتوبة على كل علامة لتُقرأ مطبوعةً بالأبيض والأسود) ---------- */
+function crPanel(title, sub, body){ return '<div class="cr-panel"><div class="cr-panel-t">'+title+'</div><div class="cr-panel-s">'+sub+'</div>'+body+'</div>'; }
+function crBars(items, total, color){
+  const max = Math.max.apply(null, items.map(function(i){ return i[1]; }).concat([1]));
+  return '<div class="cr-bars">'+items.map(function(i){
+    return '<div class="cr-bar"><span class="n">'+i[0]+'</span><span class="t"><i style="width:'+(i[1]/max*100)+'%;background:'+(i[2]||color||CR_COLOR.blue)+'"></i></span><span class="x"><b>'+i[1]+'</b>'+(total ? ' <em>'+crPct(i[1],total)+'%</em>' : '')+'</span></div>';
+  }).join('')+'</div>';
+}
+function crDonut(items, total, unit){
+  const r = 46, C = 2*Math.PI*r, live = items.filter(function(i){ return i[1] > 0; });
+  let off = 0;
+  const arcs = live.map(function(i){
+    const len = i[1]/total*C, gap = live.length > 1 ? 2.5 : 0;
+    const a = '<circle cx="65" cy="65" r="'+r+'" fill="none" stroke="'+i[2]+'" stroke-width="20" stroke-dasharray="'+Math.max(len-gap,.5).toFixed(2)+' '+(C-Math.max(len-gap,.5)).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 65 65)"/>';
+    off += len; return a;
+  }).join('');
+  return '<div class="cr-donut"><div class="cr-donut-g"><svg xmlns="http://www.w3.org/2000/svg" width="130" height="130" viewBox="0 0 130 130">'+arcs+'</svg><div class="cr-donut-c"><b>'+total+'</b><span>'+unit+'</span></div></div>' +
+    '<div class="cr-legend">'+items.map(function(i){ return '<div>'+crDot(i[2], i[0])+'<b>'+i[1]+'</b><em>'+crPct(i[1],total)+'%</em></div>'; }).join('')+'</div></div>';
+}
+/* أعمدة شهرية هجرية: الإحالات الجديدة والجلسات المنفذة */
+function crMonths(refs, sess, P){
+  const days = refs.concat(sess).map(crDay).filter(Boolean).sort();
+  const end = P.to && P.to < crToday() ? P.to : crToday();
+  const start = P.from || days[0] || end;
+  const b = hijriPartsOf(isoToDate(end)), a = hijriPartsOf(isoToDate(start));
+  const span = (b.year-a.year)*12 + (b.month-a.month) + 1;
+  const n = Math.min(Math.max(span,1), 8), keys = [];
+  for (let i=n-1;i>=0;i--){ const m0 = b.year*12 + (b.month-1) - i; keys.push({ k:m0, label:HIJRI_MONTH_NAMES[m0%12], r:0, s:0 }); }
+  function add(list, f){ list.forEach(function(v){ const d = isoToDate(crDay(v)); if (!d) return; const p = hijriPartsOf(d), k = p.year*12+p.month-1; const t = keys.find(function(x){ return x.k===k; }); if (t) t[f]++; }); }
+  add(refs,'r'); add(sess,'s');
+  const max = Math.max.apply(null, keys.map(function(x){ return Math.max(x.r,x.s); }).concat([1]));
+  function col(v, c){ return '<div class="cr-col"><b>'+v+'</b><i style="height:'+Math.round(v/max*88)+'px;background:'+c+'"></i></div>'; }
+  return { truncated: span > 8, html:'<div class="cr-legend-row">'+crDot(CR_COLOR.blue,'إحالات جديدة')+crDot(CR_COLOR.teal,'جلسات منفذة')+'</div>' +
+    '<div class="cr-cols">'+keys.map(function(x){ return '<div class="cr-colg"><div class="cr-colb">'+col(x.r,CR_COLOR.blue)+col(x.s,CR_COLOR.teal)+'</div><span>'+x.label+'</span></div>'; }).join('')+'</div>' };
+}
+
+/* ---------- بناء التقارير ---------- */
+function crReportStats(R, P){
+  const D = R.data;
+  const cases = D.cases.filter(function(c){ return crIn(P, c.created_at); });
+  const sess = [], contacts = [];
+  D.cases.forEach(function(c){
+    (c.sessions||[]).forEach(function(s){ if (crIn(P, s.date)) sess.push({ c:c, date:s.date }); });
+    (c.contact_log||[]).forEach(function(l){ if (crIn(P, l.date)) contacts.push(l); });
+  });
+  const obs = D.observations.filter(function(o){ return crIn(P, o.created_at); });
+  const gifted = D.gifted.filter(function(g){ return crIn(P, g.created_at); });
+  const plans = D.plans.filter(function(p){ return crIn(P, p.counselor_assigned_at||p.created_at); });
+  const n = cases.length;
+  const st = crTally(cases, function(c){ return c.status; });
+  const students = crUnique(cases.map(function(c){ return c.student_name; }).concat(sess.map(function(s){ return s.c.student_name; })));
+  const out = [];
+
+  out.push(crKpis([
+    [n, 'حالة محالة'], [students.length, 'طالب محال أو متابَع'], [sess.length, 'جلسة إرشادية'],
+    [contacts.length, 'تواصل مع الأسرة'], [n ? crPct(st.closed||0, n)+'%' : '—', 'المغلق من حالات الفترة']
+  ]));
+  out.push(crNote('تشمل الحالات والجلسات ما أُسند إلى الموجه معدّ التقرير، وتشمل الملاحظات الصفية وبلاغات الموهبة ما ورد على مستوى المدرسة. وتُحسب الجلسات بتاريخ تنفيذها ولو أُحيلت حالاتها قبل الفترة.'));
+
+  const insights = [], recs = [];
+  if (n){
+    const typed = cases.filter(function(c){ return c.category && c.category!=='other' && CASE_CATEGORY_LABEL[c.category]; });
+    const cat = Object.entries(crTally(typed, function(c){ return c.category; })).sort(function(a,b){ return b[1]-a[1]; });
+    const top = cat.length && (cat.length === 1 || cat[0][1] > cat[1][1]) ? cat[0] : null;
+    if (top && top[1] > 1) insights.push('الحالات ذات الطابع <b>ال'+CASE_CATEGORY_LABEL[top[0]]+'</b> هي الأكثر ورودًا: '+crCases(top[1])+' ('+crPct(top[1],n)+'% من الإحالات).');
+    if (typed.length < n) insights.push('حالات لم يُحدَّد نوعها أو صُنِّفت «أخرى»: '+(n-typed.length)+'، ويُستحسن استكمال تصنيفها.');
+    const catRec = { behavioral:'النظر في تنفيذ برنامج وقائي جماعي لتعزيز السلوك الإيجابي ومهارات ضبط النفس.', academic:'النظر في تنفيذ برنامج لمهارات الاستذكار وتنظيم الوقت بالتنسيق مع المعلمين.', social:'النظر في تنفيذ أنشطة جماعية لتنمية المهارات الاجتماعية والتواصل مع الأقران.', psychological:'النظر في التنسيق مع الجهات المختصة للحالات التي تستدعي دعمًا نفسيًا متخصصًا.', family:'النظر في تعزيز الشراكة مع الأسرة عبر لقاءات دورية وتواصل منتظم.' };
+    if (top && n >= 5 && crPct(top[1],n) >= 30) recs.push(catRec[top[0]]);
+    const byStudent = Object.values(crTally(cases, function(c){ return c.student_name||''; })).filter(function(v){ return v>1; }).length;
+    if (byStudent){ insights.push('تكررت إحالة '+crStudents(byStudent)+' خلال الفترة، وقد يستدعي ذلك دراسة أسباب التكرار.'); recs.push('دراسة أسباب تكرار الإحالة مع المعلم والأسرة، وتحديث الخطة الإرشادية عند الحاجة.'); }
+    const rated = cases.filter(function(c){ return c.counseling_progress; });
+    const better = rated.filter(function(c){ return c.counseling_progress!=='none'; }).length;
+    if (rated.length) insights.push('قُيِّم مستوى التقدم في '+crCount(rated.length,'حالة واحدة','حالتين','حالات','حالة')+' من أصل '+n+'، وسُجِّل تحسن بدرجات متفاوتة في '+better+' منها.');
+    if (rated.length < n) recs.push('استكمال تقييم مستوى التقدم لبقية الحالات ليُبنى القرار الإرشادي على بيانات مكتملة.');
+    if (n < 5) insights.push('عدد الحالات محدود، فتُقرأ النسب المئوية بحذر ولا تُعمَّم.');
+  }
+  /* القائم والمتأخر يُحسبان من كل الحالات: حالة عاجلة قديمة لا يصح أن يحجبها اختيار الفترة */
+  const urgent = D.cases.filter(function(c){ return c.priority==='urgent' && c.status!=='closed'; }).length;
+  const stale = D.cases.filter(crIsStale).length;
+  if (urgent || stale) insights.push('من جميع الحالات القائمة حتى تاريخ إعداد التقرير، بغض النظر عن الفترة: ذات أولوية عاجلة ('+urgent+')، وبلا متابعة مسجلة منذ أكثر من أسبوعين ('+stale+').');
+  if (urgent) recs.push('منح الحالات العاجلة القائمة أولوية في جدول الجلسات القادمة.');
+  if (stale) recs.push('جدولة متابعة للحالات التي مضى أكثر من أسبوعين على آخر إجراء مسجل فيها.');
+  R._autoRecs = recs.join('\n');
+
+  if (!n && !sess.length) out.push(crEmpty('لا توجد حالات محالة أو جلسات مسجلة خلال هذه الفترة.'));
+  if (n){
+    out.push(crTitle('توزيع الحالات', 'الحالات المحالة خلال الفترة ووضعها الحالي'));
+    out.push({ html:'<div class="cr-two">' +
+      crPanel('وضع الحالات', 'من إجمالي الحالات المحالة', crDonut(Object.keys(CASE_STATUS_LABEL).map(function(k){ return [CASE_STATUS_LABEL[k], st[k]||0, CR_STATUS_COLOR[k]]; }), n, 'حالة')) +
+      crPanel('نوع الحالة', 'عدد الحالات ونسبتها', crBars((function(){ const t = crTally(cases, function(c){ return CASE_CATEGORY_LABEL[c.category] ? c.category : 'other'; }); return Object.keys(CASE_CATEGORY_LABEL).map(function(k){ return [CASE_CATEGORY_LABEL[k], t[k]||0]; }); })(), n)) +
+    '</div>' });
+  }
+  if (n || sess.length){
+    const m = crMonths(cases.map(function(c){ return c.created_at; }), sess.map(function(s){ return s.date; }), P);
+    out.push({ html: crPanel('الحراك الإرشادي الشهري', 'عدد الإحالات والجلسات في كل شهر هجري'+(m.truncated?' — آخر 8 أشهر من الفترة':''), m.html) });
+  }
+  if (n){
+    const pr = crTally(cases, function(c){ return c.priority||'normal'; });
+    const pg = crTally(cases, function(c){ return c.counseling_progress||''; });
+    out.push({ html:'<div class="cr-two">' +
+      crPanel('أولوية الحالة', 'عدد الحالات ونسبتها', crBars(Object.keys(CASE_PRIORITY_LABEL).map(function(k){ return [CASE_PRIORITY_LABEL[k], pr[k]||0, k==='urgent'?CR_COLOR.red:null]; }), n)) +
+      crPanel('مستوى التقدم', 'وفق تقييم الموجه الطلابي', crBars(CR_PROGRESS.map(function(p){ return [p[1], pg[p[0]]||0, CR_COLOR.teal]; }).concat([['لم يُقيَّم', pg['']||0, '#8794a3']]), n)) +
+    '</div>' });
+    out.push(crTitle('الحالات حسب الصف'));
+    const grades = crUnique(cases.map(function(c){ return c.student_grade||'غير محدد'; })).sort(function(a,b){ return crGradeRank(a)-crGradeRank(b) || a.localeCompare(b,'ar'); });
+    const row = function(label, list){ const t = crTally(list, function(c){ return c.status; }); return [label, crUnique(list.map(function(c){ return c.student_name; })).length, t.open||0, t.in_progress||0, t.closed||0, '<b>'+list.length+'</b>', crPct(list.length,n)+'%']; };
+    const rows = grades.map(function(g){ return row(esc(g), cases.filter(function(c){ return (c.student_grade||'غير محدد')===g; })); });
+    if (grades.length > 1) rows.push(row('<b>الإجمالي</b>', cases));
+    out.push(crTable([['الصف',28],['الطلاب',12,1],['مفتوحة',12,1],['قيد المتابعة',14,1],['مغلقة',12,1],['الحالات',11,1],['النسبة',11,1]], rows));
+  }
+  const support = [];
+  if (contacts.length){ const t = crTally(contacts, function(l){ return CONTACT_TYPE_LABEL[l.type] ? l.type : 'other'; }); support.push(crPanel('التواصل مع الأسرة', 'حسب وسيلة التواصل', crBars(Object.keys(CONTACT_TYPE_LABEL).map(function(k){ return [CONTACT_TYPE_LABEL[k], t[k]||0]; }), contacts.length))); }
+  if (obs.length) support.push(crPanel('الملاحظات الصفية', 'الواردة من المعلمين حسب درجة الأهمية', crBars(crSevItems(obs), obs.length)));
+  if (plans.length){ const done = plans.filter(function(p){ return p.counselor_report_at; }).length; support.push(crPanel('الخطط العلاجية المحوَّلة', 'حسب إنجاز تقرير الموجه', crBars([['أُرسل تقريرها',done,CR_COLOR.teal],['بانتظار التقرير',plans.length-done,CR_COLOR.amber]], plans.length))); }
+  if (gifted.length) support.push(crPanel('بلاغات الموهوبين', 'حسب مرحلة المراجعة', crBars(crGiftedItems(gifted), gifted.length)));
+  if (support.length){
+    out.push(crTitle('مجالات الدعم المساندة'));
+    for (let i=0;i<support.length;i+=2) out.push({ html:'<div class="cr-two">'+support[i]+(support[i+1]||'<div></div>')+'</div>' });
+  }
+  if (insights.length){ out.push(crTitle('القراءة التربوية للمؤشرات')); insights.forEach(function(t){ out.push({ html:'<div class="cr-li"><i></i><span>'+t+'</span></div>' }); }); }
+  return out;
+}
+function crSevItems(obs){ const t = crTally(obs, function(o){ return CR_SEVERITY[o.severity] ? o.severity : 'info'; }); return ['urgent','follow_up','info'].map(function(k){ return [CR_SEVERITY[k], t[k]||0, k==='urgent'?CR_COLOR.red:null]; }); }
+function crGiftedItems(g){ const t = crTally(g, function(r){ return GIFTED_STATUS_LABEL[r.status] ? r.status : 'new'; }); return Object.keys(GIFTED_STATUS_LABEL).map(function(k){ return [GIFTED_STATUS_LABEL[k], t[k]||0]; }); }
+
+/* إفصاح صريح حين تكون القائمة مصفّاة، كي لا تُقرأ كأنها كامل السجلات */
+function crFilterNote(shown, all){ return shown < all ? [crNote('القائمة مصفّاة: تعرض '+shown+' من أصل '+all+' سجلًا وفق التصفية المطبقة على الشاشة.')] : []; }
+function crReportCases(R, P, N){
+  const inP = function(c){ return crIn(P, c.created_at); }, all = R.data.cases.filter(inP).length;
+  const list = (R.screenFilter && R.filteredCases ? R.filteredCases : R.data.cases).filter(inP);
+  if (!list.length) return [crEmpty('لا توجد حالات مطابقة خلال هذه الفترة.')];
+  const st = crTally(list, function(c){ return c.status; });
+  return [
+    crKpis([[list.length, list.length<all?'الحالات المعروضة':'إجمالي الحالات'],[st.open||0,'مفتوحة'],[st.in_progress||0,'قيد المتابعة'],[st.closed||0,'مغلقة'],[list.reduce(function(s,c){ return s+(c.sessions||[]).length; },0),'جلسة إرشادية']]),
+    ...crFilterNote(list.length, all),
+    crTitle('بيان الحالات'),
+    crTable([['م',5,1],['الطالب',23],['الصف / الشعبة',17],['النوع',10],['الأولوية',9],['المُحيل',16],['تاريخ الإحالة',13],['الجلسات',8,1],['الوضع',13]].map(function(c){ return [c[0], c[1]*100/114, c[2]]; }),
+      list.map(function(c, i){ return [i+1, '<b>'+N.name(c.student_name)+'</b>', esc(c.student_grade||'—')+(c.student_section?' / '+esc(c.student_section):''), esc(CASE_CATEGORY_LABEL[c.category]||'—'), crPriority(c.priority), esc(c.referred_by_name||'—'), crDateT(c.created_at), (c.sessions||[]).length, crStatus(c.status)]; }))
+  ];
+}
+function crPlanInfo(p){
+  const d = p.payload||{}, group = p.form_type==='groupPlan', rep = p.counselor_report||'';
+  const grade = (d.grade||'')+(d.section?' / '+d.section:'');
+  return { group:group, type:group?'جماعية':'فردية', grade:grade,
+    subject: d.subject || (d.sessions && d.sessions[0] && d.sessions[0].subject) || '—',
+    actions: (rep.match(/الإجراءات المتبعة:\n([\s\S]*?)(?:\n\nنتيجة|\n\nملاحظات|$)/)||[])[1]||'',
+    outcome: ((rep.match(/نتيجة المتابعة:\n(.+)/)||[])[1]||'').trim(),
+    notes: ((rep.match(/ملاحظات وتوصيات:\n([\s\S]*)$/)||[])[1]||'').trim() };
+}
+function crReportPlans(R, P, N){
+  const list = R.data.plans.filter(function(p){ return crIn(P, p.counselor_assigned_at||p.created_at); });
+  if (!list.length) return [crEmpty('لا توجد خطط علاجية محوَّلة خلال هذه الفترة.')];
+  const done = list.filter(function(p){ return p.counselor_report_at; }).length;
+  const group = list.filter(function(p){ return p.form_type==='groupPlan'; }).length;
+  const out = [crKpis([[list.length,'خطة محوَّلة'],[group,'جماعية'],[list.length-group,'فردية'],[done,'أُرسل تقريرها'],[crPct(done,list.length)+'%','نسبة إرسال التقارير']])];
+  const oc = Object.entries(crTally(list.map(crPlanInfo).filter(function(i){ return i.outcome; }), function(i){ return i.outcome; })).sort(function(a,b){ return b[1]-a[1]; });
+  if (oc.length) out.push({ html: crPanel('نتائج المتابعة', 'الخطط التي أُرسل تقريرها حسب النتيجة المسجلة', '<div class="cr-wide">'+crBars(oc.map(function(e){ return [esc(e[0]), e[1], CR_COLOR.teal]; }), done)+'</div>') });
+  out.push(crTitle('بيان الخطط'));
+  out.push(crTable([['م',5,1],['النوع',9],['الطالب / الصف',22],['المادة',13],['المعلم',16],['تاريخ التحويل',13],['نتيجة المتابعة',22]],
+    list.map(function(p, i){ const f = crPlanInfo(p); return [i+1, f.type, f.group ? 'صف: '+esc(f.grade||'—') : '<b>'+N.name(p.payload && p.payload.studentName)+'</b>'+(f.grade?'<br>'+esc(f.grade):''), esc(f.subject), esc(p.created_by_name||'—'), crDateT(p.counselor_assigned_at), p.counselor_report_at ? esc(f.outcome||'أُرسل التقرير') : 'بانتظار التقرير']; })));
+  return out;
+}
+function crReportObs(R, P, N){
+  const inP = function(o){ return crIn(P, o.created_at); }, all = R.data.observations.filter(inP).length;
+  const list = (R.screenFilter && R.filteredObs ? R.filteredObs : R.data.observations).filter(inP);
+  if (!list.length) return [crEmpty('لا توجد ملاحظات صفية مطابقة خلال هذه الفترة.')];
+  const isDone = function(o){ return o.status==='closed'||o.status==='reviewed'; }, done = list.filter(isDone).length;
+  const types = Object.entries(crTally(list, function(o){ return crProtected(o) && !R.showProtected ? 'ذات طابع حمائي' : (o.observation_type||'غير محدد'); })).sort(function(a,b){ return b[1]-a[1]; });
+  const shown = types.slice(0,5), rest = types.slice(5).reduce(function(s,e){ return s+e[1]; },0);
+  if (rest) shown.push(['أنواع أخرى', rest]);
+  return [
+    crKpis([[list.length,'ملاحظة صفية'],[crUnique(list.map(function(o){ return o.student_name; })).length,'طالب'],[list.length-done,'بانتظار المراجعة'],[done,'تمت مراجعتها']]),
+    ...crFilterNote(list.length, all),
+    { html:'<div class="cr-two">'+crPanel('درجة الأهمية','عدد الملاحظات ونسبتها',crBars(crSevItems(list),list.length))+crPanel('نوع الملاحظة','الأكثر تكرارًا',crBars(shown.map(function(e){ return [esc(e[0]),e[1]]; }),list.length))+'</div>' },
+    crTitle('بيان الملاحظات'),
+    crTable([['م',5,1],['الطالب',20],['الملاحظة',35],['الأهمية',11],['المعلم',15],['التاريخ',14]],
+      list.map(function(o, i){ const sev = CR_SEVERITY[o.severity] ? o.severity : 'info'; return [i+1, '<b>'+N.name(o.student_name)+'</b><br>'+esc(o.student_grade||'')+(o.student_section?' / '+esc(o.student_section):''), crObsText(R, o, N), sev==='urgent'?'<b style="color:'+CR_COLOR.red+'">عاجلة</b>':CR_SEVERITY[sev], crObsTeacher(R, o), crDateT(o.created_at)+(isDone(o)?'<br>تمت المراجعة':'')]; }))
+  ];
+}
+function crReportGifted(R, P, N){
+  const list = R.data.gifted.filter(function(g){ return crIn(P, g.created_at); });
+  if (!list.length) return [crEmpty('لا توجد بلاغات موهوبين خلال هذه الفترة.')];
+  const types = Object.entries(crTally(list, function(g){ return g.talent_type||'غير محدد'; })).sort(function(a,b){ return b[1]-a[1]; });
+  const shown = types.slice(0,5), rest = types.slice(5).reduce(function(s,e){ return s+e[1]; },0);
+  if (rest) shown.push(['مجالات أخرى', rest]);
+  return [
+    crKpis([[list.length,'بلاغ موهبة'],[crUnique(list.map(function(g){ return g.student_name; })).length,'طالب'],[list.filter(function(g){ return g.status==='action_taken'; }).length,'اتُّخذ بشأنه إجراء'],[list.filter(function(g){ return !g.status||g.status==='new'; }).length,'بانتظار المراجعة']]),
+    { html:'<div class="cr-two">'+crPanel('مجال الموهبة','عدد البلاغات ونسبتها',crBars(shown.map(function(e){ return [esc(e[0]),e[1]]; }),list.length))+crPanel('مرحلة المراجعة','عدد البلاغات ونسبتها',crBars(crGiftedItems(list),list.length))+'</div>' },
+    crTitle('بيان بلاغات الموهبة'),
+    crTable([['م',5,1],['الطالب',20],['المجال',14],['المؤشرات والإجراء المقترح',29],['الوضع',10],['القرار / الإجراء',12],['التاريخ',12]],
+      list.map(function(g, i){ return [i+1, '<b>'+N.name(g.student_name)+'</b><br>'+esc(g.student_grade||'')+(g.student_section?' / '+esc(g.student_section):''), esc(g.talent_type||'—'), [N.text(g.discovery_indicators), N.text(g.proposed_action)].filter(Boolean).join(' — ')||'—', esc(GIFTED_STATUS_LABEL[g.status]||'جديد'), esc(g.principal_decision||'—'), crDateT(g.created_at)]; })),
+    crNote('البلاغ مؤشر أولي ولا يُعد تصنيفًا للموهبة قبل القياس المعتمد.')
+  ];
+}
+function crProgressScale(p){
+  const at = CR_PROGRESS.findIndex(function(x){ return x[0]===p; });
+  if (at < 0) return [];
+  return [{ html:'<div class="cr-panel"><div class="cr-panel-t">مستوى التقدم الحالي</div><div class="cr-scale">'+CR_PROGRESS.map(function(x, i){ return '<div class="'+(i>0&&i<=at?'on':i===0&&at===0?'zero':'')+(i===at?' cur':'')+'"><i></i><span>'+x[1]+'</span></div>'; }).join('')+'</div></div>' }];
+}
+function crCaseBlocks(R, c, N, compact){
+  let out = [];
+  const sessions = c.sessions||[], log = c.contact_log||[];
+  out.push(crTitle(compact ? esc(CASE_CATEGORY_LABEL[c.category]||'حالة')+' — '+crDate(c.created_at) : 'بيانات الحالة'));
+  out.push(crInfo([['نوع الحالة',esc(CASE_CATEGORY_LABEL[c.category]||'—')],['الأولوية',crPriority(c.priority)],['الوضع',crStatus(c.status)],['المُحيل',esc(c.referred_by_name||'—')],['تاريخ الإحالة',crDate(c.created_at)],['الجلسة القادمة',c.status!=='closed'&&c.next_session_date?crDate(c.next_session_date):'—']]));
+  /* إحالة المعلم تُحفظ نموذجاً كاملاً؛ نستخرج منه السبب لأن بقية بياناته في الجدول أعلاه */
+  const full = String(c.referral_reason||''), m = full.indexOf('نموذج إحالة') === 0 && full.match(/سبب الإحالة\s*:\s*([\s\S]*?)(?:\n─|$)/);
+  out = out.concat(crText('سبب الإحالة', N.text((m ? m[1].trim() : full)||'—')));
+  if (Array.isArray(c.pre_referral_actions) && c.pre_referral_actions.length){
+    out.push(crTitle('إجراءات المعلم قبل الإحالة'));
+    c.pre_referral_actions.forEach(function(x){ out.push(crLi(N.text(x))); });
+  }
+  out = out.concat(crProgressScale(c.counseling_progress));
+  if (c.counseling_goal || c.counseling_interventions){
+    if (!compact) out.push(crTitle('الخطة الإرشادية'));
+    out = out.concat(crText('الهدف الإرشادي', N.text(c.counseling_goal)), crText('التدخلات المقترحة', N.text(c.counseling_interventions)));
+  }
+  if (!R.sessionDetails && (sessions.length || log.length)){
+    out.push(crTitle('المتابعة المسجلة'), crInfo([['الجلسات الإرشادية',sessions.length],['آخر جلسة',sessions.length?crDate(sessions[sessions.length-1].date):'—'],['مرات التواصل مع ولي الأمر',log.length]]));
+  }
+  if (R.sessionDetails && sessions.length){
+    out.push(crTitle('الجلسات الإرشادية', crSessions(sessions.length)));
+    out.push(crTable([['م',7,1],['التاريخ',22],['ما تم في الجلسة',71]], sessions.map(function(s, i){ return [i+1, crDateT(s.date), N.text(s.notes)||'—']; })));
+  }
+  if (R.sessionDetails && log.length){
+    out.push(crTitle('التواصل مع ولي الأمر'));
+    out.push(crTable([['التاريخ',22],['الوسيلة',15],['ملاحظات التواصل',63]], log.map(function(l){ return [crDateT(l.date), esc(CONTACT_TYPE_LABEL[l.type]||l.type||'—'), N.text(l.notes)||'—']; })));
+  }
+  if (R.secretNotes && c.counselor_notes) out = out.concat([crTitle('ملاحظات الموجه السرية')], crText('', N.text(c.counselor_notes)));
+  if (c.close_summary) out = out.concat([crTitle('ملخص الإغلاق')], crText('', N.text(c.close_summary)));
+  return out;
+}
+function crReportCaseOne(R, P, N){
+  const c = R.item;
+  return [crInfo([['اسم الطالب',N.name(c.student_name)],['الصف',esc(c.student_grade||'—')],['الشعبة',esc(c.student_section||'—')]])].concat(crCaseBlocks(R, c, N, false));
+}
+function crReportStudent(R, P, N){
+  const name = R.item, same = function(x){ return x.student_name===name; };
+  const cases = R.data.cases.filter(same), obs = R.data.observations.filter(same), gifted = R.data.gifted.filter(same);
+  const f = cases[0]||obs[0]||gifted[0]||{};
+  let out = [
+    crInfo([['اسم الطالب',N.name(name)],['الصف',esc(f.student_grade||'—')],['الشعبة',esc(f.student_section||'—')]]),
+    crKpis([[cases.length,'حالة إرشادية'],[cases.filter(function(c){ return c.status!=='closed'; }).length,'حالة قائمة'],[cases.reduce(function(s,c){ return s+(c.sessions||[]).length; },0),'جلسة إرشادية'],[obs.length,'ملاحظة صفية'],[gifted.length,'بلاغ موهبة']])
+  ];
+  cases.forEach(function(c){ out = out.concat(crCaseBlocks(R, c, N, true)); });
+  if (obs.length) out.push(crTitle('الملاحظات الصفية'), crTable([['التاريخ',20],['الأهمية',14],['الملاحظة',48],['المعلم',18]], obs.map(function(o){ return [crDateT(o.created_at), CR_SEVERITY[o.severity]||'عادية', crObsText(R, o, N), crObsTeacher(R, o)]; })));
+  if (gifted.length) out.push(crTitle('جوانب التميز والموهبة'), crTable([['التاريخ',18],['المجال',16],['المؤشرات',34],['الوضع',14],['القرار / الإجراء',18]], gifted.map(function(g){ return [crDateT(g.created_at), esc(g.talent_type||'—'), N.text(g.discovery_indicators)||'—', esc(GIFTED_STATUS_LABEL[g.status]||'جديد'), esc(g.principal_decision||'—')]; })));
+  return out;
+}
+function crReportPlanOne(R, P, N){
+  const p = R.item, f = crPlanInfo(p);
+  let out = [crInfo([[f.group?'الصف المستهدف':'اسم الطالب', f.group?esc(f.grade||'—'):N.name(p.payload && p.payload.studentName)],['نوع الخطة',f.type],['المادة',esc(f.subject)],['المعلم',esc(p.created_by_name||'—')],['تاريخ التحويل',crDate(p.counselor_assigned_at)],['تاريخ التقرير',crDate(p.counselor_report_at)]])];
+  if (f.actions){
+    out.push(crTitle('الإجراءات الإرشادية المتبعة'));
+    f.actions.split('\n').forEach(function(a){ a = a.replace(/^[✓•]\s*/,'').trim(); if (a) out.push({ html:'<div class="cr-li"><i></i><span>'+N.text(a)+'</span></div>' }); });
+  }
+  if (f.outcome) out = out.concat([crTitle('نتيجة المتابعة')], crText('', N.text(f.outcome)));
+  if (f.notes) out = out.concat([crTitle('ملاحظات وتوصيات')], crText('', N.text(f.notes)));
+  if (!f.actions && !f.outcome && !f.notes) out = out.concat([crTitle('نص التقرير')], crText('', N.text(p.counselor_report||'لم يُكتب التقرير بعد.')));
+  return out;
+}
+const CR_BUILDERS = { stats:crReportStats, cases:crReportCases, plans:crReportPlans, observations:crReportObs, gifted:crReportGifted, caseOne:crReportCaseOne, student:crReportStudent, planOne:crReportPlanOne };
+
+/* ---------- تقسيم الصفحات ---------- */
+function crPaginate(R, blocks, host){
+  host.innerHTML = '';
+  const pages = [], P = crPeriod(R), title = CR_KINDS[R.kind], multi = CR_MULTI.indexOf(R.kind) > -1;
+  const logos = '<img class="rf" src="'+LOGO_RAFID_B64+'" alt="رافد">', rc = '<img class="rc" src="'+LOGO_RC_B64+'" alt="الهيئة الملكية للجبيل وينبع">';
+  const one = R.kind==='caseOne'||R.kind==='student', withObs = R.kind==='observations'||R.kind==='student';
+  const secret = (one && R.secretNotes) || (withObs && R.showProtected);
+  let body;
+  function newPage(){
+    const first = !pages.length, el = document.createElement('div');
+    el.className = 'cr-page';
+    el.innerHTML = '<div class="cr-head'+(first?'':' sm')+'">'+logos+'<div class="cr-head-c"><div class="t">'+title+'</div><div class="s">'+esc(State.user.school||'')+'</div></div>'+rc+'</div>' +
+      (first ? '<div class="cr-meta">'+(multi?'<span><b>الفترة:</b> '+crPeriodLabel(P)+'</span>':'')+'<span><b>الموجه الطلابي:</b> '+esc(State.user.full_name||'—')+'</span><span><b>تاريخ الإعداد:</b> '+crDate(crToday())+'</span></div>' : '') +
+      '<div class="cr-body"><div class="cr-flow"></div></div><div class="cr-foot"><span>'+(R.kind==='stats'?'للاستخدام المدرسي الرسمي':secret?'سري للغاية — لا يُسلَّم ولا يُتداول خارج التوجيه الطلابي':'سري — بيانات طلابية للاستخدام الإرشادي فقط')+'</span><span>منصة رافد للتحصيل الدراسي</span><span class="pg"></span></div>';
+    host.appendChild(el); pages.push(el); body = el.querySelector('.cr-flow');
+  }
+  function fits(){ return body.offsetHeight + 14 <= body.parentNode.clientHeight; /* هامش لفروق تقريب التصغير */ }
+  /* ينقل العناوين اليتيمة في آخر الصفحة مع الكتلة التالية */
+  function breakPage(){
+    const carry = [];
+    while (body.lastElementChild && body.lastElementChild.hasAttribute('data-keep') && body.children.length > 1){ carry.unshift(body.lastElementChild); body.lastElementChild.remove(); }
+    newPage(); carry.forEach(function(c){ body.appendChild(c); });
+  }
+  function table(b){
+    const t = document.createElement('table'); t.className = 'cr-table'; t.innerHTML = b.head+'<tbody></tbody>'; body.appendChild(t); return t.tBodies[0];
+  }
+  newPage();
+  blocks.forEach(function(b){
+    if (b.table){
+      let tb = table(b);
+      b.rows.forEach(function(r){
+        tb.insertAdjacentHTML('beforeend', r);
+        if (fits()) return;
+        const rowOnlyHere = tb.rows.length === 1, t = tb.parentNode;
+        if (rowOnlyHere && body.children.length === 1) return; /* صف أطول من صفحة كاملة */
+        tb.lastElementChild.remove();
+        if (rowOnlyHere) t.remove();
+        breakPage(); tb = table(b); tb.insertAdjacentHTML('beforeend', r);
+      });
+      return;
+    }
+    const d = document.createElement('div'); d.className = 'cr-block'; if (b.keep) d.setAttribute('data-keep','');
+    d.innerHTML = b.html; body.appendChild(d);
+    if (!fits() && body.children.length > 1){
+      d.remove();
+      const last = body.lastElementChild, move = [];
+      /* لا يُترك التوقيع وحيداً: يُنقل معه آخر صفين من الجدول السابق */
+      if (b.sign && last.tagName === 'TABLE' && last.tBodies[0].rows.length > 4){
+        for (let i=0;i<2;i++){ move.unshift(last.tBodies[0].lastElementChild); last.tBodies[0].lastElementChild.remove(); }
+      }
+      breakPage();
+      if (move.length){ const nt = last.cloneNode(true); nt.tBodies[0].replaceChildren.apply(nt.tBodies[0], move); body.appendChild(nt); }
+      body.appendChild(d);
+    }
+  });
+  pages.forEach(function(p, i){ p.querySelector('.pg').textContent = 'صفحة '+(i+1)+' من '+pages.length; });
+  return pages;
+}
+function crSignatures(R){
+  const pr = (R.data.users||[]).find(function(u){ return u.role==='principal'; });
+  return { sign:true, html:'<div class="cr-sign">'+[['الموجه الطلابي',State.user.full_name],['مدير المدرسة',pr&&pr.full_name]].map(function(s){ return '<div><b>'+s[0]+'</b><span>الاسم: '+esc(s[1]||'................................')+'</span><span>التوقيع: ................................</span></div>'; }).join('')+'<div><b>الختم الرسمي</b></div></div>' };
+}
+function crRefresh(){
+  const R = CounselorReport; if (!R) return;
+  const blocks = CR_BUILDERS[R.kind](R, crPeriod(R), crNamer(R));
+  const ta = document.getElementById('crRecs');
+  if (R.kind === 'stats'){
+    /* الاقتراحات الآلية تتجدد مع الفترة ما لم يحررها الموجه */
+    if (R.recs == null) ta.value = R._autoRecs;
+    const lines = ta.value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean);
+    if (lines.length){ blocks.push(crTitle('التوصيات')); lines.forEach(function(l, i){ crChunks(esc(l), 900).forEach(function(t){ blocks.push({ keep: lines.length <= 7 || i >= lines.length-2, /* لا يبقى التوقيع وحيداً في صفحة */ html:'<div class="cr-li"><i></i><span>'+t+'</span></div>' }); }); }); }
+  }
+  blocks.push(crSignatures(R));
+  const host = document.getElementById('crPages');
+  host.style.zoom = 1;
+  const pages = crPaginate(R, blocks, host);
+  document.getElementById('crPageCount').textContent = 'عدد الصفحات: '+pages.length;
+  crFit();
+}
+function crFit(){
+  const host = document.getElementById('crPages'), box = document.getElementById('crScroll');
+  if (host && box) host.style.zoom = Math.min(1, (box.clientWidth-16)/794);
+}
+
+/* ---------- نافذة المعاينة ---------- */
+/* تصفية اختارها الموجه بنفسه؛ أما إخفاء المغلقة الافتراضي فلا يُعد تصفية للتقرير */
+function crHasScreenFilter(kind){
+  const U = CounselorUI;
+  if (kind==='cases') return !!(U.statusFilter||U.gradeFilter||U.priorityFilter||U.categoryFilter||U.repeatFilter||U.referrerFilter||(U.searchText||'').trim());
+  return kind==='observations' && !!U.obsSevFilter;
+}
+async function openCounselorReport(kind, item){
+  closeCounselorReport();
+  const cache = _counselorCasesData || {};
+  const R = CounselorReport = {
+    kind: kind, openedKind: kind, item: item||null, period:'all', from:'', to:'', hideNames:false, secretNotes:false, screenFilter:false, showProtected:false, sessionDetails:true, recs:null,
+    filteredCases: CounselorUI._filteredCases||null, filteredObs: CounselorUI._filteredObs||null,
+    data: { cases: cache.cases||CounselorUI._cases||[], users: cache.schoolUsers||[], observations: cache.counselorObservations||[], gifted: cache.counselorGiftedReports||[], plans: _counselorPlansCache||[] },
+    lastFocus: document.activeElement
+  };
+  const multi = CR_MULTI.indexOf(kind) > -1;
+  const el = document.createElement('div');
+  el.id = 'crOverlay'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','معاينة التقرير');
+  el.innerHTML =
+    '<div class="cr-bar-top">' +
+      '<div class="cr-actions"><b>معاينة التقرير</b><span id="crPageCount"></span>' +
+        '<button class="btn btn-primary btn-sm" id="crPrint">'+ic('printer')+' طباعة</button>' +
+        '<button class="btn btn-primary btn-sm" id="crPdf">'+ic('download')+' تصدير PDF</button>' +
+        '<button class="btn btn-ghost btn-sm" id="crClose">'+ic('x')+' إغلاق</button></div>' +
+      '<div class="cr-opts">' +
+        (multi ? '<label>التقرير <select class="input" id="crKind">'+CR_MULTI.map(function(k){ return '<option value="'+k+'"'+(k===kind?' selected':'')+'>'+CR_KINDS[k]+'</option>'; }).join('')+'</select></label>' +
+          '<label>الفترة <select class="input" id="crPeriodSel"><option value="all">جميع السجلات</option><option value="month">الشهر الهجري الحالي</option><option value="30">آخر 30 يومًا</option><option value="90">آخر 90 يومًا</option><option value="custom">فترة محددة</option></select></label>' +
+          '<span id="crCustom" hidden><label>من <input class="input" type="date" id="crFrom"></label><label>إلى <input class="input" type="date" id="crTo"></label></span>' : '') +
+        '<label class="ck" id="crHideL"><input type="checkbox" id="crHide"> إخفاء أسماء الطلاب</label>' +
+        '<label class="ck" id="crFilterL"><input type="checkbox" id="crFilter"'+(crHasScreenFilter(kind)?' checked':'')+'> تطبيق تصفية الشاشة</label>' +
+        '<label class="ck" id="crDetailL"><input type="checkbox" id="crDetail" checked> تضمين تفاصيل الجلسات والتواصل</label>' +
+        '<label class="ck" id="crProtL"><input type="checkbox" id="crProt"> إظهار تفاصيل ملاحظات الحماية</label>' +
+        '<label class="ck" id="crSecretL"><input type="checkbox" id="crSecret"> تضمين ملاحظات الموجه السرية</label>' +
+      '</div>' +
+      '<details id="crRecsBox"><summary>تحرير التوصيات (كل سطر توصية)</summary><textarea class="input" id="crRecs" rows="4"></textarea></details>' +
+    '</div><div id="crScroll"><div id="crPages"></div></div>';
+  document.body.appendChild(el);
+  const st = document.createElement('style'); st.id = 'crPageStyle'; st.textContent = '@page{ size:A4 portrait; margin:0; }';
+  document.head.appendChild(st);
+  document.documentElement.classList.add('cr-open');
+  if (/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)) document.documentElement.classList.add('cr-safari');
+  const $ = function(id){ return document.getElementById(id); };
+  function sync(){
+    const k = R.kind;
+    $('crHideL').hidden = k==='stats';
+    $('crFilterL').hidden = !(k===R.openedKind && (k==='cases'||k==='observations'));
+    $('crDetailL').hidden = !(k==='caseOne'||k==='student');
+    $('crProtL').hidden = !((k==='observations'||k==='student') && R.data.observations.some(crProtected));
+    $('crSecretL').hidden = !(k==='caseOne'||k==='student');
+    $('crRecsBox').hidden = k!=='stats';
+    /* تصفية الشاشة تخص القائمة التي فُتح منها التقرير فقط */
+    R.screenFilter = !$('crFilterL').hidden && $('crFilter').checked;
+    crRefresh();
+  }
+  if (multi){
+    $('crKind').addEventListener('change', function(){ R.kind = this.value; sync(); });
+    $('crPeriodSel').addEventListener('change', function(){ R.period = this.value; $('crCustom').hidden = R.period!=='custom'; crRefresh(); });
+    ['crFrom','crTo'].forEach(function(id){ $(id).addEventListener('change', function(){
+      const from = $('crFrom').value, to = $('crTo').value;
+      if (from && to && from > to){ toast('تاريخ البداية بعد تاريخ النهاية.'); $('crFrom').value = R.from; $('crTo').value = R.to; return; }
+      R.from = from; R.to = to;
+      crRefresh();
+    }); });
+  }
+  $('crHide').addEventListener('change', function(){ R.hideNames = this.checked; crRefresh(); if (this.checked) toast('راجع النصوص الحرة: قد تتضمن اسمًا مختصرًا للطالب.'); });
+  $('crFilter').addEventListener('change', sync);
+  $('crSecret').addEventListener('change', function(){ R.secretNotes = this.checked; crRefresh(); });
+  $('crDetail').addEventListener('change', function(){ R.sessionDetails = this.checked; crRefresh(); });
+  $('crProt').addEventListener('change', function(){ R.showProtected = this.checked; crRefresh(); });
+  $('crRecs').addEventListener('change', function(){ R.recs = this.value; crRefresh(); });
+  $('crClose').addEventListener('click', closeCounselorReport);
+  $('crPrint').addEventListener('click', async function(){ await crReady(); window.print(); });
+  $('crPdf').addEventListener('click', crExportPdf);
+  document.addEventListener('keydown', crKeydown);
+  window.addEventListener('resize', crFit);
+  sync();
+  $('crClose').focus();
+  /* القياس الأول قد يسبق تحميل الخط؛ نعيد التقسيم بعد جاهزيته */
+  await crReady();
+  if (CounselorReport === R) crRefresh();
+}
+function crKeydown(e){ if (e.key === 'Escape') closeCounselorReport(); }
+function closeCounselorReport(){
+  const el = document.getElementById('crOverlay'); if (!el) return;
+  el.remove();
+  const st = document.getElementById('crPageStyle'); if (st) st.remove();
+  document.documentElement.classList.remove('cr-open','cr-safari');
+  document.removeEventListener('keydown', crKeydown);
+  window.removeEventListener('resize', crFit);
+  const f = CounselorReport && CounselorReport.lastFocus;
+  CounselorReport = null;
+  if (f && f.isConnected) f.focus();
+}
+async function crReady(){
+  try{ if (document.fonts) await document.fonts.ready; }catch(e){}
+  await Promise.all(Array.from(document.querySelectorAll('#crPages img')).map(function(i){ return i.decode ? i.decode().catch(function(){}) : null; }));
+}
+async function crExportPdf(){
+  const R = CounselorReport, btn = document.getElementById('crPdf');
+  if (!window.html2canvas || !window.jspdf){ toast('تعذّر تجهيز التصدير. ستُفتح نافذة الطباعة — اختر "حفظ كـ PDF".'); setTimeout(function(){ window.print(); }, 600); return; }
+  const label = btn.innerHTML; btn.disabled = true;
+  /* نسخة بالحجم الحقيقي خارج الشاشة، فلا يؤثر تصغير المعاينة على الجودة */
+  const hold = document.createElement('div'); hold.className = 'cr-hold';
+  try{
+    await crReady();
+    hold.innerHTML = document.getElementById('crPages').innerHTML; document.body.appendChild(hold);
+    await Promise.all(Array.from(hold.querySelectorAll('img')).map(function(i){ return i.decode ? i.decode().catch(function(){}) : null; }));
+    const pages = Array.from(hold.children), pdf = new window.jspdf.jsPDF({ orientation:'p', unit:'mm', format:'a4', compress:true });
+    for (let i=0;i<pages.length;i++){
+      btn.textContent = 'جارٍ التجهيز '+(i+1)+' / '+pages.length;
+      const canvas = await html2canvas(pages[i], { scale:2, useCORS:true, backgroundColor:'#ffffff', logging:false,
+        ignoreElements: function(e){ return e.id==='app' || e.id==='crOverlay'; }, onclone: _fixP3Colors });
+      if (i) pdf.addPage();
+      pdf.addImage(canvas.toDataURL('image/jpeg', .93), 'JPEG', 0, 0, 210, 297);
+      canvas.width = canvas.height = 0; /* تحرير الذاكرة على الجوال */
+    }
+    pdf.setProperties({ title: CR_KINDS[R.kind] });
+    pdf.save(CR_KINDS[R.kind].replace(/\s+/g,'-')+'-'+crToday()+'.pdf');
+    toast('تم تصدير ملف PDF ✓');
+  }catch(e){
+    console.error(e);
+    toast('تعذّر إنشاء الملف. ستُفتح نافذة الطباعة — اختر "حفظ كـ PDF".');
+    setTimeout(function(){ window.print(); }, 800);
+  }finally{ hold.remove(); btn.disabled = false; btn.innerHTML = label; }
 }
 
 function teacherReferralsTabHtml(cases){
@@ -11720,6 +12428,7 @@ function counselorStudentProfileHtml(cases, studentName, observations, giftedRep
       '<div class="ph">' +
         '<h3>'+ic('file-text')+' الملف الموحد: '+esc(studentName)+'</h3>' +
         '<p>الصف: '+esc(grade)+(section&&section!=='—'?' / '+esc(section):'')+' · '+studentCases.length+' حالة · '+totalSessions+' جلسة · '+studentObs.length+' ملاحظة'+( studentGifted.length ? ' · '+studentGifted.length+' موهبة' : '')+'</p>' +
+        '<button class="btn btn-ghost btn-sm no-print" data-action="counselorReport" data-kind="student" style="margin-top:6px;">'+ic('printer')+' طباعة الملف / PDF</button>' +
       '</div>' +
       kpiBar +
       casesSection + obsSection + giftedSection +
@@ -11868,7 +12577,7 @@ function counselorCaseModal(c, teachers, students){
         )) +
         '<div class="modal-actions">' +
           '<button class="btn btn-primary btn-block" data-action="saveCase">'+(isNew?'إضافة الحالة':'حفظ التعديلات')+'</button>' +
-          (!isNew ? '<button class="btn btn-ghost btn-block" data-action="printCase">طباعة التقرير الإرشادي</button>' : '') +
+          (!isNew ? '<button class="btn btn-ghost btn-block" data-action="printCase">'+ic('printer')+' طباعة التقرير الإرشادي / PDF</button>' : '') +
           (!isNew && c.referred_by_name && c.referred_by_name !== State.user.full_name ? '<button class="btn btn-ghost btn-block" data-action="backReferCase">'+(c.rec_status==='pending'?''+ic('refresh-cw')+' تحديث التوصية للمُحيل: ':''+ic('send')+' إرسال توصية للمُحيل: ')+esc(c.referred_by_name)+'</button>' : '') +
           (!isNew && c.parent_phone ? '<a href="https://wa.me/'+encodeURIComponent(c.parent_phone.replace(/[^0-9]/g,''))+'" target="_blank" class="btn btn-ghost btn-block" style="color:#25D366;text-align:center;">تواصل مع ولي الأمر عبر واتساب</a>' : '') +
           '<button class="btn btn-ghost btn-block" data-action="closeCaseModal">إغلاق</button>' +
@@ -11996,20 +12705,15 @@ function bindCounselorCases(){
   const obsToggleClosedBtn = document.querySelector('[data-action="obsToggleClosed"]');
   if (obsToggleClosedBtn) obsToggleClosedBtn.addEventListener('click', function(){ CounselorUI.obsShowClosed = !CounselorUI.obsShowClosed; render(); });
 
-  /* طباعة الملاحظات */
-  const printObsBtn = document.querySelector('[data-action="printObs"]');
-  if (printObsBtn) printObsBtn.addEventListener('click', function(){
-    var area = document.getElementById('obsPrintArea');
-    if (!area) return;
-    var win = window.open('', '_blank', 'width=800,height=600');
-    var clone = area.cloneNode(true);
-    clone.querySelectorAll('script,iframe,object,embed').forEach(function(el){ el.remove(); });
-    clone.querySelectorAll('[onclick],[onerror],[onload]').forEach(function(el){ ['onclick','onerror','onload','onmouseover'].forEach(function(a){ el.removeAttribute(a); }); });
-    win.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>الملاحظات الصفية</title><style>body{font-family:Arial,sans-serif;padding:20px;direction:rtl;} .no-print{display:none!important;} .obs-print-card{border:1px solid #ccc;border-radius:8px;padding:12px;margin-bottom:10px;page-break-inside:avoid;}</style></head><body><h1 style="text-align:center;font-size:20px;margin:0 0 16px;">الملاحظات الصفية</h1>'+clone.innerHTML+'</body></html>');
-    win.document.close();
-    win.focus();
-    win.print();
-    win.close();
+  /* التقارير: طباعة / PDF */
+  document.querySelectorAll('[data-action="counselorReport"]').forEach(function(el){
+    el.addEventListener('click', function(){
+      const kind = el.getAttribute('data-kind');
+      let item = null;
+      if (kind === 'student') item = CounselorUI.studentProfile;
+      if (kind === 'planOne'){ item = (_counselorPlansCache||[]).find(function(p){ return p.id===el.getAttribute('data-id'); }); if (!item) return; }
+      openCounselorReport(kind, item);
+    });
   });
 
   /* جلسة إرشادية من ملاحظة صفية */
@@ -12204,39 +12908,7 @@ function bindCounselorCases(){
     const cases = await DB.listCounselingCases(State.user.school);
     const c = cases.find(function(x){ return x.id===CounselorUI.editingId; });
     if (!c) return;
-    const sessions = (c.sessions||[]);
-    const win = window.open('','_blank','width=800,height=900');
-    if (!win){ toast('يرجى السماح بالنوافذ المنبثقة في المتصفح لطباعة التقرير.'); return; }
-    win.document.write('<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>تقرير إرشادي</title>' +
-      '<style>body{font-family:Arial,sans-serif;padding:32px;direction:rtl;}h1{font-size:20px;margin-bottom:4px;text-align:center;}' +
-      'table{width:100%;border-collapse:collapse;margin:16px 0;}td,th{border:1px solid #ccc;padding:8px;font-size:13px;}' +
-      'th{background:#f4f4f4;}.section{margin-top:20px;}.section-title{font-weight:bold;font-size:14px;margin-bottom:8px;border-bottom:2px solid #333;padding-bottom:4px;}' +
-      '</style></head><body>' +
-      '<h1>التقرير الإرشادي الفردي</h1>' +
-      '<p style="color:#666;font-size:12px;">'+esc(State.user.school)+' — '+new Date().toLocaleDateString('ar-SA')+'</p>' +
-      '<div class="section"><div class="section-title">بيانات الطالب</div>' +
-      '<table><tr><th>الاسم</th><td>'+esc(c.student_name)+'</td><th>الصف</th><td>'+esc(c.student_grade||'—')+'</td><th>الشعبة</th><td>'+esc(c.student_section||'—')+'</td></tr>' +
-      '<tr><th>المُحيل</th><td>'+esc(c.referred_by_name||'—')+'</td><th>تاريخ الإحالة</th><td>'+fmtDate(c.created_at)+'</td><th>الحالة</th><td>'+esc(CASE_STATUS_LABEL[c.status]||c.status)+'</td></tr>' +
-      '<tr><th>نوع الحالة</th><td>'+(CASE_CATEGORY_LABEL[c.category]||'—')+'</td><th>الأولوية</th><td>'+(CASE_PRIORITY_LABEL[c.priority]||'عادي')+'</td><th>مستوى التقدم</th><td>'+({none:'لا تقدم',slight:'تحسن طفيف',moderate:'تحسن ملحوظ',good:'تحسن جيد',resolved:'تم الحل'}[c.counseling_progress]||'—')+'</td></tr>' +
-      '</table>' +
-      '<pre style="background:#f4f6f8;border-radius:8px;padding:10px 14px;font-size:13px;white-space:pre-wrap;font-family:inherit;line-height:1.7;margin:0 0 8px;">'+esc(c.referral_reason||'—')+'</pre></div>' +
-      ((c.counseling_goal||c.counseling_interventions) ? '<div class="section"><div class="section-title">الخطة الإرشادية</div>' +
-        (c.counseling_goal ? '<p><b>الهدف:</b> '+esc(c.counseling_goal)+'</p>' : '') +
-        (c.counseling_interventions ? '<p><b>التدخلات:</b> '+esc(c.counseling_interventions)+'</p>' : '') +
-      '</div>' : '') +
-      (sessions.length ? '<div class="section"><div class="section-title">الجلسات الإرشادية ('+sessions.length+')</div>' +
-      '<table><thead><tr><th>#</th><th>التاريخ</th><th>ملاحظات الجلسة</th></tr></thead><tbody>' +
-      sessions.map(function(s,i){ return '<tr><td>'+(i+1)+'</td><td>'+esc(s.date)+'</td><td>'+esc(s.notes)+'</td></tr>'; }).join('') +
-      '</tbody></table></div>' : '') +
-      ((c.contact_log||[]).length ? '<div class="section"><div class="section-title">سجل التواصل مع ولي الأمر</div>' +
-      '<table><thead><tr><th>التاريخ</th><th>نوع التواصل</th><th>ملاحظات</th></tr></thead><tbody>' +
-      (c.contact_log||[]).map(function(cl){ return '<tr><td>'+esc(cl.date)+'</td><td>'+esc(CONTACT_TYPE_LABEL[cl.type]||cl.type)+'</td><td>'+esc(cl.notes||'')+'</td></tr>'; }).join('') +
-      '</tbody></table></div>' : '') +
-      (c.close_summary ? '<div class="section"><div class="section-title">ملخص الإغلاق</div><p>'+esc(c.close_summary)+'</p></div>' : '') +
-      '<p style="margin-top:40px;font-size:12px;color:#999;">تم إنشاء هذا التقرير بواسطة نظام نسمو</p>' +
-      '</body></html>');
-    win.document.close();
-    win.print();
+    openCounselorReport('caseOne', c);
   });
   /* إحالة عكسية للمُحيل */
   const backReferBtn = document.querySelector('[data-action="backReferCase"]');
