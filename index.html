@@ -1041,6 +1041,8 @@ html.cr-open, html.cr-open body{ overflow:hidden; }
 .cr-info{ display:grid; grid-template-columns:repeat(3,1fr); border:1px solid #d6dee7; border-radius:6px; padding:4px 0; } .cr-info > div{ padding:4px 12px; } .cr-info > div > span:first-child{ display:block; font-size:11px; color:#5b6875; line-height:1.5; } .cr-info b{ font-size:13px; }
 .cr-text{ line-height:1.9; } .cr-text b{ color:#0b2a4a; }
 .cr-note{ font-size:11px; line-height:1.7; color:#4c5a69; }
+.cr-warn{ border:1.5px solid #c62f2f; border-radius:6px; padding:7px 12px; font-weight:600; color:#8f1f1f; }
+.cr-dot.wrap{ white-space:normal; line-height:1.4; }
 .cr-empty{ text-align:center; color:#5b6875; border:1px solid #d6dee7; border-radius:6px; padding:36px 10px; font-size:13.5px; }
 .cr-two{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 .cr-panel{ border:1px solid #d6dee7; border-radius:6px; padding:10px 14px; } .cr-panel-t{ font-weight:700; font-size:13px; color:#0b2a4a; } .cr-panel-s{ font-size:11px; color:#5b6875; margin-bottom:8px; }
@@ -5018,7 +5020,8 @@ function dashTabsHtml(){
       (isPrincipal(State.user) ? '<button class="tab '+(State.dashTab==='principalArchive'?'active':'')+'" data-action="dashTab" data-tab="principalArchive">'+ic('folder')+'أرشيف النماذج</button>' : '') +
       (isPrincipal(State.user) ? '<button class="tab '+(State.dashTab==='principalNotif'?'active':'')+'" data-action="dashTab" data-tab="principalNotif">'+ic('bell')+'الإشعارات</button>' : '') +
       (isPrincipal(State.user) ? (function(){ var _prn=(State.notifications||[]).filter(function(n){ return n.target_type==='user' && n.target_id===State.user.id && n.title && n.title.indexOf('تقرير أداء عضو')===0; }); return '<button class="tab '+(State.dashTab==='principalMemberReports'?'active':'')+'" data-action="dashTab" data-tab="principalMemberReports">'+ic('bar-chart-3')+'تقارير أداء الأعضاء'+(_prn.filter(function(n){return isNotifUnread(n,State.user.id);}).length?' <span style="background:#1e3a5f;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-right:2px;">'+_prn.filter(function(n){return isNotifUnread(n,State.user.id);}).length+'</span>':'')+'</button>'; })() : '') +
-    '</div>'
+    '</div>' +
+    principalReportButton()
   );
 }
 async function _coordCommunityContent(){
@@ -5124,18 +5127,8 @@ async function screenCoordinatorMyTeam(){
 
 /* ----- لوحة مدير المدرسة: تقييم المجتمعات المهنية (رسائل وإحصائيات كل مجتمع منفصلة) ----- */
 let PrincipalCommUI = { expanded:{} };
-async function screenPrincipalCommunities(){
-  const communities = (State.communitiesCache||[]).filter(function(c){ return c.school===State.user.school; });
-  const [users, subs, tasks, goals, shares, visitSchedules] = await Promise.all([
-    DB.listUsers({ school: State.user.school }),
-    DB.listSubmissions({ school: State.user.school }),
-    DB.listTasks({ school: State.user.school }),
-    DB.listGoals({ school: State.user.school }),
-    DB.listPracticeShares({ school: State.user.school }),
-    DB.listVisitSchedules({ school: State.user.school }).catch(function(){ return []; })
-  ]);
-  const communityNotifs = (State.notifications||[]).filter(function(n){ return n.target_type==='community'; });
-
+/* مؤشرات كل مجتمع مهني — مشتركة بين شاشة التقييم والتقرير المطبوع */
+function buildCommunityRows(communities, users, subs, tasks, goals, communityNotifs){
   /* بناء خريطة community_id للمستخدمين لاستخدامها كاحتياطي للنماذج القديمة التي تفتقر لـ community_id */
   const userCommunityMap = {};
   users.forEach(function(u){ if (u.community_id) userCommunityMap[u.id] = u.community_id; });
@@ -5153,7 +5146,6 @@ async function screenPrincipalCommunities(){
     const cTasks = tasks.filter(function(t){ return t.community_id===c.id; });
     const doneTasks = cTasks.filter(function(t){ return t.status==='done'; }).length;
     const cGoals = goals.filter(function(g){ return g.community_id===c.id; });
-    const cShares = shares.filter(function(s){ return s.community_id===c.id; });
     const meetingSubs = cSubs.filter(function(s){ return s.form_type==='plcMeetingMinutes'; });
     const selfEvalSubs = cSubs.filter(function(s){ return s.form_type==='plcSelfEval'; });
     const cNotifs = communityNotifs.filter(function(n){ return n.target_id===c.id; })
@@ -5166,12 +5158,25 @@ async function screenPrincipalCommunities(){
   });
   /* النسبة النسبية: الأكثر نماذجاً معتمدة = 100%، والباقي يُحسب نسبةً إليه */
   const maxApproved = rawRows.reduce(function(m, r){ return Math.max(m, r.subCounts.approved); }, 0);
-  const rows = rawRows.map(function(r){
+  return rawRows.map(function(r){
     const approvalRate = maxApproved > 0 ? (r.subCounts.approved / maxApproved) : null;
     const scorecard = communityScorecard({ approvalRate:approvalRate, attendanceRate:r.attendanceRate, selfEvalRate:r.selfEvalRate, goalsRate:r.goalsRate });
     return Object.assign({}, r, { approvalRate:approvalRate, scorecard:scorecard });
   });
+}
+async function screenPrincipalCommunities(){
+  const communities = (State.communitiesCache||[]).filter(function(c){ return c.school===State.user.school; });
+  const [users, subs, tasks, goals, shares, visitSchedules] = await Promise.all([
+    DB.listUsers({ school: State.user.school }),
+    DB.listSubmissions({ school: State.user.school }),
+    DB.listTasks({ school: State.user.school }),
+    DB.listGoals({ school: State.user.school }),
+    DB.listPracticeShares({ school: State.user.school }),
+    DB.listVisitSchedules({ school: State.user.school }).catch(function(){ return []; })
+  ]);
+  const communityNotifs = (State.notifications||[]).filter(function(n){ return n.target_type==='community'; });
 
+  const rows = buildCommunityRows(communities, users, subs, tasks, goals, communityNotifs);
   PrincipalCommUI._rows = rows;
 
   const scoredRows = rows.filter(function(r){ return r.scorecard != null; }).slice().sort(function(a,b){ return b.scorecard - a.scorecard; });
@@ -5275,7 +5280,7 @@ async function screenPrincipalCommunities(){
     '<div style="color:var(--muted);font-size:13.5px;margin-bottom:20px;">'+esc(State.user.school)+'</div>' +
     dashTabsHtml() +
     summaryCards +
-    '<div class="section-head"><h2>تقييم المجتمعات المهنية</h2><button class="btn btn-ghost btn-sm no-print" data-action="printSchoolReport">طباعة تقرير المدرسة</button></div>' +
+    '<div class="section-head"><h2>تقييم المجتمعات المهنية</h2></div>' +
     highlightCards +
     '<div style="color:var(--muted);font-size:13px;margin-bottom:14px;">رسائل وإحصائيات كل مجتمع مهني تظهر هنا منفصلة عن المجتمعات الأخرى، لمساعدتك على تقييم أداء كل منسق ومجتمعه وتحديد فرص التجويد.</div>' +
     '<div class="program-card" style="margin-bottom:18px;"><div style="padding:14px 18px;font-size:13px;color:var(--ink);line-height:1.9;">' +
@@ -5359,35 +5364,6 @@ function bindPrincipalCommunities(){
         }catch(e){ toast(arabicError(e)); }
       });
     });
-  });
-  var printBtn = document.querySelector('[data-action="printSchoolReport"]');
-  if (printBtn) printBtn.addEventListener('click', function(){
-    var rows = PrincipalCommUI._rows || [];
-    var html = '<html dir="rtl"><head><meta charset="utf-8"><title>تقرير المجتمعات المهنية</title>' +
-      '<style>body{font-family:Arial,sans-serif;direction:rtl;padding:24px;}h2,h3{text-align:center;}table{width:100%;border-collapse:collapse;font-size:12px;margin-top:16px;}th,td{border:1px solid #bbb;padding:6px 8px;text-align:right;}th{background:#e8eaed;font-weight:600;}.meta{text-align:center;color:#444;font-size:13px;margin-bottom:8px;}</style>' +
-      '</head><body>' +
-      '<h2>تقرير المجتمعات المهنية</h2>' +
-      '<h3>'+esc(State.user.school)+'</h3>' +
-      '<p class="meta">التاريخ: '+new Date().toLocaleDateString('ar-SA')+'</p>' +
-      '<table><thead><tr><th>المجتمع</th><th>المنسق</th><th>الأعضاء</th><th>معتمدة</th><th>انتظار</th><th>مرتجعة</th><th>المهام</th><th>الحضور</th><th>التقييم الذاتي</th><th>الأهداف</th><th>مستوى النشاط</th></tr></thead><tbody>' +
-      rows.map(function(r){
-        return '<tr>' +
-          '<td>'+esc(r.community.name)+'</td>' +
-          '<td>'+(r.leader?esc(r.leader.full_name):'—')+'</td>' +
-          '<td>'+r.members.length+'</td>' +
-          '<td>'+r.subCounts.approved+'</td>' +
-          '<td>'+r.subCounts.pending+'</td>' +
-          '<td>'+r.subCounts.returned+'</td>' +
-          '<td>'+r.doneTasks+'/'+r.tasks.length+'</td>' +
-          '<td>'+pctLabel(r.attendanceRate)+'</td>' +
-          '<td>'+pctLabel(r.selfEvalRate)+'</td>' +
-          '<td>'+pctLabel(r.goalsRate)+'</td>' +
-          '<td>'+(r.scorecard==null?'—':r.scorecard+'%')+'</td>' +
-        '</tr>';
-      }).join('') +
-      '</tbody></table></body></html>';
-    var win = window.open('', '_blank');
-    if (win) { win.document.write(html); win.document.close(); win.print(); }
   });
 }
 
@@ -11406,9 +11382,16 @@ const CR_KINDS = {
   gifted:       'تقرير بلاغات اكتشاف الموهبة',
   caseOne:      'التقرير الإرشادي الفردي',
   student:      'الملف الإرشادي للطالب',
-  planOne:      'تقرير الإجراء الإرشادي'
+  planOne:      'تقرير الإجراء الإرشادي',
+  pr_summary:   'التقرير التنفيذي للمدرسة',
+  pr_forms:     'تقرير النماذج والاعتماد',
+  pr_comms:     'تقرير المجتمعات المهنية',
+  pr_sup:       'تقرير الإشراف الأكاديمي',
+  pr_plans:     'تقرير الخطط العلاجية',
+  pr_ind:       'تقرير مؤشرات البرنامج'
 };
 const CR_MULTI = ['stats','cases','plans','observations','gifted'];
+const CR_RECS = ['stats','pr_summary','pr_comms','pr_sup']; /* تقارير لها توصيات قابلة للتحرير */
 const CR_COLOR = { blue:'#1f5fae', teal:'#12a594', amber:'#e08a00', red:'#c62f2f', track:'#e8edf3' };
 const CR_STATUS_COLOR = { open:CR_COLOR.amber, in_progress:CR_COLOR.blue, closed:CR_COLOR.teal };
 const CR_PROGRESS = [['none','لا تقدم'],['slight','تحسن طفيف'],['moderate','تحسن ملحوظ'],['good','تحسن جيد'],['resolved','تم الحل']];
@@ -11457,6 +11440,7 @@ function crPeriod(R){
     const p = hijriPartsOf(new Date());
     return { from: crDay(hijriToGregorian(p.year, p.month, 1).toISOString()), to: crToday() };
   }
+  if (R.period === 'semester') return { from: R.semesterStart, to: crToday() };
   if (R.period === '30') return { from: crDaysAgo(29), to: crToday() };
   if (R.period === '90') return { from: crDaysAgo(89), to: crToday() };
   if (R.period === 'custom') return { from: R.from||'', to: R.to||'' };
@@ -11496,9 +11480,14 @@ function crNamer(R){
   ));
   const codes = {};
   names.forEach(function(n, i){ codes[n] = 'طالب ('+(i+1)+')'; });
+  const staff = crUnique(R.scope!=='principal' ? [] : [].concat(
+    D.users.map(function(u){ return u.full_name; }), D.visits.map(function(v){ return v.teacher_name; }),
+    D.subs.map(function(s){ return s.created_by_name; }), D.gifted.map(function(g){ return g.reported_by_name; })));
+  const sc = {}; staff.forEach(function(n, i){ sc[n] = 'عضو ('+(i+1)+')'; });
   const byLen = names.slice().sort(function(a,b){ return b.length-a.length; });
   return {
     name: function(n){ return esc(R.hideNames && n ? codes[n] : (n||'—')); },
+    staff: function(n){ return esc(R.hideNames && n && sc[n] ? sc[n] : (n||'—')); },
     text: function(t){
       let s = String(t||'');
       if (R.hideNames) byLen.forEach(function(n){ s = s.split(n).join(codes[n]); });
@@ -11568,7 +11557,8 @@ function crPanel(title, sub, body){ return '<div class="cr-panel"><div class="cr
 function crBars(items, total, color){
   const max = Math.max.apply(null, items.map(function(i){ return i[1]; }).concat([1]));
   return '<div class="cr-bars">'+items.map(function(i){
-    return '<div class="cr-bar"><span class="n">'+i[0]+'</span><span class="t"><i style="width:'+(i[1]/max*100)+'%;background:'+(i[2]||color||CR_COLOR.blue)+'"></i></span><span class="x"><b>'+i[1]+'</b>'+(total ? ' <em>'+crPct(i[1],total)+'%</em>' : '')+'</span></div>';
+    /* i[3]: مقياس ثابت للصف (مثل 4 درجات أو عدد مؤشرات البرنامج)، i[4]: لاحقة القيمة */
+    return '<div class="cr-bar"><span class="n">'+i[0]+'</span><span class="t"><i style="width:'+(i[1]/(i[3]||max)*100)+'%;background:'+(i[2]||color||CR_COLOR.blue)+'"></i></span><span class="x"><b>'+i[1]+(i[4]||'')+'</b>'+(total ? ' <em>'+crPct(i[1],total)+'%</em>' : i[3] && !i[4] ? ' <em>من '+i[3]+'</em>' : '')+'</span></div>';
   }).join('')+'</div>';
 }
 function crDonut(items, total, unit){
@@ -11583,7 +11573,8 @@ function crDonut(items, total, unit){
     '<div class="cr-legend">'+items.map(function(i){ return '<div>'+crDot(i[2], i[0])+'<b>'+i[1]+'</b><em>'+crPct(i[1],total)+'%</em></div>'; }).join('')+'</div></div>';
 }
 /* أعمدة شهرية هجرية: الإحالات الجديدة والجلسات المنفذة */
-function crMonths(refs, sess, P){
+function crMonths(refs, sess, P, labels){
+  labels = labels || ['إحالات جديدة','جلسات منفذة'];
   const days = refs.concat(sess).map(crDay).filter(Boolean).sort();
   const end = P.to && P.to < crToday() ? P.to : crToday();
   const start = P.from || days[0] || end;
@@ -11595,7 +11586,7 @@ function crMonths(refs, sess, P){
   add(refs,'r'); add(sess,'s');
   const max = Math.max.apply(null, keys.map(function(x){ return Math.max(x.r,x.s); }).concat([1]));
   function col(v, c){ return '<div class="cr-col"><b>'+v+'</b><i style="height:'+Math.round(v/max*88)+'px;background:'+c+'"></i></div>'; }
-  return { truncated: span > 8, html:'<div class="cr-legend-row">'+crDot(CR_COLOR.blue,'إحالات جديدة')+crDot(CR_COLOR.teal,'جلسات منفذة')+'</div>' +
+  return { truncated: span > 8, html:'<div class="cr-legend-row">'+crDot(CR_COLOR.blue,labels[0])+crDot(CR_COLOR.teal,labels[1])+'</div>' +
     '<div class="cr-cols">'+keys.map(function(x){ return '<div class="cr-colg"><div class="cr-colb">'+col(x.r,CR_COLOR.blue)+col(x.s,CR_COLOR.teal)+'</div><span>'+x.label+'</span></div>'; }).join('')+'</div>' };
 }
 
@@ -11828,7 +11819,7 @@ const CR_BUILDERS = { stats:crReportStats, cases:crReportCases, plans:crReportPl
 /* ---------- تقسيم الصفحات ---------- */
 function crPaginate(R, blocks, host){
   host.innerHTML = '';
-  const pages = [], P = crPeriod(R), title = CR_KINDS[R.kind], multi = CR_MULTI.indexOf(R.kind) > -1;
+  const pages = [], P = crPeriod(R), title = CR_KINDS[R.kind], multi = R.kinds.indexOf(R.kind) > -1, admin = R.scope==='principal';
   const logos = '<img class="rf" src="'+LOGO_RAFID_B64+'" alt="رافد">', rc = '<img class="rc" src="'+LOGO_RC_B64+'" alt="الهيئة الملكية للجبيل وينبع">';
   const one = R.kind==='caseOne'||R.kind==='student', withObs = R.kind==='observations'||R.kind==='student';
   const secret = (one && R.secretNotes) || (withObs && R.showProtected);
@@ -11837,8 +11828,8 @@ function crPaginate(R, blocks, host){
     const first = !pages.length, el = document.createElement('div');
     el.className = 'cr-page';
     el.innerHTML = '<div class="cr-head'+(first?'':' sm')+'">'+logos+'<div class="cr-head-c"><div class="t">'+title+'</div><div class="s">'+esc(State.user.school||'')+'</div></div>'+rc+'</div>' +
-      (first ? '<div class="cr-meta">'+(multi?'<span><b>الفترة:</b> '+crPeriodLabel(P)+'</span>':'')+'<span><b>الموجه الطلابي:</b> '+esc(State.user.full_name||'—')+'</span><span><b>تاريخ الإعداد:</b> '+crDate(crToday())+'</span></div>' : '') +
-      '<div class="cr-body"><div class="cr-flow"></div></div><div class="cr-foot"><span>'+(R.kind==='stats'?'للاستخدام المدرسي الرسمي':secret?'سري للغاية — لا يُسلَّم ولا يُتداول خارج التوجيه الطلابي':'سري — بيانات طلابية للاستخدام الإرشادي فقط')+'</span><span>منصة رافد للتحصيل الدراسي</span><span class="pg"></span></div>';
+      (first ? '<div class="cr-meta">'+(multi?'<span><b>الفترة:</b> '+(R.kind==='pr_ind'?'تراكمي حتى '+crDate(crToday()):crPeriodLabel(P))+'</span>':'')+'<span><b>'+(admin?'إعداد '+esc(ROLE_LABEL[State.user.role]||'إدارة المدرسة'):'الموجه الطلابي')+':</b> '+esc(State.user.full_name||'—')+'</span><span><b>تاريخ الإعداد:</b> '+crDate(crToday())+'</span></div>' : '') +
+      '<div class="cr-body"><div class="cr-flow"></div></div><div class="cr-foot"><span>'+(R.kind==='pr_sup'?'سري — بيانات أداء مهني للاستخدام الإداري فقط':admin&&R.kind!=='pr_plans'&&R.kind!=='gifted'||R.kind==='stats'?'للاستخدام المدرسي الرسمي':admin?'سري — بيانات طلابية للاستخدام المدرسي فقط':secret?'سري للغاية — لا يُسلَّم ولا يُتداول خارج التوجيه الطلابي':'سري — بيانات طلابية للاستخدام الإرشادي فقط')+'</span><span>منصة رافد للتحصيل الدراسي</span><span class="pg"></span></div>';
     host.appendChild(el); pages.push(el); body = el.querySelector('.cr-flow');
   }
   function fits(){ return body.offsetHeight + 14 <= body.parentNode.clientHeight; /* هامش لفروق تقريب التصغير */ }
@@ -11885,15 +11876,20 @@ function crPaginate(R, blocks, host){
 }
 function crSignatures(R){
   const pr = (R.data.users||[]).find(function(u){ return u.role==='principal'; });
-  return { sign:true, html:'<div class="cr-sign">'+[['الموجه الطلابي',State.user.full_name],['مدير المدرسة',pr&&pr.full_name]].map(function(s){ return '<div><b>'+s[0]+'</b><span>الاسم: '+esc(s[1]||'................................')+'</span><span>التوقيع: ................................</span></div>'; }).join('')+'<div><b>الختم الرسمي</b></div></div>' };
+  const me = R.scope==='principal' ? ROLE_LABEL[State.user.role] : 'الموجه الطلابي';
+  const who = [[me,State.user.full_name]]; if (State.user.role!=='principal') who.push(['مدير المدرسة',pr&&pr.full_name]);
+  return { sign:true, html:'<div class="cr-sign">'+who.map(function(s){ return '<div><b>'+s[0]+'</b><span>الاسم: '+esc(s[1]||'................................')+'</span><span>التوقيع: ................................</span></div>'; }).join('')+'<div><b>الختم الرسمي</b></div></div>' };
 }
 function crRefresh(){
   const R = CounselorReport; if (!R) return;
   const blocks = CR_BUILDERS[R.kind](R, crPeriod(R), crNamer(R));
+  /* لا يُعرض صفرٌ على أنه حقيقة إذا تعذّر تحميل مصدره */
+  if (R.failed && R.failed.length) blocks.unshift({ html:'<div class="cr-warn">تعذّر تحميل: '+R.failed.join('، ')+'. الأرقام المرتبطة بها غير مكتملة.</div>' });
+  if (R.truncated) blocks.unshift({ html:'<div class="cr-warn">بلغ عدد السجلات الحد الأقصى للتحميل (1000)، وقد لا تشمل الأرقام السجلات الأقدم.</div>' });
   const ta = document.getElementById('crRecs');
-  if (R.kind === 'stats'){
+  if (CR_RECS.indexOf(R.kind) > -1){
     /* الاقتراحات الآلية تتجدد مع الفترة ما لم يحررها الموجه */
-    if (R.recs == null) ta.value = R._autoRecs;
+    ta.value = R.recs[R.kind] != null ? R.recs[R.kind] : (R._autoRecs||'');
     const lines = ta.value.split('\n').map(function(s){ return s.trim(); }).filter(Boolean);
     if (lines.length){ blocks.push(crTitle('التوصيات')); lines.forEach(function(l, i){ crChunks(esc(l), 900).forEach(function(t){ blocks.push({ keep: lines.length <= 7 || i >= lines.length-2, /* لا يبقى التوقيع وحيداً في صفحة */ html:'<div class="cr-li"><i></i><span>'+t+'</span></div>' }); }); }); }
   }
@@ -11916,16 +11912,18 @@ function crHasScreenFilter(kind){
   if (kind==='cases') return !!(U.statusFilter||U.gradeFilter||U.priorityFilter||U.categoryFilter||U.repeatFilter||U.referrerFilter||(U.searchText||'').trim());
   return kind==='observations' && !!U.obsSevFilter;
 }
-async function openCounselorReport(kind, item){
-  closeCounselorReport();
+function openCounselorReport(kind, item){
   const cache = _counselorCasesData || {};
-  const R = CounselorReport = {
-    kind: kind, openedKind: kind, item: item||null, period:'all', from:'', to:'', hideNames:false, secretNotes:false, screenFilter:false, showProtected:false, sessionDetails:true, recs:null,
+  return crOpen({
+    scope:'counselor', kinds:CR_MULTI, kind:kind, openedKind:kind, item:item||null,
     filteredCases: CounselorUI._filteredCases||null, filteredObs: CounselorUI._filteredObs||null,
-    data: { cases: cache.cases||CounselorUI._cases||[], users: cache.schoolUsers||[], observations: cache.counselorObservations||[], gifted: cache.counselorGiftedReports||[], plans: _counselorPlansCache||[] },
-    lastFocus: document.activeElement
-  };
-  const multi = CR_MULTI.indexOf(kind) > -1;
+    data: { cases: cache.cases||CounselorUI._cases||[], users: cache.schoolUsers||[], observations: cache.counselorObservations||[], gifted: cache.counselorGiftedReports||[], plans: _counselorPlansCache||[] }
+  });
+}
+async function crOpen(opts){
+  closeCounselorReport();
+  const R = CounselorReport = Object.assign({ period:'all', from:'', to:'', hideNames:false, secretNotes:false, screenFilter:false, showProtected:false, sessionDetails:true, recs:{}, lastFocus:document.activeElement }, opts);
+  const kind = R.kind, multi = R.kinds.indexOf(kind) > -1, admin = R.scope==='principal';
   const el = document.createElement('div');
   el.id = 'crOverlay'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','معاينة التقرير');
   el.innerHTML =
@@ -11935,10 +11933,10 @@ async function openCounselorReport(kind, item){
         '<button class="btn btn-primary btn-sm" id="crPdf">'+ic('download')+' تصدير PDF</button>' +
         '<button class="btn btn-ghost btn-sm" id="crClose">'+ic('x')+' إغلاق</button></div>' +
       '<div class="cr-opts">' +
-        (multi ? '<label>التقرير <select class="input" id="crKind">'+CR_MULTI.map(function(k){ return '<option value="'+k+'"'+(k===kind?' selected':'')+'>'+CR_KINDS[k]+'</option>'; }).join('')+'</select></label>' +
-          '<label>الفترة <select class="input" id="crPeriodSel"><option value="all">جميع السجلات</option><option value="month">الشهر الهجري الحالي</option><option value="30">آخر 30 يومًا</option><option value="90">آخر 90 يومًا</option><option value="custom">فترة محددة</option></select></label>' +
+        (multi ? '<label>التقرير <select class="input" id="crKind">'+R.kinds.map(function(k){ return '<option value="'+k+'"'+(k===kind?' selected':'')+'>'+CR_KINDS[k]+'</option>'; }).join('')+'</select></label>' +
+          '<label id="crPeriodL">الفترة <select class="input" id="crPeriodSel"><option value="all">جميع السجلات</option>'+(R.semesterStart && R.semesterStart <= crToday() ? '<option value="semester">منذ بداية الفصل الدراسي</option>' : '')+'<option value="month">الشهر الهجري الحالي</option><option value="30">آخر 30 يومًا</option><option value="90">آخر 90 يومًا</option><option value="custom">فترة محددة</option></select></label>' +
           '<span id="crCustom" hidden><label>من <input class="input" type="date" id="crFrom"></label><label>إلى <input class="input" type="date" id="crTo"></label></span>' : '') +
-        '<label class="ck" id="crHideL"><input type="checkbox" id="crHide"> إخفاء أسماء الطلاب</label>' +
+        '<label class="ck" id="crHideL"><input type="checkbox" id="crHide"> '+(admin?'إخفاء الأسماء':'إخفاء أسماء الطلاب')+'</label>' +
         '<label class="ck" id="crFilterL"><input type="checkbox" id="crFilter"'+(crHasScreenFilter(kind)?' checked':'')+'> تطبيق تصفية الشاشة</label>' +
         '<label class="ck" id="crDetailL"><input type="checkbox" id="crDetail" checked> تضمين تفاصيل الجلسات والتواصل</label>' +
         '<label class="ck" id="crProtL"><input type="checkbox" id="crProt"> إظهار تفاصيل ملاحظات الحماية</label>' +
@@ -11954,12 +11952,13 @@ async function openCounselorReport(kind, item){
   const $ = function(id){ return document.getElementById(id); };
   function sync(){
     const k = R.kind;
-    $('crHideL').hidden = k==='stats';
+    $('crHideL').hidden = ['stats','pr_summary','pr_ind'].indexOf(k) > -1;
+    if (multi){ $('crPeriodL').hidden = k==='pr_ind'; $('crCustom').hidden = k==='pr_ind' || R.period!=='custom'; }
     $('crFilterL').hidden = !(k===R.openedKind && (k==='cases'||k==='observations'));
     $('crDetailL').hidden = !(k==='caseOne'||k==='student');
     $('crProtL').hidden = !((k==='observations'||k==='student') && R.data.observations.some(crProtected));
     $('crSecretL').hidden = !(k==='caseOne'||k==='student');
-    $('crRecsBox').hidden = k!=='stats';
+    $('crRecsBox').hidden = CR_RECS.indexOf(k) < 0;
     /* تصفية الشاشة تخص القائمة التي فُتح منها التقرير فقط */
     R.screenFilter = !$('crFilterL').hidden && $('crFilter').checked;
     crRefresh();
@@ -11974,12 +11973,13 @@ async function openCounselorReport(kind, item){
       crRefresh();
     }); });
   }
-  $('crHide').addEventListener('change', function(){ R.hideNames = this.checked; crRefresh(); if (this.checked) toast('راجع النصوص الحرة: قد تتضمن اسمًا مختصرًا للطالب.'); });
+  $('crHide').addEventListener('change', function(){ R.hideNames = this.checked; crRefresh(); if (this.checked && !admin) toast('راجع النصوص الحرة: قد تتضمن اسمًا مختصرًا للطالب.'); });
   $('crFilter').addEventListener('change', sync);
   $('crSecret').addEventListener('change', function(){ R.secretNotes = this.checked; crRefresh(); });
   $('crDetail').addEventListener('change', function(){ R.sessionDetails = this.checked; crRefresh(); });
   $('crProt').addEventListener('change', function(){ R.showProtected = this.checked; crRefresh(); });
-  $('crRecs').addEventListener('change', function(){ R.recs = this.value; crRefresh(); });
+  $('crRecs').addEventListener('input', function(){ R.recs[R.kind] = this.value; });
+  $('crRecs').addEventListener('change', function(){ R.recs[R.kind] = this.value; crRefresh(); });
   $('crClose').addEventListener('click', closeCounselorReport);
   $('crPrint').addEventListener('click', async function(){ await crReady(); window.print(); });
   $('crPdf').addEventListener('click', crExportPdf);
@@ -12035,6 +12035,300 @@ async function crExportPdf(){
     setTimeout(function(){ window.print(); }, 800);
   }finally{ hold.remove(); btn.disabled = false; btn.innerHTML = label; }
 }
+
+/* ============================================================
+   تقارير إدارة المدرسة (المدير والوكلاء — صلاحيات واحدة)
+   تستخدم محرك تقارير الموجه نفسه: المعاينة والتقسيم والطباعة وPDF.
+   بيانات الحالات الإرشادية لا تُجلب هنا عمداً حفاظاً على سريتها.
+   ============================================================ */
+const PR_KINDS = ['pr_summary','pr_forms','pr_comms','pr_sup','pr_plans','pr_ind','gifted'];
+const PR_TAB_KIND = { forms:'pr_forms', principalArchive:'pr_forms', indicators:'pr_ind', communitiesEval:'pr_comms', academicSupervision:'pr_sup', principalTreatmentPlans:'pr_plans', principalGifted:'gifted' };
+const PR_STALE_DAYS = 3;
+const PR_SUB_STATUS = [['approved','معتمدة',CR_COLOR.teal],['pending','بانتظار الاعتماد',CR_COLOR.amber],['returned','مرتجعة للتعديل',CR_COLOR.red]];
+const PR_LEVELS = [['مميز',3.5],['حقق الهدف',2.5],['فرصة تحسين',1.5],['لم يحقق',0]];
+
+function principalReportButton(){
+  if (!isPrincipal(State.user)) return '';
+  return '<div class="no-print" style="text-align:left;margin-bottom:14px;"><button class="btn btn-ghost btn-sm" data-action="principalReport" data-kind="'+(PR_TAB_KIND[State.dashTab]||'pr_summary')+'">'+ic('printer')+' التقارير: طباعة / PDF</button></div>';
+}
+document.addEventListener('click', function(e){
+  const b = e.target.closest && e.target.closest('[data-action="principalReport"]');
+  if (b) openPrincipalReport(b.getAttribute('data-kind'), b);
+});
+
+let _prLoading = false;
+async function openPrincipalReport(kind, btn){
+  if (!isPrincipal(State.user) || _prLoading) return;
+  _prLoading = true; if (btn) btn.disabled = true;
+  toast('جارٍ تجهيز بيانات التقرير...');
+  const school = State.user.school, failed = [], uid0 = State.user.id;
+  const get = function(label, p, empty){ return p.catch(function(){ failed.push(label); return empty; }); };
+  try{
+    const r = await Promise.all([
+      get('النماذج', DB.listSubmissions({ school:school }), []),
+      get('المهام', DB.listTasks({ school:school }), []),
+      get('الأهداف', DB.listGoals({ school:school }), []),
+      get('الممارسات', DB.listPracticeShares({ school:school }), []),
+      get('الزيارات الإشرافية', DB.listSupervisoryVisits(school), []),
+      get('بلاغات الموهبة', DB.listGiftedReports(school, { forPrincipal:true }), []),
+      get('الحسابات', DB.listUsers({ school:school }), []),
+      get('إعدادات الفصل', DB.getSettings(school), null),
+      get('المؤشرات', DB.getIndicatorStatus(school), {})
+    ]);
+    if (!State.user || State.user.id !== uid0) return; /* خرج المستخدم أثناء التحميل */
+    /* الحصة التوضيحية تُحفظ كمهمة؛ نفصلها كي لا تُحتسب ضمن المهام */
+    const demo = [], tasks = [];
+    (r[1]||[]).forEach(function(t){ let i = null; try{ i = JSON.parse(t.description||'{}'); }catch(e){} if (i && i._type==='demoLesson') demo.push(i.date||t.due_date||t.created_at); else tasks.push(t); });
+    crOpen({
+      scope:'principal', kinds:PR_KINDS, kind:kind, openedKind:kind, item:null, failed:failed,
+      data:{ cases:[], observations:[], plans:(r[0]||[]).filter(prIsPlan), gifted:r[5]||[], users:r[6]||[],
+        subs:(r[0]||[]).filter(function(s){ return s.status!=='draft'; }), tasks:tasks, demo:demo, goals:r[2]||[], shares:r[3]||[], visits:r[4]||[],
+        settings:r[7]||{}, ind:r[8]||{}, communities:(State.communitiesCache||[]).filter(function(c){ return c.school===school; }) },
+      semesterStart: crDay((r[7]||{}).semester_start || (r[7]||{}).semesterStart || ''),
+      truncated: r.slice(0,7).some(function(x){ return Array.isArray(x) && x.length === 1000; })
+    });
+  }catch(e){ toast(arabicError(e)); }
+  finally{ _prLoading = false; if (btn) btn.disabled = false; }
+}
+
+/* ---------- حسابات مشتركة ---------- */
+function prIsPlan(s){ return (s.form_type==='groupPlan'||s.form_type==='individualAgreement') && s.status==='approved'; }
+function prForms(n){ return crCount(n, 'نموذج واحد', 'نموذجان', 'نماذج', 'نموذجًا'); }
+function prSubDate(s){ return s.submitted_at || s.created_at; }
+function prFilter(R, P){
+  const D = R.data, by = function(list, f){ return list.filter(function(x){ return crIn(P, f(x)); }); };
+  const created = function(x){ return x.created_at; };
+  return { subs:by(D.subs, prSubDate), tasks:by(D.tasks, created), goals:by(D.goals, created), shares:by(D.shares, created),
+    /* الزيارات القادمة تبقى ظاهرة في الفترات الجارية */
+    visits:D.visits.filter(function(v){ return crIn(R.period==='custom' ? P : { from:P.from, to:'' }, v.visit_date); }), demo:D.demo.filter(function(d){ return crIn(P, d); }),
+    plans:by(D.plans, function(p){ return p.approved_at||p.updated_at||p.created_at; }), gifted:by(D.gifted, created) };
+}
+function prStale(D){ return D.subs.filter(function(s){ return s.status==='pending' && (Date.now()-new Date(s.updated_at||s.created_at).getTime())/86400000 > PR_STALE_DAYS; }); }
+function prOverdueTasks(tasks){ return tasks.filter(function(t){ return t.status!=='done' && t.due_date && crDay(t.due_date) < crToday(); }); }
+function prLateVisits(visits){ return visits.filter(function(v){ return (v.status||'scheduled')==='scheduled' && v.visit_date && crDay(v.visit_date) < crToday(); }); }
+function prLevel(avg){ return PR_LEVELS.find(function(l){ return avg >= l[1]; })[0]; }
+function prVisits(visits){
+  const done = visits.filter(function(v){ return v.status==='completed'; });
+  const rated = done.map(function(v){ return _supAvg(v.evaluation); }).filter(function(a){ return a!==null; });
+  return { done:done, rated:rated, avg: rated.length ? rated.reduce(function(a,b){ return a+b; },0)/rated.length : null };
+}
+/* الكادر التدريسي الذي نُفذت له زيارة منجزة واحدة على الأقل */
+function prCoverage(D, done){
+  const staff = D.users.filter(function(u){ return u.role==='teacher'||u.role==='coordinator'; });
+  const seen = staff.filter(function(u){ return done.some(function(v){ return v.teacher_id ? v.teacher_id===u.id : v.teacher_name===u.full_name; }); });
+  return { staff:staff.length, seen:seen.length };
+}
+function prIndicators(D){
+  const week = currentWeekNumber(D.settings.semester_start || D.settings.semesterStart || '');
+  const rows = INDICATOR_DEFS.map(function(ind){
+    const done = ind.formType ? D.subs.filter(function(s){ return s.form_type===ind.formType && s.status==='approved'; }).length : (D.ind[ind.id] && D.ind[ind.id].done ? 1 : 0);
+    const target = ind.formType ? ind.targetCount : 1;
+    const complete = ind.formType && !target ? done > 0 : done >= target;
+    return { ind:ind, done:done, target:target, status: complete ? 'complete' : indicatorTimeStatus(ind, week, done, target) };
+  });
+  return { week:week, rows:rows };
+}
+function prCommRows(R, F){
+  const D = R.data;
+  return buildCommunityRows(D.communities, D.users, F.subs, F.tasks, F.goals, []);
+}
+function prSubTypes(subs, limit){
+  const t = Object.entries(crTally(subs, function(s){ return s.form_type; })).sort(function(a,b){ return b[1]-a[1]; });
+  const rest = t.slice(limit).reduce(function(s,e){ return s+e[1]; },0);
+  const out = t.slice(0,limit).map(function(e){ const d = formDef(e[0]); return [esc(d?d.title:e[0]), e[1]]; });
+  if (rest) out.push(['نماذج أخرى', rest]);
+  return out;
+}
+function prStatusDonut(subs){
+  const st = crTally(subs, function(s){ return s.status; });
+  return crDonut(PR_SUB_STATUS.map(function(x){ return [x[1], st[x[0]]||0, x[2]]; }), subs.length, 'نموذج');
+}
+function prInsights(list){ return list.length ? [crTitle('القراءة التحليلية للمؤشرات')].concat(list.map(crLi)) : []; }
+function prWide(html){ return '<div class="cr-wide">'+html+'</div>'; }
+
+/* ---------- 1) التقرير التنفيذي ---------- */
+function prReportSummary(R, P){
+  const D = R.data, F = prFilter(R, P), V = prVisits(F.visits), cov = prCoverage(D, V.done), I = prIndicators(D);
+  const approved = F.subs.filter(function(s){ return s.status==='approved'; }).length;
+  const tDone = F.tasks.filter(function(t){ return t.status==='done'; }).length, overdue = prOverdueTasks(F.tasks).length;
+  const complete = I.rows.filter(function(r){ return r.status==='complete'; }).length;
+  const out = [
+    crKpis([[F.subs.length,'نموذج مُقدَّم'],[F.subs.length?crPct(approved,F.subs.length)+'%':'—','نسبة الاعتماد'],[V.done.length,'زيارة إشرافية منجزة'],[F.plans.length,'خطة علاجية معتمدة'],[complete+' من '+I.rows.length,'مؤشر مكتمل']]),
+    crNote('تُحسب النماذج بتاريخ تقديمها ووضعها الحالي، والمهام والأهداف بتاريخ إنشائها، والزيارات بتاريخها (وتشمل القادمة)، والخطط بتاريخ اعتمادها. أما مؤشرات البرنامج فتراكمية ولا تتأثر بالفترة.')
+  ];
+  if (F.subs.length){
+    out.push(crTitle('النماذج والتوثيق'));
+    out.push({ html:'<div class="cr-two">'+crPanel('وضع النماذج','من إجمالي النماذج المقدمة',prStatusDonut(F.subs))+crPanel('أكثر النماذج استخدامًا','عدد النماذج ونسبتها',crBars(prSubTypes(F.subs,5),F.subs.length))+'</div>' });
+    const m = crMonths(F.subs.map(prSubDate), D.subs.filter(function(s){ return s.status==='approved' && s.approved_at && crIn(P, s.approved_at); }).map(function(s){ return s.approved_at; }), P, ['نماذج مُقدَّمة','نماذج اعتُمدت']);
+    out.push({ html: crPanel('حركة النماذج الشهرية','النماذج المقدمة والمعتمدة في كل شهر هجري'+(m.truncated?' — آخر 8 أشهر من الفترة':''), m.html) });
+  }
+  out.push(crTitle('المتابعة والإشراف'));
+  const vst = crTally(F.visits, function(v){ return v.status||'scheduled'; }), late = prLateVisits(F.visits).length;
+  out.push({ html:'<div class="cr-two">' +
+    crPanel('المهام المسندة للمعلمين','من إجمالي '+F.tasks.length+' مهمة', crBars([['مكتملة',tDone,CR_COLOR.teal],['جارية',F.tasks.length-tDone-overdue],['متأخرة عن موعدها',overdue,CR_COLOR.red]], F.tasks.length)) +
+    crPanel('الزيارات الإشرافية','من إجمالي '+F.visits.length+' زيارة', crBars([['منجزة',vst.completed||0,CR_COLOR.teal],['مجدولة قادمة',(vst.scheduled||0)-late],['فات موعدها',late,CR_COLOR.red],['ملغاة',vst.cancelled||0,'#8794a3']], F.visits.length)) +
+  '</div>' });
+  out.push(crTable([['المجال',34],['المؤشر',46],['القيمة',20,1]], [
+    ['الإشراف الأكاديمي','متوسط تقييم الزيارات المنجزة (من 4)', V.avg===null?'—':V.avg.toFixed(2)+' — '+prLevel(V.avg)],
+    ['الإشراف الأكاديمي','المعلمون والمنسقون الذين نُفذت لهم زيارة', cov.staff?cov.seen+' من '+cov.staff:'—'],
+    ['التطوير المهني','حصص توضيحية', F.demo.length],
+    ['التطوير المهني','ممارسات معتمدة في بنك تبادل الخبرات', F.shares.filter(function(s){ return s.status==='approved'; }).length],
+    ['خطط التحسين','متوسط تقدم الأهداف القابلة للقياس', pctLabel(communityGoalsAvgProgress(F.goals))],
+    ['رعاية الموهبة','بلاغات موهبة وردت من المعلمين', F.gifted.length]
+  ]));
+  out.push(crTitle('تقدم برامج الدليل التنفيذي','تراكمي حتى تاريخ الإعداد'));
+  out.push({ html: crPanel('المؤشرات المكتملة في كل برنامج','النسبة من مؤشرات البرنامج نفسه', prWide(crBars(PROGRAM_DEFS.map(function(p){ const l = I.rows.filter(function(r){ return r.ind.program===p.id; }), c = l.filter(function(r){ return r.status==='complete'; }).length; return [esc(p.title), c, CR_COLOR.teal, l.length]; })))) });
+
+  const ins = [], recs = [], stale = prStale(D).length, indLate = I.rows.filter(function(r){ return r.status==='overdue'; }).length;
+  if (F.subs.length) ins.push('اعتُمد '+approved+' من أصل '+F.subs.length+' من النماذج المقدمة خلال الفترة ('+crPct(approved,F.subs.length)+'%).');
+  if (stale){ ins.push('نماذج تنتظر الاعتماد منذ أكثر من '+PR_STALE_DAYS+' أيام حتى تاريخ الإعداد، بغض النظر عن الفترة: '+stale+'.'); recs.push('استكمال مراجعة النماذج المتأخرة في الاعتماد، وتقديم تغذية راجعة للمُعدّين.'); }
+  if (overdue){ ins.push('مهام تجاوزت موعدها ولم تكتمل: '+overdue+'.'); recs.push('متابعة المهام المتأخرة مع المنسقين، والوقوف على أسباب التأخر قبل إعادة الجدولة.'); }
+  if (late){ ins.push('زيارات إشرافية فات موعدها ولم تُسجَّل نتيجتها: '+late+'.'); recs.push('تنفيذ الزيارات التي فات موعدها أو إعادة جدولتها.'); }
+  if (cov.staff && cov.seen < cov.staff){ ins.push('لم تُسجَّل زيارة إشرافية منجزة لعدد '+(cov.staff-cov.seen)+' من الكادر التدريسي خلال الفترة.'); recs.push('استكمال خطة الزيارات الإشرافية لتشمل جميع أعضاء الكادر التدريسي.'); }
+  if (indLate){ ins.push('مؤشرات تجاوزت فترتها الزمنية في الدليل التنفيذي ولم تكتمل: '+indLate+'.'); recs.push('وضع خطة زمنية لاستكمال مؤشرات البرنامج المتأخرة.'); }
+  const wait = F.plans.filter(function(p){ return p.counselor_id && !p.counselor_report_at; }).length;
+  if (wait){ ins.push('خطط علاجية محوَّلة إلى الموجه الطلابي بانتظار تقريره: '+wait+'.'); recs.push('متابعة الخطط العلاجية المحوَّلة مع الموجه الطلابي حتى صدور تقاريرها.'); }
+  R._autoRecs = recs.join('\n');
+  return out.concat(prInsights(ins));
+}
+
+/* ---------- 2) النماذج والاعتماد ---------- */
+function prReportForms(R, P, N){
+  const D = R.data, subs = prFilter(R, P).subs, stale = prStale(D);
+  if (!subs.length && !stale.length) return [crEmpty('لا توجد نماذج مقدمة خلال هذه الفترة.')];
+  const st = crTally(subs, function(s){ return s.status; });
+  const days = subs.filter(function(s){ return s.status==='approved' && s.submitted_at && s.approved_at; }).map(function(s){ return Math.max(0,(new Date(s.approved_at)-new Date(s.submitted_at))/86400000); }).sort(function(a,b){ return a-b; });
+  const med = days.length ? (days[Math.floor((days.length-1)/2)]+days[Math.ceil((days.length-1)/2)])/2 : null;
+  const out = [crKpis([[subs.length,'نموذج مُقدَّم'],[st.approved||0,'معتمد'],[st.pending||0,'بانتظار الاعتماد'],[st.returned||0,'مرتجع'],[med===null?'—':med<1?'أقل من يوم':(Math.round(med*10)/10),'وسيط أيام الاعتماد']])];
+  if (subs.length){
+    out.push({ html:'<div class="cr-two">'+crPanel('وضع النماذج','من إجمالي النماذج المقدمة',prStatusDonut(subs))+crPanel('النماذج حسب مقدّمها','صفة المُعِدّ',crBars(prAuthorRoles(D, subs),subs.length))+'</div>' });
+    out.push(crTitle('النماذج حسب النوع'));
+    const types = Object.entries(crTally(subs, function(s){ return s.form_type; })).sort(function(a,b){ return b[1]-a[1]; });
+    out.push(crTable([['النموذج',44],['معتمد',12,1],['بانتظار',12,1],['مرتجع',10,1],['الإجمالي',11,1],['النسبة',11,1]], types.map(function(e){
+      const l = subs.filter(function(s){ return s.form_type===e[0]; }), t = crTally(l, function(s){ return s.status; }), d = formDef(e[0]);
+      return [esc(d?d.title:e[0]), t.approved||0, t.pending||0, t.returned||0, '<b>'+l.length+'</b>', crPct(l.length,subs.length)+'%'];
+    })));
+  }
+  if (stale.length){
+    out.push(crTitle('نماذج تنتظر الاعتماد منذ أكثر من '+PR_STALE_DAYS+' أيام','جميع المعلّق حتى تاريخ الإعداد، بغض النظر عن الفترة'));
+    out.push(crTable([['م',6,1],['النموذج',40],['المُعِدّ',22],['آخر تحديث',22],['الأيام',10,1]], stale.sort(function(a,b){ return new Date(a.updated_at||a.created_at)-new Date(b.updated_at||b.created_at); }).map(function(s, i){
+      const d = formDef(s.form_type), at = s.updated_at||s.created_at;
+      return [i+1, esc(d?d.title:s.form_type), N.staff(s.created_by_name), crDateT(at), Math.floor((Date.now()-new Date(at).getTime())/86400000)];
+    })));
+  }
+  return out;
+}
+function prAuthorRoles(D, subs){
+  const role = {}; D.users.forEach(function(u){ role[u.id] = u.role; });
+  const t = crTally(subs, function(s){ const r = role[s.created_by]; return r==='teacher'?'معلم':r==='coordinator'?'منسق مجتمع مهني':r==='principal'||r==='vice_principal'?'إدارة المدرسة':'أخرى'; });
+  return Object.entries(t).sort(function(a,b){ return b[1]-a[1]; });
+}
+
+/* ---------- 3) المجتمعات المهنية ---------- */
+function prReportComms(R, P, N){
+  const F = prFilter(R, P), rows = prCommRows(R, F);
+  if (!rows.length) return [crEmpty('لا توجد مجتمعات مهنية مسجلة في المدرسة.')];
+  const parts = function(r){ return [r.approvalRate,r.attendanceRate,r.selfEvalRate,r.goalsRate].filter(function(v){ return v!=null; }).length; };
+  const scored = rows.filter(function(r){ return r.scorecard!=null; }).sort(function(a,b){ return b.scorecard-a.scorecard; });
+  const sum = function(f){ return rows.reduce(function(s,r){ return s+f(r); },0); };
+  const out = [
+    crKpis([[rows.length,'مجتمع مهني'],[sum(function(r){ return r.members.length; }),'معلم عضو'],[sum(function(r){ return r.subCounts.approved; }),'نموذج معتمد'],[sum(function(r){ return r.doneTasks; })+' من '+sum(function(r){ return r.tasks.length; }),'مهام مكتملة'],[pctLabel(meetingAttendanceRate(F.subs.filter(function(s){ return s.form_type==='plcMeetingMinutes'; }))),'حضور اللقاءات']]),
+    crNote('مستوى النشاط هو متوسط العناصر المتاحة من أربعة: النماذج المعتمدة مقارنةً بأعلى مجتمع، وحضور اللقاءات، والتقييم الذاتي، وتقدم الأهداف. وهو مؤشر لحجم النشاط الموثق في المنصة، لا حكم على جودة الأداء، ولا تصح المقارنة المباشرة بين مجتمعين اختلف عدد عناصرهما.')
+  ];
+  if (scored.length) out.push({ html: crPanel('مستوى نشاط المجتمعات','من 100، للمجتمعات التي توفرت بياناتها', prWide(crBars(scored.map(function(r){ return [esc(r.community.name), r.scorecard, null, 100, '%']; })))) });
+  out.push(crTitle('بيان المجتمعات'));
+  out.push(crTable([['المجتمع',18],['المنسق',18],['الأعضاء',8,1],['معتمدة',8,1],['بانتظار',8,1],['المهام',8,1],['الحضور',8,1],['التقييم الذاتي',8,1],['الأهداف',8,1],['النشاط (العناصر)',12,1]].map(function(c){ return [c[0], c[1]*100/104, c[2]]; }), rows.map(function(r){
+    return ['<b>'+esc(r.community.name)+'</b>', r.leader?N.staff(r.leader.full_name):'لم يُعيَّن', r.members.length, r.subCounts.approved, r.subCounts.pending, r.doneTasks+' من '+r.tasks.length, pctLabel(r.attendanceRate), pctLabel(r.selfEvalRate), pctLabel(r.goalsRate), r.scorecard==null?'—':'<b>'+r.scorecard+'%</b> ('+parts(r)+'/4)'];
+  })));
+  const ins = [], recs = [], noLead = rows.filter(function(r){ return !r.leader; }), noMeet = rows.filter(function(r){ return r.attendanceRate==null; }), noGoals = rows.filter(function(r){ return !r.goals.length; });
+  const names = function(l){ return l.map(function(r){ return esc(r.community.name); }).join('، '); };
+  if (noLead.length){ ins.push('مجتمعات بلا منسق: '+names(noLead)+'.'); recs.push('تكليف منسق للمجتمعات المهنية التي لا منسق لها.'); }
+  if (noMeet.length){ ins.push('مجتمعات لم يُوثَّق فيها حضور لقاءات خلال الفترة: '+names(noMeet)+'.'); recs.push('توثيق محاضر لقاءات المجتمعات المهنية وحضورها بانتظام.'); }
+  if (noGoals.length){ ins.push('مجتمعات لم تُسجَّل لها أهداف تحسين خلال الفترة: '+names(noGoals)+'.'); recs.push('مساندة المنسقين في صياغة أهداف تحسين قابلة للقياس.'); }
+  R._autoRecs = recs.join('\n');
+  return out.concat(prInsights(ins));
+}
+
+/* ---------- 4) الإشراف الأكاديمي ---------- */
+function prReportSup(R, P, N){
+  const D = R.data, visits = prFilter(R, P).visits, V = prVisits(visits), cov = prCoverage(D, V.done), late = prLateVisits(visits);
+  R._autoRecs = '';
+  if (!visits.length) return [crEmpty('لا توجد زيارات إشرافية خلال هذه الفترة.')];
+  const st = crTally(visits, function(v){ return v.status||'scheduled'; });
+  const out = [crKpis([[visits.length,'زيارة'],[V.done.length,'منجزة'],[(st.scheduled||0)-late.length,'مجدولة قادمة'],[V.avg===null?'—':V.avg.toFixed(2),'متوسط التقييم من 4'],[cov.staff?crPct(cov.seen,cov.staff)+'%':'—','تغطية الكادر التدريسي']])];
+  if (V.rated.length){
+    const lv = crTally(V.rated, prLevel);
+    const mean = function(vals){ return vals.length ? vals.reduce(function(a,b){ return a+b; },0)/vals.length : null; };
+    const elVals = function(d, e){ return V.done.map(function(v){ return Number((((v.evaluation||{})[d.key])||{})[e.key])||0; }).filter(Boolean); };
+    const dom = SUP_DOMAINS.map(function(d){ return [esc(d.label), mean([].concat.apply([], d.elements.map(function(e){ return elVals(d,e); })))]; }).filter(function(x){ return x[1]!==null; });
+    out.push({ html:'<div class="cr-two">'+crPanel('مستويات الأداء العام','حسب متوسط كل زيارة مقيَّمة',crBars(PR_LEVELS.map(function(l, i){ return [l[0], lv[l[0]]||0, [CR_COLOR.teal,CR_COLOR.blue,CR_COLOR.amber,CR_COLOR.red][i]]; }),V.rated.length))+crPanel('متوسط مجالات البطاقة','من 4 درجات',crBars(dom.map(function(d){ return [d[0], d[1].toFixed(2), null, 4]; })))+'</div>' });
+    const els = [];
+    SUP_DOMAINS.forEach(function(d){ d.elements.forEach(function(e){ const v = elVals(d,e), m = mean(v); if (m!==null) els.push({ label:esc(e.label), domain:esc(d.label), m:m, n:v.length }); }); });
+    els.sort(function(a,b){ return a.m-b.m; });
+    const low = els.filter(function(e){ return e.m < 2.5; }).slice(0,5), high = els.filter(function(e){ return e.m >= 3; }).slice(-3).reverse();
+    const elRows = high.map(function(e){ return ['نقطة قوة',e.label,e.domain,e.m.toFixed(2),e.n]; }).concat(low.map(function(e){ return ['أولوية تطوير',e.label,e.domain,e.m.toFixed(2),e.n]; }));
+    if (elRows.length) out.push(crTitle('أبرز عناصر الممارسة التدريسية','على مستوى المدرسة'), crTable([['التصنيف',16],['العنصر',42],['المجال',22],['المتوسط',10,1],['الزيارات',10,1]], elRows));
+    const recs = [];
+    if (low.length && V.rated.length >= 3) recs.push('توجيه برامج التطوير المهني نحو: '+low.slice(0,3).map(function(e){ return e.label; }).join('، ')+'.');
+    if (high.length && V.rated.length >= 3) recs.push('الاستفادة من الممارسات المتميزة في: '+high.map(function(e){ return e.label; }).join('، ')+'، عبر الزيارات التبادلية.');
+    if (late.length) recs.push('تنفيذ الزيارات التي فات موعدها أو إعادة جدولتها.');
+    if (cov.staff && cov.seen < cov.staff) recs.push('استكمال الزيارات لمن لم يُزَر من الكادر التدريسي.');
+    R._autoRecs = recs.join('\n').replace(/&amp;/g,'&');
+    if (V.rated.length < 3) out.push(crNote('عدد الزيارات المقيَّمة محدود، فلا تُعمَّم المتوسطات على مستوى المدرسة.'));
+  }
+  if (V.done.length){
+    const by = {}; V.done.forEach(function(v){ const k = v.teacher_name||'—'; (by[k]=by[k]||[]).push(v); });
+    out.push(crTitle('نتائج الزيارات حسب المعلم'));
+    out.push(crTable([['م',6,1],['المعلم',30],['المادة',20],['الزيارات',11,1],['المتوسط',11,1],['التقدير',22]], Object.keys(by).sort(function(a,b){ return a.localeCompare(b,'ar'); }).map(function(k, i){
+      const a = prVisits(by[k]).avg; return [i+1, '<b>'+N.staff(k)+'</b>', crUnique(by[k].map(function(v){ return v.subject; })).map(esc).join('، ')||'—', by[k].length, a===null?'—':a.toFixed(2), a===null?'لم يُقيَّم':prLevel(a)];
+    })));
+  }
+  const open = visits.filter(function(v){ return (v.status||'scheduled')==='scheduled'; }).sort(function(a,b){ return String(a.visit_date||'').localeCompare(String(b.visit_date||'')); });
+  if (open.length) out.push(crTitle('زيارات لم تُنفَّذ بعد'), crTable([['المعلم',30],['المادة',22],['الصف / الشعبة',18],['التاريخ',18],['الوضع',12]], open.map(function(v){ return [N.staff(v.teacher_name), esc(v.subject||'—'), esc([v.grade,v.section].filter(Boolean).join(' / ')||'—'), crDateT(v.visit_date), late.indexOf(v)>-1?'<b style="color:'+CR_COLOR.red+'">فات موعدها</b>':'قادمة']; })));
+  return out;
+}
+
+/* ---------- 5) الخطط العلاجية ---------- */
+function prReportPlans(R, P, N){
+  const list = prFilter(R, P).plans;
+  if (!list.length) return [crEmpty('لا توجد خطط علاجية معتمدة خلال هذه الفترة.')];
+  const group = list.filter(function(p){ return p.form_type==='groupPlan'; }).length;
+  const done = list.filter(function(p){ return p.counselor_report_at; }).length, wait = list.filter(function(p){ return p.counselor_id && !p.counselor_report_at; }).length;
+  const g = Object.entries(crTally(list, function(p){ return (p.payload && p.payload.grade)||'غير محدد'; })).sort(function(a,b){ return crGradeRank(a[0])-crGradeRank(b[0]); });
+  const oc = Object.entries(crTally(list.map(crPlanInfo).filter(function(i){ return i.outcome; }), function(i){ return i.outcome; })).sort(function(a,b){ return b[1]-a[1]; });
+  const out = [
+    crKpis([[list.length,'خطة معتمدة'],[group,'جماعية'],[list.length-group,'فردية'],[done+wait,'محوَّلة للموجه'],[done,'صدر تقريرها']]),
+    { html:'<div class="cr-two">'+crPanel('مرحلة المتابعة','من إجمالي الخطط المعتمدة',crDonut([['صدر تقرير الموجه',done,CR_COLOR.teal],['بانتظار التقرير',wait,CR_COLOR.amber],['لم تُحوَّل للموجه',list.length-done-wait,'#8794a3']],list.length,'خطة'))+crPanel('الخطط حسب الصف','عدد الخطط ونسبتها',crBars(g.map(function(e){ return [esc(e[0]),e[1]]; }),list.length))+'</div>' }
+  ];
+  if (oc.length) out.push({ html: crPanel('نتائج المتابعة','الخطط التي صدر تقريرها حسب النتيجة المسجلة', prWide(crBars(oc.map(function(e){ return [esc(e[0]),e[1],CR_COLOR.teal]; }),done))) });
+  out.push(crTitle('بيان الخطط'));
+  out.push(crTable([['م',5,1],['النوع',9],['الطالب / الصف',21],['المادة',12],['المُعِدّ',15],['الاعتماد',19],['المتابعة',19]], list.map(function(p, i){
+    const f = crPlanInfo(p);
+    return [i+1, f.type, f.group ? 'صف: '+esc(f.grade||'—') : '<b>'+N.name(p.payload && p.payload.studentName)+'</b>'+(f.grade?'<br>'+esc(f.grade):''), esc(f.subject), N.staff(p.created_by_name), crDateT(p.approved_at||p.updated_at), p.counselor_report_at ? esc(f.outcome||'صدر التقرير') : p.counselor_id ? 'بانتظار تقرير الموجه' : 'لم تُحوَّل'];
+  })));
+  return out;
+}
+
+/* ---------- 6) مؤشرات البرنامج ---------- */
+function prReportInd(R){
+  const I = prIndicators(R.data), t = crTally(I.rows, function(r){ return r.status; }), sem = SEMESTER_LABELS[R.data.settings.current_semester];
+  const label = I.week==null ? Object.assign({}, TIME_STATUS_LABEL, { inrange:'غير مكتمل' }) : TIME_STATUS_LABEL;
+  const color = { complete:CR_COLOR.teal, inrange:CR_COLOR.blue, overdue:CR_COLOR.red, upcoming:'#8794a3' };
+  const out = [
+    crKpis([[I.rows.length,'مؤشر'],[t.complete||0,'مكتمل'],[t.inrange||0,I.week==null?'غير مكتمل':'ضمن فترته'],[I.week==null?'—':t.overdue||0,'متأخر'],[I.week==null?'—':I.week,'الأسبوع الدراسي']]),
+    crNote('المؤشرات تراكمية من جميع السجلات'+(sem?'، والتوقيت محسوب على الفصل الدراسي '+sem:'')+'.'+(I.week==null?' لم يُحدَّد تاريخ بداية الفصل، لذا لا يمكن تمييز المتأخر من المؤشرات.':'')),
+    { html:'<div class="cr-two">'+crPanel('الوضع الزمني للمؤشرات','من إجمالي المؤشرات',crDonut((I.week==null?['complete','inrange']:['complete','inrange','overdue','upcoming']).map(function(k){ return [label[k], t[k]||0, color[k]]; }),I.rows.length,'مؤشر'))+crPanel('المكتمل في كل برنامج','النسبة من مؤشرات البرنامج نفسه',crBars(PROGRAM_DEFS.map(function(p){ const l = I.rows.filter(function(r){ return r.ind.program===p.id; }); return [esc(p.title.replace(/\s*\(.*\)/,'')), l.filter(function(r){ return r.status==='complete'; }).length, CR_COLOR.teal, l.length]; })))+'</div>' }
+  ];
+  PROGRAM_DEFS.forEach(function(p){
+    out.push(crTitle(esc(p.title)));
+    out.push(crTable([['المؤشر',44],['المتابعة',19],['الفترة',14],['المنجز',11,1],['الوضع',12]], I.rows.filter(function(r){ return r.ind.program===p.id; }).map(function(r){
+      return [esc(r.ind.label), esc(r.ind.followResp||'—'), esc(indicatorPeriodLabel(r.ind)), r.ind.formType ? r.done+(r.target?'<br>المستهدف '+r.target:'') : (r.done?'نعم':'لا'), crDotWrap(color[r.status], label[r.status])];
+    })));
+  });
+  return out;
+}
+function crDotWrap(color, label){ return crDot(color, label).replace('class="cr-dot"','class="cr-dot wrap"'); }
+Object.assign(CR_BUILDERS, { pr_summary:prReportSummary, pr_forms:prReportForms, pr_comms:prReportComms, pr_sup:prReportSup, pr_plans:prReportPlans, pr_ind:prReportInd });
 
 function teacherReferralsTabHtml(cases){
   /* ---- إحصاءات سريعة ---- */
