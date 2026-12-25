@@ -1093,7 +1093,7 @@ html.cr-open, html.cr-open body{ overflow:hidden; }
 .xc-page{ --k:1; position:relative; width:794px; height:1122px; background:#fff; color:#000; overflow:hidden; direction:rtl; text-align:right; font-family:'IBM Plex Sans Arabic',sans-serif; font-size:calc(15.8px*var(--k)); line-height:1.35; }
 .xc-page.land{ width:1122px; height:793px; font-size:calc(12.6px*var(--k)); }
 .xc-page, .xc-page *{ -webkit-text-size-adjust:100%; text-size-adjust:100%; letter-spacing:0; box-sizing:border-box; }
-.xc-bg{ position:absolute; top:0; left:0; width:794px; height:1122px; } .land .xc-bg{ width:1122px; height:144px; }
+.xc-bg{ position:absolute; top:0; left:0; width:794px; height:1122px; } .land .xc-bg{ width:1122px; height:122px; }
 .xc-in{ position:absolute; z-index:1; top:132px; left:56px; right:56px; height:750px; } .xc-page.tall .xc-in{ top:128px; height:805px; } .land .xc-in{ top:72px; left:22px; right:22px; height:655px; }
 .xc-title{ text-align:center; font-size:20.5px; font-weight:700; margin-bottom:calc(12px*var(--k)); } .xc-title u{ display:inline-block; text-decoration:none; border-bottom:2px solid #000; line-height:1.4; } .xc-title .g{ background:#e2efd9; padding:3px 6px; }
 .land .xc-title{ font-size:19.8px; margin-bottom:26px; }
@@ -10379,7 +10379,7 @@ function xcSig(){
 }
 function xcTerm(){ const s = XC.base.payload.settings; return 'الفصل الدراسي '+esc(s.semester)+' للعام الدراسي '+esc(s.year)+XC_HE; }
 function xcPage(o){
-  return xcDigits('<div class="xc-page'+(o.land?' land':'')+(o.tall?' tall':'')+'"><img class="xc-bg" alt="" src="control-letterhead'+(o.land?'-wide':'')+'.png">'+
+  return xcDigits('<div class="xc-page'+(o.land?' land':'')+(o.tall?' tall':'')+'"><img class="xc-bg" alt="" src="control-letterhead'+(o.land?'-wide.png?v=2':'.png')+'">'+
     '<div class="xc-in"><div class="xc-flow">'+(o.title?'<div class="xc-title">'+o.title+'</div>':'')+(o.sub?'<div class="xc-sub">'+o.sub+'</div>':'')+o.body+'</div></div>'+
     (o.sig===false?'':xcSig())+(o.foot?'<div class="xc-foot">'+o.foot.map(function(t){ return '• '+t; }).join('<br>')+'</div>':'')+(o.extra||'')+'</div>');
 }
