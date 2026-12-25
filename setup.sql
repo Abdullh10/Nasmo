@@ -378,3 +378,19 @@ drop policy if exists "exam_analyses_own" on exam_analyses;
 create policy "exam_analyses_own" on exam_analyses for all
   using ( user_id = auth.uid() or my_role() in ('admin','super_admin') )
   with check ( user_id = auth.uid() );
+
+-- =========================================================
+-- الكنترول الورقي (لمدير النظام في مدرسته فقط)
+-- =========================================================
+create table if not exists exam_control (
+  id uuid primary key default gen_random_uuid(),
+  school text not null,
+  kind text not null check (kind in ('base','pledge','sample','daily')),
+  payload jsonb not null default '{}'::jsonb,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+create index if not exists exam_control_school_idx on exam_control (school, updated_at desc);
+alter table exam_control enable row level security;
+drop policy if exists "exam_control_admin" on exam_control;
+create policy "exam_control_admin" on exam_control for all using ( my_role() = 'admin' and school = my_school() ) with check ( my_role() = 'admin' and school = my_school() );
