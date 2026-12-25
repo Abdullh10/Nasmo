@@ -407,3 +407,27 @@ drop policy if exists "exam_control_members_admin" on exam_control_members;
 create policy "exam_control_members_admin" on exam_control_members for all using ( my_role() = 'admin' and exists (select 1 from profiles p where p.id = user_id and p.school = my_school()) ) with check ( my_role() = 'admin' and exists (select 1 from profiles p where p.id = user_id and p.school = my_school()) );
 drop policy if exists "exam_control_member" on exam_control;
 create policy "exam_control_member" on exam_control for all using ( school = my_school() and exists (select 1 from exam_control_members m where m.user_id = auth.uid()) ) with check ( school = my_school() and exists (select 1 from exam_control_members m where m.user_id = auth.uid()) );
+
+-- منع تغيير الدور أو المدرسة: الدور لمدير النظام فقط (دون super_admin)، والمدرسة للسوبر أدمن
+create or replace function public.guard_profile_role() returns trigger language plpgsql set search_path = public as $$
+declare r text;
+begin
+  if current_user not in ('authenticated','anon') then return new; end if;
+  r := coalesce(my_role(), '');
+  if r = 'super_admin' then return new; end if;
+  if tg_op = 'INSERT' then
+    if new.role = 'super_admin' and not exists (select 1 from profiles p where p.id = new.id and p.role = 'super_admin') then
+      raise exception 'لا تملك صلاحية تعيين هذا الدور.' using errcode = '42501';
+    end if;
+    return new;
+  end if;
+  if new.id is distinct from old.id or new.school is distinct from old.school then
+    raise exception 'لا تملك صلاحية تغيير مدرسة الحساب.' using errcode = '42501';
+  end if;
+  if new.role is distinct from old.role and (r <> 'admin' or new.role = 'super_admin' or old.role = 'super_admin') then
+    raise exception 'لا تملك صلاحية تغيير دور الحساب.' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+drop trigger if exists guard_profile_role on profiles;
+create trigger guard_profile_role before insert or update on profiles for each row execute function public.guard_profile_role();
