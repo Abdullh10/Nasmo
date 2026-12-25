@@ -5069,6 +5069,7 @@ function dashTabsHtml(){
       (State.user.role==='coordinator' ? '<button class="tab '+(State.dashTab==='myStudents'?'active':'')+'" data-action="dashTab" data-tab="myStudents">'+ic('user')+'طلابي</button>' : '') +
       (State.user.role==='coordinator' ? '<button class="tab '+(State.dashTab==='teacherActivities'?'active':'')+'" data-action="dashTab" data-tab="teacherActivities">'+ic('book-open')+'أنشطتي التعليمية</button>' : '') +
       (State.user.role==='coordinator' ? '<button class="tab '+(State.dashTab==='mySupVisits'?'active':'')+'" data-action="dashTab" data-tab="mySupVisits">'+ic('school')+'زيارة مدير المدرسة الصفية</button>' : '') +
+      (State.user.role==='coordinator' && xcIsMember() ? '<button class="tab '+(State.dashTab==='control'?'active':'')+'" data-action="dashTab" data-tab="control">'+ic('folder')+'الكنترول الورقي</button>' : '') +
       (isPrincipal(State.user) ? '<button class="tab '+(State.dashTab==='communitiesEval'?'active':'')+'" data-action="dashTab" data-tab="communitiesEval">'+ic('award')+'تقييم المجتمعات المهنية</button>' : '') +
       (isPrincipal(State.user) ? '<button class="tab '+(State.dashTab==='principalReview'?'active':'')+'" data-action="dashTab" data-tab="principalReview">'+ic('circle-check')+'مراجعة المهام والأهداف</button>' : '') +
       (isPrincipal(State.user) ? '<button class="tab '+(State.dashTab==='principalDemoLessons'?'active':'')+'" data-action="dashTab" data-tab="principalDemoLessons">'+ic('monitor')+'الحصص التوضيحية</button>' : '') +
@@ -10244,7 +10245,7 @@ function showExamCompareModal(){
 }
 
 /* ============================================================
-   الكنترول الورقي — لمدير النظام فقط
+   الكنترول الورقي — لمدير النظام، ولمن يُضاف في جدول exam_control_members
    جدول الاختبارات يُدخل مرة واحدة، ومنه تُبنى محاضر فتح المظاريف وكشف الاستلام
    ومتابعة أوراق الإجابة والتقرير اليومي. التعهدات والعينات والتقارير سجلات مستقلة.
    ملاحظة: html2canvas لا يدعم color-mix ولا writing-mode، لذا الألوان hex والنص العمودي transform.
@@ -10313,6 +10314,14 @@ function xcPeriods(d){ return [XC_P1,XC_P2].map(function(t){ return { t:t, rows:
 /* ---------- التخزين: جدول exam_control، وإن لم يُنشأ بعد يُحفظ على الجهاز ثم يُرفع تلقائياً ---------- */
 function xcLocal(){ try{ return JSON.parse(localStorage.getItem(LS_XC)||'[]'); }catch(e){ return []; } }
 function xcLocalSave(list){ localStorage.setItem(LS_XC, JSON.stringify(list)); }
+/* هل أُضيف المنسق الحالي إلى الكنترول الورقي؟ (الحماية الفعلية في سياسات القاعدة، وهذا لإظهار القسم) */
+let _xcMember = { id:null, ok:false };
+function xcIsMember(){ return !!State.user && _xcMember.id===State.user.id && _xcMember.ok; }
+async function xcCheckMember(){
+  const id = State.user.id; if (_xcMember.id===id || !isRemote()) return;
+  try{ const g = await remoteFetch('exam_control_members?select=user_id&user_id=eq.'+encodeURIComponent(id), { timeout:6000 }); _xcMember = { id:id, ok:!!(g && g.length) }; }
+  catch(e){ if (/\(404\)/.test(e.message||'')) _xcMember = { id:id, ok:false }; }
+}
 function xcPost(rec){ return remoteFetch('exam_control?on_conflict=id', { method:'POST', prefer:'resolution=merge-duplicates,return=minimal', body:{ id:rec.id, school:rec.school, kind:rec.kind, payload:rec.payload, updated_at:rec.updated_at } }); }
 async function xcLoad(){
   const school = State.user.school, mine = xcLocal().filter(function(r){ return r.school===school; });
@@ -10339,7 +10348,32 @@ async function xcLoad(){
     const yr = String((SiteSettings&&SiteSettings.academic_year)||'').match(/14\d\d/);
     XC.base = { id:xcNewId(), school:school, kind:'base', payload:{ settings:{ semester:SEMESTER_LABELS[(st&&st.current_semester)||'1']||'الأول', year: yr ? yr[0] : String(hijriPartsOf(new Date()).year) }, days:[] } };
   }
+  XC.synced = XC.remote && rows.indexOf(XC.base)>-1 ? JSON.stringify(XC.base.payload) : null;
   XC.loadedAt = Date.now();
+}
+/* دمج تعديلين متزامنين على الجدول: يُحفظ تعديل كلٍّ منهما ما لم يغيّرا الخانة نفسها (فيبقى الأخير)؛ وإن اختلف عدد الأيام أو المواد تُعتمد النسخة المحفوظة */
+function xcMerge(old, mine, theirs, note){
+  const J = JSON.stringify; if (J(mine)===J(old)) return theirs; if (J(theirs)===J(old) || J(mine)===J(theirs)) return mine;
+  const obj = function(x){ return x && typeof x==='object'; };
+  if (!obj(mine) || !obj(theirs)) return mine;
+  if (Array.isArray(mine)){ if (!Array.isArray(old) || mine.length!==theirs.length || mine.length!==old.length){ note.lost = true; return theirs; } return mine.map(function(v,i){ return xcMerge(old[i], v, theirs[i], note); }); }
+  const out = {}; Object.keys(Object.assign({}, theirs, mine)).forEach(function(k){ const v = xcMerge(obj(old)?old[k]:undefined, mine[k], theirs[k], note); if (v!==undefined) out[k] = v; });
+  return out;
+}
+/* لا يُكتب الجدول إلا فوق النسخة التي قُرئت؛ فإن سبق مستخدم آخر بالحفظ يُدمج التعديلان ثم يُعاد الحفظ */
+async function xcStoreBase(X){
+  if (!X.remote || X.synced==null){ await xcStore(X.base); if (X.remote) X.synced = JSON.stringify(X.base.payload); return; }
+  for (let n=0;n<4;n++){
+    const sent = JSON.stringify(X.base.payload), at = nowIso(), url = 'exam_control?id=eq.'+encodeURIComponent(X.base.id);
+    const got = await remoteFetch(url+'&updated_at=eq.'+encodeURIComponent(X.base.updated_at), { method:'PATCH', prefer:'return=representation', body:{ payload:JSON.parse(sent), updated_at:at } });
+    if (got && got.length){ X.base.updated_at = got[0].updated_at; X.synced = sent; return; }
+    const cur = await remoteFetch(url, { range:'0-0' }); if (!cur || !cur.length) throw new Error('تعذّر الحفظ: لم يعد جدول الاختبارات متاحًا لهذا الحساب.');
+    const note = {}; X.base.payload = xcMerge(JSON.parse(X.synced), X.base.payload, cur[0].payload, note);
+    X.synced = JSON.stringify(cur[0].payload); X.base.updated_at = cur[0].updated_at;
+    if (XC===X) xcRefresh();
+    toast(note.lost ? 'عدّل مستخدم آخر الجدول في الوقت نفسه. راجع آخر تعديل لك.' : 'أُضيفت تعديلات مستخدم آخر إلى الجدول.');
+  }
+  throw new Error('تعذّر الحفظ بسبب تعديل متزامن. أعد المحاولة.');
 }
 async function xcStore(rec){
   rec.updated_at = nowIso();
@@ -10359,7 +10393,7 @@ function xcSaveBase(){
   X.timer = setTimeout(async function(){
     X.timer = null;
     if (!State.user || State.user.id !== owner) return;
-    try{ await xcStore(X.base); if (!X.timer){ X.pending = false; xcSaveNote('تم الحفظ ✓'); } }
+    try{ await (X.saving = (X.saving||Promise.resolve()).catch(function(){}).then(function(){ return xcStoreBase(X); })); if (!X.timer){ X.pending = false; xcSaveNote('تم الحفظ ✓'); } }
     catch(e){ xcSaveNote('لم يُحفظ آخر تعديل'); toast(arabicError(e)); }
   }, 700);
 }
@@ -11128,7 +11162,7 @@ async function screenAdminSettings(){
     'drop policy if exists "exam_analyses_own" on exam_analyses;',
     "create policy \"exam_analyses_own\" on exam_analyses for all using ( user_id = auth.uid() or my_role() in ('admin','super_admin') ) with check ( user_id = auth.uid() );",
     '',
-    '-- 14) جدول الكنترول الورقي (لمدير النظام في مدرسته فقط)',
+    '-- 14) جدول الكنترول الورقي (لمدير النظام في مدرسته ومن يُضاف إليه)',
     "create table if not exists exam_control (",
     "  id uuid primary key default gen_random_uuid(),",
     "  school text not null,",
@@ -11140,7 +11174,20 @@ async function screenAdminSettings(){
     "create index if not exists exam_control_school_idx on exam_control (school, updated_at desc);",
     "alter table exam_control enable row level security;",
     "drop policy if exists \"exam_control_admin\" on exam_control;",
-    "create policy \"exam_control_admin\" on exam_control for all using ( my_role() = 'admin' and school = my_school() ) with check ( my_role() = 'admin' and school = my_school() );"
+    "create policy \"exam_control_admin\" on exam_control for all using ( my_role() = 'admin' and school = my_school() ) with check ( my_role() = 'admin' and school = my_school() );",
+    "-- حسابات إضافية يُسمح لها بالكنترول الورقي مع مدير النظام. لإضافة حساب:",
+    "--   insert into exam_control_members (user_id) select id from profiles where username = 'اسم المستخدم';",
+    "create table if not exists exam_control_members (",
+    "  user_id uuid primary key references profiles(id) on delete cascade,",
+    "  created_at timestamptz default now()",
+    ");",
+    "alter table exam_control_members enable row level security;",
+    "drop policy if exists \"exam_control_members_select\" on exam_control_members;",
+    "create policy \"exam_control_members_select\" on exam_control_members for select using ( user_id = auth.uid() or my_role() = 'admin' );",
+    "drop policy if exists \"exam_control_members_admin\" on exam_control_members;",
+    "create policy \"exam_control_members_admin\" on exam_control_members for all using ( my_role() = 'admin' and exists (select 1 from profiles p where p.id = user_id and p.school = my_school()) ) with check ( my_role() = 'admin' and exists (select 1 from profiles p where p.id = user_id and p.school = my_school()) );",
+    "drop policy if exists \"exam_control_member\" on exam_control;",
+    "create policy \"exam_control_member\" on exam_control for all using ( school = my_school() and exists (select 1 from exam_control_members m where m.user_id = auth.uid()) ) with check ( school = my_school() and exists (select 1 from exam_control_members m where m.user_id = auth.uid()) );"
   ].join('\n');
   return (
     '<div class="program-card">' +
@@ -14204,6 +14251,11 @@ async function screenDashboard(){
       (AdminLoginLogUI.open ? loginLogModalHtml(AdminLoginLogUI.logs) : '')
     );
   }
+  if (State.user.role==='coordinator') await xcCheckMember();
+  if (State.dashTab==='control' && State.user.role==='coordinator'){
+    if (xcIsMember()) return '<h2 style="font-size:20px;margin-bottom:20px;">الكنترول الورقي</h2>' + dashTabsHtml() + await screenAdminControl();
+    State.dashTab = 'forms';
+  }
   if (State.dashTab==='myTeam' && State.user.role==='coordinator'){
     return await screenCoordinatorMyTeam();
   }
@@ -14490,6 +14542,7 @@ function bindDashboard(){
   if (State.user.role==='super_admin') { bindSuperAdmin(); return; }
   if (State.user.role==='teacher') bindTeacherTasks();
   else if (State.user.role==='admin'){ if (State.adminTab==='communities') bindAdminCommunities(); else if (State.adminTab==='control') bindAdminControl(); else if (State.adminTab==='settings') bindAdminSettings(); else if (State.adminTab==='students') bindAdminStudents(); else if (State.adminTab==='overview') { /* handled by bindGlobalAction */ } else bindAdminUsers(); }
+  else if (State.dashTab==='control' && State.user.role==='coordinator') bindAdminControl();
   else if (State.dashTab==='forms' && State.user.role==='coordinator') bindCoordForms();
   else if (State.dashTab==='myTeam' && State.user.role==='coordinator') { bindCommunityMembers(); bindCoordinatorTeamStats(); }
   else if (State.dashTab==='tasks' && State.user.role==='coordinator') bindCoordinatorTasks();
