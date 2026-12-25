@@ -1084,13 +1084,15 @@ html.cr-open, html.cr-open body{ overflow:hidden; }
 .xc-scroll{ overflow-x:auto; } .xc-ed{ width:100%; border-collapse:collapse; font-size:12.5px; } .xc-ed th{ text-align:right; padding:6px; color:var(--muted); white-space:nowrap; } .xc-ed td{ padding:4px 6px; border-top:1px solid var(--border); vertical-align:middle; }
 .xc-ed .input{ padding:6px 8px; font-size:12.5px; min-width:120px; } .xc-ed .input.n{ min-width:62px; width:62px; } .xc-ed .input.t{ min-width:105px; }
 .xc-day{ border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:12px; } .xc-day-h{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:8px; } .xc-day-h b{ margin-inline-end:auto; }
-.xc-prev{ background:#5b6673; border-radius:var(--radius); padding:10px; overflow:hidden; max-height:86vh; overflow-y:auto; } .xc-prev .xc-page{ margin-bottom:12px; }
+.xc-prev{ background:#5b6673; border-radius:var(--radius); padding:10px; overflow:hidden; max-height:86vh; overflow-y:auto; } .xc-prev .xc-w{ margin-bottom:12px; }
+.xc-w{ position:relative; overflow:hidden; } .xc-w > .xc-page{ position:absolute; top:0; right:0; transform-origin:top right; }
+.xc-card .input{ max-width:100%; } .xc-card input[type=time]{ -webkit-appearance:none; appearance:none; min-width:0; }
 @media (min-width:1151px){ .xc-side{ position:sticky; top:80px; } }
 .xc-hold{ position:absolute; top:0; left:-10000px; }
 #xcPrint{ position:absolute; top:0; left:-10000px; }
 .xc-page{ --k:1; position:relative; width:794px; height:1122px; background:#fff; color:#000; overflow:hidden; direction:rtl; text-align:right; font-family:'IBM Plex Sans Arabic',sans-serif; font-size:calc(15.8px*var(--k)); line-height:1.35; }
 .xc-page.land{ width:1122px; height:793px; font-size:calc(12.6px*var(--k)); }
-.xc-page, .xc-page *{ letter-spacing:0; box-sizing:border-box; }
+.xc-page, .xc-page *{ -webkit-text-size-adjust:100%; text-size-adjust:100%; letter-spacing:0; box-sizing:border-box; }
 .xc-bg{ position:absolute; top:0; left:0; width:794px; height:1122px; } .land .xc-bg{ width:1122px; height:144px; }
 .xc-in{ position:absolute; z-index:1; top:132px; left:56px; right:56px; height:750px; } .xc-page.tall .xc-in{ top:128px; height:805px; } .land .xc-in{ top:72px; left:22px; right:22px; height:655px; }
 .xc-title{ text-align:center; font-size:20.5px; font-weight:700; margin-bottom:calc(12px*var(--k)); } .xc-title u{ display:inline-block; text-decoration:none; border-bottom:2px solid #000; line-height:1.4; } .xc-title .g{ background:#e2efd9; padding:3px 6px; }
@@ -1121,7 +1123,7 @@ html.cr-open, html.cr-open body{ overflow:hidden; }
   html.xc-print .xc-page{ break-after:page; page-break-after:always; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   html.xc-print .xc-page *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   html.xc-print .xc-page:last-child{ break-after:auto; page-break-after:auto; }
-  html.xc-print.xc-safari .xc-page{ zoom:.9; }
+  html.xc-print .xc-w{ margin:0 auto; break-after:page; page-break-after:always; } html.xc-print .xc-w:last-child{ break-after:auto; page-break-after:auto; } html.xc-print .xc-w > .xc-page{ break-after:auto; page-break-after:auto; }
 }
 </style>
 </head>
@@ -10548,6 +10550,15 @@ function xcFit(host){
   });
 }
 
+/* تصغير الصفحات بالتحويل لا بخاصية zoom؛ لأن سفاري على الآيباد يصغّر الجداول بها ويُبقي الخط بحجمه */
+function xcScale(host, ratio){
+  Array.from(host.querySelectorAll('.xc-page')).forEach(function(p){
+    const k = ratio(p), w = document.createElement('div'); w.className = 'xc-w';
+    w.style.width = Math.floor(p.offsetWidth*k)+'px'; w.style.height = Math.floor(p.offsetHeight*k)+'px';
+    p.replaceWith(w); w.appendChild(p); p.style.transform = 'scale('+k+')';
+  });
+}
+
 /* ---------- الطباعة و PDF ---------- */
 async function xcReady(host){
   /* يُنتظر الخط قبل القياس حتى لا يتغير توزيع الصفحة */
@@ -10564,7 +10575,7 @@ function xcSplitMixed(host){
     n.replaceWith(f);
   });
 }
-function xcPrintCleanup(){ ['xcPrint','xcPageStyle'].forEach(function(id){ const e = document.getElementById(id); if (e) e.remove(); }); document.documentElement.classList.remove('xc-print','xc-safari'); }
+function xcPrintCleanup(){ ['xcPrint','xcPageStyle'].forEach(function(id){ const e = document.getElementById(id); if (e) e.remove(); }); document.documentElement.classList.remove('xc-print'); }
 async function xcPrint(pages, name, btn){
   if (!pages.length){ toast('لا توجد صفحات للطباعة. أضف أيام الاختبار في الجدول أولاً.'); return; }
   xcPrintCleanup();
@@ -10575,7 +10586,7 @@ async function xcPrint(pages, name, btn){
   const st = document.createElement('style'); st.id = 'xcPageStyle'; st.textContent = '@page{ size:A4 '+(lands && !mixed?'landscape':'portrait')+'; margin:0; }'+(mixed?' @page xcland{ size:A4 landscape; margin:0; } #xcPrint .xc-page.land{ page:xcland; }':''); document.head.appendChild(st);
   await xcReady(host); xcFit(host);
   document.documentElement.classList.add('xc-print');
-  if (/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)) document.documentElement.classList.add('xc-safari');
+  if (/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent)) xcScale(host, function(){ return .9; });
   window.addEventListener('afterprint', xcPrintCleanup, { once:true });
   window.print();
 }
@@ -10793,10 +10804,8 @@ function xcRefresh(){
 }
 function xcDraw(){
   const host = document.getElementById('xcPrev'); if (!host) return;
-  host.style.zoom = 1; host.innerHTML = xcCurrentPages().join('');
-  const pg = host.querySelector('.xc-page'); if (!pg) return;
-  host.style.width = pg.offsetWidth+'px'; xcFit(host);
-  host.style.zoom = Math.min(1, (host.parentNode.clientWidth-20)/pg.offsetWidth);
+  host.innerHTML = xcCurrentPages().join(''); xcFit(host);
+  xcScale(host, function(pg){ return Math.min(1, (host.parentNode.clientWidth-20)/pg.offsetWidth); });
 }
 function xcLeave(){ return !XC.dirty || confirm('توجد تعديلات غير محفوظة في النموذج الحالي. هل تريد المتابعة دون حفظها؟'); }
 function xcOpenForm(rec){ XC.form = rec; XC.dirty = false; }
