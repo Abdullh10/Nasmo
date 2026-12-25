@@ -10283,7 +10283,6 @@ let XC = { owner:null };
 /* ---------- أدوات ---------- */
 function xcPledge(id){ return XC_PLEDGES.find(function(p){ return p.id===id; }) || XC_PLEDGES[0]; }
 function xcNewId(){ return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function(){ return Math.floor(Math.random()*16).toString(16); }); }
-function xcAr(s){ return String(s==null?'':s).replace(/\d/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.charAt(+d); }); }
 function xcDay(iso){ const d = isoToDate(iso); return d ? XC_DAYS[d.getDay()] : ''; }
 function xcHijri(iso){ const d = isoToDate(iso); if (!d) return ''; const p = hijriPartsOf(d); return p.year+'/'+String(p.month).padStart(2,'0')+'/'+String(p.day).padStart(2,'0'); }
 const XC_HE = '<span class="xc-he">هـ</span>';
@@ -10364,7 +10363,7 @@ function xcSaveBase(){
 function xcSaveNote(t){ const el = document.getElementById('xcSaved'); if (el) el.textContent = t; }
 
 /* ---------- عناصر النموذج المطبوع ---------- */
-function xcV(v, ar){ return v ? esc(ar ? xcAr(v) : v) : ''; }
+function xcV(v){ return v ? esc(v) : ''; }
 function xcBox(on, label){ return '<span style="white-space:nowrap;"><span class="xc-bx'+(on?' on':'')+'"></span>'+label+'</span>'; }
 function xcCols(ws){ return '<colgroup>'+ws.map(function(w){ return '<col style="width:'+w+'%">'; }).join('')+'</colgroup>'; }
 function xcTable(cls, ws, rows){ return '<table class="xc-t '+cls+'">'+xcCols(ws)+'<tbody>'+rows.map(function(r){ return '<tr>'+r+'</tr>'; }).join('')+'</tbody></table>'; }
@@ -10379,18 +10378,18 @@ function xcSig(){
 }
 function xcTerm(){ const s = XC.base.payload.settings; return 'الفصل الدراسي '+esc(s.semester)+' للعام الدراسي '+esc(s.year)+XC_HE; }
 function xcPage(o){
-  return xcArHtml('<div class="xc-page'+(o.land?' land':'')+(o.tall?' tall':'')+'"><img class="xc-bg" alt="" src="control-letterhead'+(o.land?'-wide':'')+'.png">'+
+  return xcDigits('<div class="xc-page'+(o.land?' land':'')+(o.tall?' tall':'')+'"><img class="xc-bg" alt="" src="control-letterhead'+(o.land?'-wide':'')+'.png">'+
     '<div class="xc-in"><div class="xc-flow">'+(o.title?'<div class="xc-title">'+o.title+'</div>':'')+(o.sub?'<div class="xc-sub">'+o.sub+'</div>':'')+o.body+'</div></div>'+
     (o.sig===false?'':xcSig())+(o.foot?'<div class="xc-foot">'+o.foot.map(function(t){ return '• '+t; }).join('<br>')+'</div>':'')+(o.extra||'')+'</div>');
 }
 
-/* توحيد أرقام الورقة بالأرقام العربية دون المساس بوسوم HTML ورموزه */
-function xcArHtml(h){ return h.replace(/<[^>]*>|&#?\w+;|\d+/g, function(m){ return /^\d/.test(m) ? xcAr(m) : m; }); }
+/* توحيد أرقام الورقة بصيغة 123 حتى لو كُتبت بلوحة مفاتيح عربية */
+function xcDigits(h){ return h.replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }); }
 
 /* ---------- قوالب التعهدات والمحاضر ---------- */
 function xcPledgePage(type, d){
-  const A = function(v){ return xcV(v, true); }, gs = xcAr(xcGrade(d.grade)+(d.section?' / '+d.section:'')), date = xcAr(xcDate(d.date)), day = xcDay(d.date);
-  const sub = 'اختبار نهاية '+xcAr(xcTerm());
+  const A = xcV, gs = esc(xcGrade(d.grade)+(d.section?' / '+d.section:'')), date = xcDate(d.date), day = xcDay(d.date);
+  const sub = 'اختبار نهاية '+xcTerm();
   const N = function(v){ return '<span class="xc-nid">'+A(v)+'</span>'; };
   const head = function(label, idLabel, idVal, subject){
     return subject ? xcTable('j hd', [14,24,11,9,7,16,7,12], [xcTd('h',label)+xcTd('v c',esc(d.student))+xcTd('h',idLabel)+xcTd('v c',N(idVal))+xcTd('h','الصف')+xcTd('v c',gs)+xcTd('h','المادة')+xcTd('v c',A(d.subject))])
@@ -10433,16 +10432,16 @@ function xcPledgePage(type, d){
     case 'pen': return xcPage({ title:'تعهد بعدم التظليل بالقلم الجاف أو الحبر في ورقة الإجابة', sub:sub, body: head('أقر أنا الطالب','رقم الجلوس',d.seat)+body('بأني قد استخدمت القلم الجاف أو الحبر في اختبار مادة '+dots(d.subject,28)+' في تظليل الإجابة.<br>'+right)+signer()+mon });
     case 'rules': return xcPage({ title:'تعهد بالالتزام بالنظام العام للاختبارات', body: head('أتعهد أنا الطالب','رقم الجلوس',d.seat)+body('بالالتزام بالنظام العام للاختبارات، نتيجة ما حدث مني'+xcLines(4,d.text)+'<div style="height:24px"></div>','s')+signer()+mon });
     case 'cheat': return xcPage({ title:'تعهد بعدم الغش', sub:sub, body: head('أتعهد أنا الطالب','رقم الجلوس',d.seat,true)+body('بعدم الغش مرة أخرى، وإنني أعلم جيدًا أنه في حالة صدر مني ذلك مرة أخرى فسوف أكون عرضة لتطبيق ما ورد في دليل نظام وإجراءات الاختبارات. وعلى ذلك أوقع.')+signer()+mon });
-    case 'late': return xcPage({ title:'تعهد بعدم التأخر عن الاختبار ( لمدة <u>لا تزيد</u> عن ١٥ دقيقة )', body: head('أتعهد أنا الطالب','رقم الجلوس',d.seat)+body(lateText,'s')+signer('', [xcTd('','الوقت: <b>'+A(d.arrive)+'</b>')])+mon });
+    case 'late': return xcPage({ title:'تعهد بعدم التأخر عن الاختبار ( لمدة <u>لا تزيد</u> عن 15 دقيقة )', body: head('أتعهد أنا الطالب','رقم الجلوس',d.seat)+body(lateText,'s')+signer('', [xcTd('','الوقت: <b>'+A(d.arrive)+'</b>')])+mon });
     case 'cheatMark': return xcPage({ title:'محضر تصحيح ورقة الطالب الغاش', body:
       body('<div style="padding:16px 0">بعد الاطلاع على ورقة الطالب: '+dots(d.student,44)+' في مادة: '+dots(d.subject,20)+' الصف: '+(d.grade?'<b>'+gs+'</b>':'..........')+'<br>والمرفقات التي ضبطت معه، تبين أثناء التصحيح أن الطالب استفاد من الأوراق في حل الفقرات التالية:<br>( '+(d.text?'<b>'+esc(d.text)+'</b>':'<br><span style="display:inline-block;width:78%"></span>')+' ) فقط.<br>وعليه فقد تم خصم الدرجات من هذه الفقرات، وهي ( '+(d.marks?'<b>'+A(d.marks)+'</b>':'&emsp;&emsp;&emsp;&emsp;')+' ) درجة.</div>')+
       xcTable('', [100], [xcTd('','معلم المادة : <b>'+esc(d.teacher)+'</b>'), xcTd('','التوقيع :'), xcTd('',dateRow)])+person('منسق لجنة التحكم والضبط', d.control) });
     case 'rulesFull': return xcPage({ tall:true, title:'تعهد بالالتزام بالنظام العام للاختبارات', foot:note, body: violation()+head('أتعهد أنا الطالب','السجل المدني',d.nid)+body('بالالتزام بالنظام العام للاختبارات، نتيجة ما حدث مني'+xcLines(3,d.text)+'<div style="height:8px"></div>','s')+signer('اسم الطالب')+duo() });
     case 'attempt': return xcPage({ tall:true, title:'تعهد بعدم محاولة الغش', foot:note, body: violation()+'<div style="height:14px"></div>'+head('أتعهد أنا الطالب','السجل المدني',d.nid)+body('بعدم تكرار ما بدر مني من محاولة للغش وفي حالة تكرار المحاولة مرة أخرى فسوف يتم تطبيق النظام المتبع للائحة الاختبارات، وعلى ذلك أوقع.','s')+signer('اسم الطالب')+duo() });
-    case 'lateOver': return xcPage({ tall:true, title:'تعهد بعدم التأخر عن الاختبار ( لمدة تزيد عن ١٥ دقيقة )', foot:['صورة لولي الأمر للعلم'], body: lateHead(84)+head('أتعهد أنا الطالب','السجل المدني',d.nid)+
+    case 'lateOver': return xcPage({ tall:true, title:'تعهد بعدم التأخر عن الاختبار ( لمدة تزيد عن 15 دقيقة )', foot:['صورة لولي الأمر للعلم'], body: lateHead(84)+head('أتعهد أنا الطالب','السجل المدني',d.nid)+
       xcTable('s', [100], [xcTd('top','<div style="line-height:1.6">'+lateText+'<br>الاسم: <b>'+esc(d.student)+'</b><br>التوقيع:</div>')])+
       xcTable('s dec', [100], [xcTd('h c','بعد دراسة أسباب التأخر المقدمة من الطالب المذكور أعلاه وبناءً على ما توصلت له لجنة التحكم والضبط فقد تقرر ما يلي :'), xcTd('','<div style="line-height:1.7;padding-right:26px">'+XC_DECISIONS.map(function(t){ return xcBox(d.decision===t,'&nbsp;'+t); }).join('<br>')+'<br>'+xcBox(d.decision==='other','&nbsp;إجراء آخر: ')+(d.other?'<b>'+esc(d.other)+'</b>':'.'.repeat(90))+'</div>')])+mon });
-    case 'lateFull': return xcPage({ title:'تعهد بعدم التأخر عن الاختبار ( لمدة لا تزيد عن ١٥ دقيقة )', body: lateHead(110)+head('أتعهد أنا الطالب','السجل المدني',d.nid)+body(lateText+'<br>الاسم: <b>'+esc(d.student)+'</b><br>التوقيع:')+mon });
+    case 'lateFull': return xcPage({ title:'تعهد بعدم التأخر عن الاختبار ( لمدة لا تزيد عن 15 دقيقة )', body: lateHead(110)+head('أتعهد أنا الطالب','السجل المدني',d.nid)+body(lateText+'<br>الاسم: <b>'+esc(d.student)+'</b><br>التوقيع:')+mon });
     case 'essay': return xcPage({ title:'<u>إقرار بترك الإجابة عن السؤال المقالي</u>', sub:sub, body: head('أقر أنا الطالب','رقم الجلوس',d.seat)+body('بأني اطلعت على الأسئلة المقالية كاملة وتم تركها دون حل بسبب :'+xcLines(3,d.text)+signIn)+mon });
     case 'bluePen': return xcPage({ title:'<u>تعهد بالالتزام بالكتابة بالقلم الجاف الأزرق</u>', sub:sub, body: head('أقر أنا الطالب','رقم الجلوس',d.seat)+body('بأني قد استخدمت قلمًا غير القلم الجاف الأزرق في اختبار مادة '+dots(d.subject,28)+'<br>'+right)+signer()+mon });
     default: return xcPage({ title:'<u>تعهد بعدم العبث بورقة الإجابة ( الرصد الآلي )</u>', sub:sub, body: head('أتعهد أنا الطالب','رقم الجلوس',d.seat)+body('بعدم العبث في ورقة الإجابة والمحافظة عليها والكتابة في المكان المخصص للإجابة فقط.<br>'+right)+signer()+mon });
