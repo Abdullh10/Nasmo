@@ -380,7 +380,7 @@ create policy "exam_analyses_own" on exam_analyses for all
   with check ( user_id = auth.uid() );
 
 -- =========================================================
--- الكنترول الورقي (لمدير النظام في مدرسته فقط)
+-- الكنترول الورقي (لمدير النظام في مدرسته ومن يُضاف إليه)
 -- =========================================================
 create table if not exists exam_control (
   id uuid primary key default gen_random_uuid(),
@@ -394,3 +394,16 @@ create index if not exists exam_control_school_idx on exam_control (school, upda
 alter table exam_control enable row level security;
 drop policy if exists "exam_control_admin" on exam_control;
 create policy "exam_control_admin" on exam_control for all using ( my_role() = 'admin' and school = my_school() ) with check ( my_role() = 'admin' and school = my_school() );
+-- حسابات إضافية يُسمح لها بالكنترول الورقي مع مدير النظام. لإضافة حساب:
+--   insert into exam_control_members (user_id) select id from profiles where username = 'اسم المستخدم';
+create table if not exists exam_control_members (
+  user_id uuid primary key references profiles(id) on delete cascade,
+  created_at timestamptz default now()
+);
+alter table exam_control_members enable row level security;
+drop policy if exists "exam_control_members_select" on exam_control_members;
+create policy "exam_control_members_select" on exam_control_members for select using ( user_id = auth.uid() or my_role() = 'admin' );
+drop policy if exists "exam_control_members_admin" on exam_control_members;
+create policy "exam_control_members_admin" on exam_control_members for all using ( my_role() = 'admin' and exists (select 1 from profiles p where p.id = user_id and p.school = my_school()) ) with check ( my_role() = 'admin' and exists (select 1 from profiles p where p.id = user_id and p.school = my_school()) );
+drop policy if exists "exam_control_member" on exam_control;
+create policy "exam_control_member" on exam_control for all using ( school = my_school() and exists (select 1 from exam_control_members m where m.user_id = auth.uid()) ) with check ( school = my_school() and exists (select 1 from exam_control_members m where m.user_id = auth.uid()) );
