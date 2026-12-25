@@ -10260,12 +10260,11 @@ const XC_PLEDGES = [
   { id:'pen',        name:'تعهد بعدم التظليل بالقلم الجاف أو الحبر', f:['student','seat','subject','date','monitor'] },
   { id:'rules',      name:'تعهد بالالتزام بالنظام العام للاختبارات (مختصر)', f:['student','seat','text','date','monitor'] },
   { id:'cheat',      name:'تعهد بعدم الغش', f:['student','seat','subject','date','monitor'] },
-  { id:'late',       name:'تعهد بعدم التأخر — لا تزيد عن 15 دقيقة (مختصر)', f:['student','seat','date','arrive','monitor'] },
   { id:'cheatMark',  name:'محضر تصحيح ورقة الطالب الغاش', f:['student','subject','text','marks','teacher','date','control'] },
   { id:'rulesFull',  name:'تعهد بالالتزام بالنظام العام للاختبارات (مفصل)', f:['student','nid','subject','date','scope','repeat','text','obs1','monitor'] },
   { id:'lateOver',   name:'تعهد بعدم التأخر — تزيد عن 15 دقيقة', f:['student','nid','subject','date','start','arrive','repeat','text','decision','monitor'] },
   { id:'attempt',    name:'تعهد بعدم محاولة الغش', f:['student','nid','subject','date','scope','repeat','obs1','monitor'] },
-  { id:'lateFull',   name:'تعهد بعدم التأخر — لا تزيد عن 15 دقيقة (مفصل)', f:['student','nid','subject','date','start','arrive','repeat','text','monitor'] },
+  { id:'lateFull',   name:'تعهد بعدم التأخر — لا تزيد عن 15 دقيقة', f:['student','nid','subject','date','start','arrive','repeat','text','monitor'] },
   { id:'essay',      name:'إقرار بترك الإجابة عن السؤال المقالي', f:['student','seat','text','date','monitor'] },
   { id:'bluePen',    name:'تعهد بالالتزام بالكتابة بالقلم الجاف الأزرق', f:['student','seat','subject','date','monitor'] },
   { id:'tamper',     name:'تعهد بعدم العبث بورقة الإجابة (الرصد الآلي)', f:['student','seat','date','monitor'] }
@@ -10432,7 +10431,6 @@ function xcPledgePage(type, d){
     case 'pen': return xcPage({ title:'تعهد بعدم التظليل بالقلم الجاف أو الحبر في ورقة الإجابة', sub:sub, body: head('أقر أنا الطالب','رقم الجلوس',d.seat)+body('بأني قد استخدمت القلم الجاف أو الحبر في اختبار مادة '+dots(d.subject,28)+' في تظليل الإجابة.<br>'+right)+signer()+mon });
     case 'rules': return xcPage({ title:'تعهد بالالتزام بالنظام العام للاختبارات', body: head('أتعهد أنا الطالب','رقم الجلوس',d.seat)+body('بالالتزام بالنظام العام للاختبارات، نتيجة ما حدث مني'+xcLines(4,d.text)+'<div style="height:24px"></div>','s')+signer()+mon });
     case 'cheat': return xcPage({ title:'تعهد بعدم الغش', sub:sub, body: head('أتعهد أنا الطالب','رقم الجلوس',d.seat,true)+body('بعدم الغش مرة أخرى، وإنني أعلم جيدًا أنه في حالة صدر مني ذلك مرة أخرى فسوف أكون عرضة لتطبيق ما ورد في دليل نظام وإجراءات الاختبارات. وعلى ذلك أوقع.')+signer()+mon });
-    case 'late': return xcPage({ title:'تعهد بعدم التأخر عن الاختبار ( لمدة <u>لا تزيد</u> عن 15 دقيقة )', body: head('أتعهد أنا الطالب','رقم الجلوس',d.seat)+body(lateText,'s')+signer('', [xcTd('','الوقت: <b>'+A(d.arrive)+'</b>')])+mon });
     case 'cheatMark': return xcPage({ title:'محضر تصحيح ورقة الطالب الغاش', body:
       body('<div style="padding:16px 0">بعد الاطلاع على ورقة الطالب: '+dots(d.student,44)+' في مادة: '+dots(d.subject,20)+' الصف: '+(d.grade?'<b>'+gs+'</b>':'..........')+'<br>والمرفقات التي ضبطت معه، تبين أثناء التصحيح أن الطالب استفاد من الأوراق في حل الفقرات التالية:<br>( '+(d.text?'<b>'+esc(d.text)+'</b>':'<br><span style="display:inline-block;width:78%"></span>')+' ) فقط.<br>وعليه فقد تم خصم الدرجات من هذه الفقرات، وهي ( '+(d.marks?'<b>'+A(d.marks)+'</b>':'&emsp;&emsp;&emsp;&emsp;')+' ) درجة.</div>')+
       xcTable('', [100], [xcTd('','معلم المادة : <b>'+esc(d.teacher)+'</b>'), xcTd('','التوقيع :'), xcTd('',dateRow)])+person('منسق لجنة التحكم والضبط', d.control) });
@@ -10629,7 +10627,7 @@ function xcDateInp(attr, v){ return hijriDateInputHtml(attr, v||''); }
 /* ---------- السجل الجاري تعبئته ---------- */
 function xcBlank(kind, type){
   const s = XC.base.payload.settings, p = { date:dateToIso(new Date()) };
-  if (kind==='pledge'){ p.type = type||'iqrar'; p.control = (p.type==='absence' ? s.control : s.coordinator||s.control)||''; if (/^late/.test(p.type) && p.type!=='late') p.start = '07:30'; }
+  if (kind==='pledge'){ p.type = type||'iqrar'; p.control = (p.type==='absence' ? s.control : s.coordinator||s.control)||''; if (/^late/.test(p.type)) p.start = '07:30'; }
   if (kind==='sample') p.rows = [];
   if (kind==='daily'){ p.issues = {}; p.period = XC_P1; p.grades = xcGrades().map(function(g){ return { grade:g, total:String(XC.students.filter(function(x){ return x.grade===g; }).length) }; }); xcDailyFill(p); }
   return { id:xcNewId(), school:State.user.school, kind:kind, payload:p, isNew:true };
