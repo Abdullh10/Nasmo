@@ -1,12 +1,11 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-serve(async (req) => {
+Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
 
   try {
@@ -50,12 +49,21 @@ serve(async (req) => {
       });
 
       if (error) {
-        // إذا كان الحساب موجوداً — نسترجع معرّفه ونُحدِّث كلمة المرور
         if (error.message?.toLowerCase().includes("already")) {
-          const { data: list } = await admin.auth.admin.listUsers({ perPage: 1000 });
-          const existing = list?.users?.find((u) => u.email === email);
+          let existing: { id: string; email?: string } | undefined;
+          for (let page = 1; page <= 50 && !existing; page++) {
+            const { data: list } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+            const users = list?.users ?? [];
+            existing = users.find((u) => u.email?.toLowerCase() === email.toLowerCase());
+            if (users.length < 200) break;
+          }
           if (!existing) return json({ error: error.message }, 400);
-          await admin.auth.admin.updateUserById(existing.id, { password });
+          // حساب قائم له ملف: لا تُمس كلمة مروره ولا بياناته. ولا يُعاد استخدام إلا حساب دخول بلا ملف
+          const { data: taken, error: takenErr } = await admin.from("profiles").select("id").eq("id", existing.id).maybeSingle();
+          if (takenErr) return json({ error: takenErr.message }, 500);
+          if (taken) return json({ error: "اسم المستخدم مستخدم مسبقًا. اختر اسمًا آخر." }, 409);
+          const { error: updErr } = await admin.auth.admin.updateUserById(existing.id, { password });
+          if (updErr) return json({ error: updErr.message }, 400);
           return json({ id: existing.id });
         }
         return json({ error: error.message }, 400);
@@ -80,8 +88,10 @@ serve(async (req) => {
     if (action === "deleteUser") {
       const { userId } = payload as { userId: string };
       if (profile.role === "admin") {
-        const { data: t } = await admin.from("profiles").select("school").eq("id", userId).single();
-        if (!t || t.school !== profile.school) return json({ error: "Forbidden" }, 403);
+        // المنصة تحذف ملف المستخدم أولاً، فالحساب بلا ملف يُسمح بحذفه
+        const { data: t, error: tErr } = await admin.from("profiles").select("school").eq("id", userId).maybeSingle();
+        if (tErr) return json({ error: tErr.message }, 500);
+        if (t && t.school !== profile.school) return json({ error: "Forbidden" }, 403);
       }
       const { error } = await admin.auth.admin.deleteUser(userId);
       if (error && !error.message?.includes("not found"))
