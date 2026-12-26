@@ -10299,7 +10299,9 @@ function xcNewId(){ return (window.crypto && crypto.randomUUID) ? crypto.randomU
 function xcDay(iso){ const d = isoToDate(iso); return d ? XC_DAYS[d.getDay()] : ''; }
 function xcHijri(iso){ const d = isoToDate(iso); if (!d) return ''; const p = hijriPartsOf(d); return p.year+'/'+String(p.month).padStart(2,'0')+'/'+String(p.day).padStart(2,'0'); }
 const XC_HE = '<span class="xc-he">هـ</span>';
-function xcDate(iso){ const h = xcHijri(iso); return '<span class="xc-nw">'+(h || '&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;/&nbsp;144')+XC_HE+'</span>'; }
+function xcDate(iso){ const h = xcHijri(iso); if (h) return '<span class="xc-nw">'+h+XC_HE+'</span>';
+  /* تاريخ فارغ للكتابة: فراغ لليوم والشهر، وفراغ يمين 144 لخانة آحاد السنة */
+  const g = function(w){ return '<span style="display:inline-block;width:'+w+'em"></span>'; }; return '<span class="xc-nw">'+g(1.5)+'/'+g(1.5)+'/'+g(1.1)+'144'+g(.35)+XC_HE+'</span>'; }
 function xcGrade(g){ return String(g||'').replace(/^(الأول|الثاني|الثالث) ثانوي$/, '$1 الثانوي'); }
 function xcGet(o, path){ return path.split('.').reduce(function(a,k){ return a==null ? undefined : a[k]; }, o); }
 function xcSet(o, path, v){ const ks = path.split('.'), last = ks.pop(); ks.reduce(function(a,k){ if (a[k]==null) a[k] = {}; return a[k]; }, o)[last] = v; }
