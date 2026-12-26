@@ -10320,8 +10320,23 @@ function xcHalls(){ return XC.seats ? crUnique(XC.students.map(function(s){ retu
 function xcPlace(h){ return XC.seats ? (XC.seats.payload.places||{})[h]||'' : ''; }
 /* مراقب اللجنة يتبع ممرها (الرقم الأول من مكانها) لأن كل لجنة تجمع الصفوف الثلاثة، لا صف الطالب */
 function xcMonitorOf(s){
-  const m = XC.base.payload.settings.monitors||{}; if (!XC.seats) return m[s.grade]||'';
-  return m[({ 1:'الأول ثانوي', 2:'الثاني ثانوي', 3:'الثالث ثانوي' })[xcPlace(s.section).split('/')[0].trim()]]||'';
+  const m = XC.base.payload.settings.monitors||{}; return m[XC.seats ? xcWing(s.section) : s.grade]||''; }
+/* ممر اللجنة: ما حُدد لها في الإعدادات، وإلا فمن الرقم الأول في مكانها. ولكل ممر مراقب وتقرير يومي مستقل */
+function xcWing(h){
+  const w = (XC.seats.payload.wings||{})[h]; if (w) return w;
+  return ({ 1:'الأول ثانوي', 2:'الثاني ثانوي', 3:'الثالث ثانوي' })[xcPlace(h).split('/')[0].trim()]||'';
+}
+function xcWings(){ return XC.seats ? crUnique(xcHalls().map(xcWing)).filter(Boolean).sort(function(a,b){ return crGradeRank(a)-crGradeRank(b); }) : []; }
+function xcWingHalls(w){ return xcHalls().filter(function(h){ return xcWing(h)===w; }); }
+function xcFreeHalls(){ return xcHalls().filter(function(h){ return !xcWing(h); }); }
+/* المراقب صاحب الصلاحية المحدودة يرى تقرير ممره وحده */
+function xcMyWing(){ const m = XC.base.payload.settings.monitors||{}; return xcWings().find(function(w){ return m[w] && m[w]===State.user.full_name; })||''; }
+function xcCurWing(){ const l = xcWings(), mine = xcMyWing(); return mine && xcLimited() ? mine : l.indexOf(XC.wing)>-1 ? XC.wing : mine||l[0]||''; }
+/* «من 1 إلى 8 والخاصة» */
+function xcRange(list){
+  const n = list.map(xcHallNo).filter(function(x){ return +x; }).map(Number).sort(function(a,b){ return a-b; }), rest = list.filter(function(h){ return !+xcHallNo(h); }), out = [];
+  for (let i=0;i<n.length;){ let k = i; while (n[k+1]===n[k]+1) k++; out.push(k>i ? 'من '+n[i]+' إلى '+n[k] : String(n[i])); i = k+1; }
+  return out.concat(rest.map(xcHallNo)).join('، ').replace(/، خاصة$/,' والخاصة');
 }
 function xcStuName(s){ return s.seat ? s.seat+' — '+s.full_name : s.full_name; }
 /* يقرأ صفوف ملف أرقام الجلوس أيًّا كان ترتيب أعمدته */
@@ -10348,7 +10363,7 @@ async function xcImportSeats(file){
   const cnt = function(g){ return got.list.filter(function(x){ return x[2]===g; }).length; }, halls = crUnique(got.list.map(function(x){ return x[3]; }));
   if (!confirm('في الملف '+got.list.length+' طالبًا في '+halls.length+' لجنة:\n'+crUnique(got.list.map(function(x){ return x[2]; })).map(function(g){ return xcGrade(g)+': '+cnt(g); }).join('\n')+(got.bad.length?'\n\nصفوف ناقصة لن تُضاف ('+got.bad.length+'): '+got.bad.slice(0,5).join('، '):'')+'\n\n'+(XC.seats?'سيحل محل الكشف الحالي. ':'')+'اعتماده في الكنترول الورقي؟')) return false;
   const old = XC.seats, places = {}; halls.forEach(function(h){ places[h] = (old && (old.payload.places||{})[h]) || XC_PLACES[+xcHallNo(h)-1] || ''; });
-  const rec = { id:old?old.id:xcNewId(), school:State.user.school, kind:'seats', payload:{ list:got.list, places:places } };
+  const rec = { id:old?old.id:xcNewId(), school:State.user.school, kind:'seats', payload:{ list:got.list, places:places, wings:(old&&old.payload.wings)||{} } };
   await xcStore(rec); XC.seats = rec; xcUse(); return true;
 }
 
@@ -10449,7 +10464,7 @@ async function xcStoreRec(rec, isNew){
   if (!XC.remote){ await xcStore(rec); return; }
   const url = 'exam_control?id=eq.'+encodeURIComponent(rec.id), keep = function(r){ const k = XC.records.findIndex(function(x){ return x.id===r.id; }); if (k>-1) XC.records[k] = r; else XC.records.unshift(r); };
   if (isNew){
-    if (rec.kind==='daily'){ const same = (await remoteFetch('exam_control?kind=eq.daily&school=eq.'+encodeURIComponent(rec.school)+'&payload->>date=eq.'+encodeURIComponent(rec.payload.date), { range:'0-9' }) || []).filter(function(r){ return r.id!==rec.id && xcDailyNorm(r.payload).rows.length; })[0];
+    if (rec.kind==='daily'){ const same = (await remoteFetch('exam_control?kind=eq.daily&school=eq.'+encodeURIComponent(rec.school)+'&payload->>date=eq.'+encodeURIComponent(rec.payload.date), { range:'0-49' }) || []).filter(function(r){ return r.id!==rec.id && (r.payload.wing||'')===(rec.payload.wing||'') && xcDailyNorm(r.payload).rows.length; })[0];
       if (same){ keep(same); throw new Error('حفظ مستخدم آخر تقرير هذا اليوم قبلك. افتحه من السجلات المحفوظة وأكمل عليه.'); } }
     rec.created_by = State.user.id; await xcStore(rec); return;
   }
@@ -10586,24 +10601,25 @@ function xcDailyPages(d0){
   const list = many ? [] : cases.concat([{},{},{},{}]).slice(0, Math.max(4, cases.length));
   const types = crUnique(cases.map(function(c){ return c.type||'أخرى'; })).map(function(t){ return t+' ('+cases.filter(function(c){ return (c.type||'أخرى')===t; }).length+')'; }).join('، ');
   const mon = Object.keys(d.monitors), sw = 100/(mon.length+1);
-  const halls = xcHallsText(), dh = xcTd('h c','اليوم')+xcTd('v c',xcDay(d.date))+xcTd('h c','التاريخ')+xcTd('v c',xcDate(d.date));
-  const head = halls ? table([10,20,10,22,13,25], '<tr>'+dh+xcTd('h c','عدد اللجان')+xcTd('v c',halls)+'</tr>') : table([15,35,15,35], '<tr>'+dh+'</tr>');
+  const own = d.wing!=null, halls = xcHallsText(), dh = xcTd('h c','اليوم')+xcTd('v c',xcDay(d.date))+xcTd('h c','التاريخ')+xcTd('v c',xcDate(d.date));
+  const head = own ? table([14,36,12,38], '<tr>'+dh+'</tr><tr>'+xcTd('h c','مراقب الممر')+xcTd('v c',esc(d.preparer))+xcTd('h c','اللجان')+xcTd('v c',esc(d.wing?xcRange(xcWingHalls(d.wing)):''))+'</tr>') : halls ? table([10,20,10,22,13,25], '<tr>'+dh+xcTd('h c','عدد اللجان')+xcTd('v c',halls)+'</tr>') : table([15,35,15,35], '<tr>'+dh+'</tr>');
   const out = [xcPage({ tall:true, cls:'dly', title:'التقرير اليومي لسير الاختبارات', sub:'اختبار نهاية '+xcTerm(), body: head+
     table([5,17,18,24,12,12,12], sec('أولًا: الحضور والغياب',7)+'<tr>'+H(['م','الفترة','الصف','المادة','المتقدمون','الحاضرون','الغائبون'])+'</tr>'+rows.map(function(x,i){
         return '<tr>'+xcTd('c',i+1)+xcTd('c',esc(x.period))+xcTd('c',esc(xcGrade(x.grade)))+xcTd('v c',esc(x.subject))+xcTd('v c',esc(x.total))+xcTd('v c',esc(x.present))+xcTd('v c',esc(x.absent))+'</tr>'; }).join('')+
-      '<tr>'+xcTd('h c','<b>'+(periods?'إجمالي أوراق اليوم':'الإجمالي')+'</b>'+(full?' (نسبة الحضور '+pct(sum('present'),sum('total'))+')':''),'colspan="4"')+xcTd('h v c',blank?'':sum('total'))+xcTd('h v c',full?sum('present'):'')+xcTd('h v c',full?sum('absent'):'')+'</tr>')+
+      '<tr>'+xcTd('h c','<b>'+(periods?(own?'إجمالي أوراق لجانه':'إجمالي أوراق اليوم'):'الإجمالي')+'</b>'+(full?' (نسبة الحضور '+pct(sum('present'),sum('total'))+')':''),'colspan="4"')+xcTd('h v c',blank?'':sum('total'))+xcTd('h v c',full?sum('present'):'')+xcTd('h v c',full?sum('absent'):'')+'</tr>')+
     table(CW, sec('ثانيًا: حالات الطلاب والإجراء المتخذ',8)+(many ? '<tr>'+xcTd('c','عدد الحالات: <b>'+cases.length+'</b> &nbsp;—&nbsp; '+esc(types)+'<br>الأسماء والإجراءات في الكشف المرفق بهذا التقرير.','colspan="8" style="height:calc(58px*var(--k))"')+'</tr>' : CH+list.map(caseRow).join('')))+
     table([5,48,7,7,33], sec('ثالثًا: سير العمل في اليوم',5)+'<tr>'+H(['م','البند','نعم','لا','الملاحظة والمعالجة'])+'</tr>'+XC_CHECKS.map(function(c,i){ const x = d.checks[c[0]]||{};
       return '<tr>'+xcTd('c',i+1)+xcTd('',c[1])+xcTd('c',xcBox(x.v==='yes',''))+xcTd('c',xcBox(x.v==='no',''))+xcTd('',esc(x.note))+'</tr>'; }).join(''))+
     table([50,50], '<tr>'+xcTd('xc-sec','رابعًا: أبرز الملاحظات')+xcTd('xc-sec','خامسًا: المطلوب قبل الاختبار القادم')+'</tr><tr>'+[d.notes,d.next].map(function(t){ return xcTd('top',esc(t),'style="height:calc(62px*var(--k));white-space:pre-wrap"'); }).join('')+'</tr>')+
-    table(mon.map(function(){ return sw; }).concat([sw]), '<tr>'+H(mon.map(function(g){ return (XC.seats?'مراقب ممر ':'مراقب لجان ')+esc(xcGrade(g)); }).concat(['معد التقرير']))+'</tr><tr>'+mon.map(function(g){ return d.monitors[g]; }).concat([d.preparer]).map(function(n){ return xcTd('v c',esc(n)); }).join('')+'</tr><tr>'+mon.concat(['']).map(function(){ return xcTd('','التوقيع:','style="height:calc(36px*var(--k))"'); }).join('')+'</tr>') })];
+    (own ? table([50,50], '<tr>'+H(['مراقب الممر'+(d.wing?' — '+esc(xcGrade(d.wing)):'')+' (معد التقرير)','رئيس لجنة الإشراف والملاحظة'])+'</tr><tr>'+xcTd('v c',esc(d.preparer))+xcTd('v c',esc(d.supervisor))+'</tr><tr>'+[0,1].map(function(){ return xcTd('','التوقيع:','style="height:calc(36px*var(--k))"'); }).join('')+'</tr>') :
+    table(mon.map(function(){ return sw; }).concat([sw]), '<tr>'+H(mon.map(function(g){ return (XC.seats?'مراقب ممر ':'مراقب لجان ')+esc(xcGrade(g)); }).concat(['معد التقرير']))+'</tr><tr>'+mon.map(function(g){ return d.monitors[g]; }).concat([d.preparer]).map(function(n){ return xcTd('v c',esc(n)); }).join('')+'</tr><tr>'+mon.concat(['']).map(function(){ return xcTd('','التوقيع:','style="height:calc(36px*var(--k))"'); }).join('')+'</tr>')) })];
   if (many) for (let i=0;i<cases.length;i+=20) out.push(xcPage({ tall:true, title:'كشف حالات الطلاب المرفق بالتقرير اليومي', sub:'اختبار نهاية '+xcTerm(), body: head+table(CW, CH+cases.slice(i,i+20).map(function(c,k){ return caseRow(c,i+k); }).join('')) }));
   return out;
 }
 function xcHallsText(){ const h = xcHalls(), n = h.filter(function(x){ return +xcHallNo(x); }).length; return h.length ? n+(h.length>n?' ولجنة خاصة':'') : ''; }
 /* بيان الحضور والغياب في اللجان: صفحة لكل فترة. يُكتب الغياب متى اكتملت أسماء الغائبين، وإلا تُترك خانته للكتابة */
 function xcHallPages(d0){
-  const d = xcDailyNorm(d0), halls = xcHalls(); if (!halls.length || !d.rows.length) return [];
+  const d = xcDailyNorm(d0), halls = d.wing ? xcWingHalls(d.wing) : xcHalls(); if (!halls.length || !d.rows.length) return [];
   return [XC_P1,XC_P2].map(function(t){ return { t:t, rows:d.rows.filter(function(x){ return x.period===t; }) }; }).filter(function(g){ return g.rows.length; }).map(function(g){
     const n = g.rows.length, w = 48/(n*2), ok = g.rows.map(function(x){ return x.absent!=='' && x.absent!=null && +x.absent===xcNamed(d,x); }), all = ok.every(Boolean), H = function(t2, a){ return xcTd('h c',t2,a); };
     const reg = function(x,h){ return XC.students.filter(function(s){ return s.grade===x.grade && s.section===h; }).length; };
@@ -10612,7 +10628,7 @@ function xcHallPages(d0){
     const line = function(c1, hs, cls){ const R = g.rows.map(function(x){ return sum(hs.map(function(h){ return reg(x,h); })); }), A = g.rows.map(function(x){ return sum(hs.map(function(h){ return abs(x,h); })); });
       return '<tr>'+c1+R.map(function(v,i){ return xcTd(cls+' c',v||'—')+xcTd(cls+' v c',v?(ok[i]?A[i]:''):'—'); }).join('')+xcTd('h v c',sum(R))+xcTd('h v c',all?sum(R)-sum(A):'')+xcTd('h v c',all?sum(A):'')+xcTd(cls)+'</tr>'; };
     return xcPage({ tall:true, cls:'dly', title:'بيان الحضور والغياب في اللجان', sub:'اختبار نهاية '+xcTerm(), body:
-      '<table class="xc-t s xc-dly">'+xcCols([10,23,12,23,12,20])+'<tbody><tr>'+H('اليوم')+xcTd('v c',xcDay(d.date))+H('التاريخ')+xcTd('v c',xcDate(d.date))+H('الفترة')+xcTd('v c',esc(g.t.replace('الفترة ','')))+'</tr></tbody></table>'+
+      '<table class="xc-t s xc-dly">'+xcCols([10,23,12,23,12,20])+'<tbody><tr>'+H('اليوم')+xcTd('v c',xcDay(d.date))+H('التاريخ')+xcTd('v c',xcDate(d.date))+H('الفترة')+xcTd('v c',esc(g.t.replace('الفترة ','')))+'</tr>'+(d.wing?'<tr>'+H('المراقب')+xcTd('v c',esc(d.preparer),'colspan="3"')+H('اللجان')+xcTd('v c',esc(xcRange(halls)))+'</tr>':'')+'</tbody></table>'+
       '<table class="xc-t s xc-dly">'+xcCols([8,9].concat(g.rows.map(function(){ return [w,w]; }).flat(),[7,8,7,13]))+'<tbody><tr>'+H('اللجنة','rowspan="2"')+H('المكان','rowspan="2"')+g.rows.map(function(x){ return H(esc(xcGrade(x.grade))+'<br><b>'+esc(x.subject)+'</b>','colspan="2"'); }).join('')+H('الإجمالي','colspan="3"')+H('توقيع الملاحظ','rowspan="2"')+'</tr><tr>'+g.rows.map(function(){ return H('متقدم')+H('غائب'); }).join('')+H('متقدم')+H('حاضر')+H('غائب')+'</tr>'+
       halls.filter(function(h){ return g.rows.some(function(x){ return reg(x,h); }); }).map(function(h){ return line(xcTd('v c',esc(xcHallNo(h)))+xcTd('c',esc(xcPlace(h))), [h], ''); }).join('')+line(xcTd('h v c','المجموع','colspan="2"'), halls, 'h')+'</tbody></table>' });
   });
@@ -10686,11 +10702,12 @@ function xcListPages(list){ return [].concat.apply([], list.map(xcRecPages)); }
 const XC_ALL = [
   ['pledge','التعهدات والمحاضر','فارغة للتعبئة وقت الحاجة', function(){ return XC_PLEDGES.map(function(t){ return xcPledgePage(t.id, { type:t.id }); }); }],
   ['sample','العينة العشوائية','نموذج فارغ', function(){ return [xcSamplePage({})]; }],
-  ['daily','التقرير اليومي','تقرير لكل يوم: المحفوظ كما عبأته، وغيره بمواده وأعداده جاهزًا للكتابة', function(){
-    const list = XC.base.payload.days.filter(function(d){ return d.date && d.rows.some(function(r){ return r.subject; }); }).map(function(d){ return xcDailyOf(d.date) || xcBlank('daily', d.date); });
+  ['daily','التقرير اليومي','تقرير لكل مراقب في كل يوم: المحفوظ كما عُبئ، وغيره بمواده وأعداد لجانه جاهزًا للكتابة', function(){
+    const days = XC.base.payload.days.filter(function(d){ return d.date && d.rows.some(function(r){ return r.subject; }); });
+    const wings = xcWings(), list = [].concat.apply([], days.map(function(d){ return (wings.length?wings:['']).map(function(w){ return xcDailyOf(d.date,w) || xcBlank('daily', d.date, w); }); }));
     return xcListPages(list.length ? list : [{ kind:'daily', payload:xcEmptyPayload('daily') }]); }],
-  ['halls','بيان الحضور والغياب في اللجان','صفحة لكل فترة بأعداد كل لجنة ومكانها، يوقّعها الملاحظون', function(){
-    return [].concat.apply([], XC.base.payload.days.map(function(d){ return d.date ? xcHallPages((xcDailyOf(d.date)||xcBlank('daily', d.date)).payload) : []; })); }],
+  ['halls','بيان الحضور والغياب في اللجان','كل اللجان في صفحة لكل فترة، مجمعة من تقارير المراقبين', function(){
+    return [].concat.apply([], XC.base.payload.days.map(function(d){ const a = d.date && xcDayAll(d.date); return a ? xcHallPages(a) : []; })); }],
   ['envelope','فتح المظاريف','محضر لكل يوم بالمواد والمعلمين واللجنة', function(){ return XC.base.payload.days.map(xcEnvelopePage); }],
   ['receipt','كشف الاستلام والتسليم','من جدول الاختبارات', xcReceiptPages],
   ['track','متابعة سير أوراق الإجابة','من جدول الاختبارات', xcTrackPages]
@@ -10799,16 +10816,18 @@ function xcSelGrade(attr, v){ return xcSel(attr, v, [['', xcGrades().map(functio
 function xcDateInp(attr, v){ return hijriDateInputHtml(attr, v||''); }
 
 /* ---------- السجل الجاري تعبئته ---------- */
-function xcBlank(kind, type){
+function xcBlank(kind, type, wing){
   const s = XC.base.payload.settings, p = { date:dateToIso(new Date()) };
   if (kind==='pledge'){ p.type = type||'iqrar'; p.control = (p.type==='absence' ? s.control : s.coordinator||s.control)||''; if (/^late/.test(p.type)) p.start = '07:30'; }
   if (kind==='sample') p.rows = [];
   if (kind==='daily'){
+    const w = wing==null ? xcCurWing() : wing, wh = w ? xcWingHalls(w) : null;
     const date = type || xcNearDay(), day = XC.base.payload.days.find(function(d){ return d.date && d.date===date; }), last = XC.records.find(function(r){ return r.kind==='daily' && r.payload.preparer; });
     Object.assign(p, { v:2, date:date, preparer:s.supervisor||(last?last.payload.preparer:''), checks:{}, notes:'', next:'', monitors:{},
-      rows: day ? [].concat.apply([], xcPeriods(day).map(function(g){ return g.rows; })).filter(function(r){ return r.subject; }).map(function(r){ return { period:r.period||XC_P1, grade:r.grade, subject:r.subject, total:String(XC.students.filter(function(x){ return x.grade===r.grade; }).length), present:'', absent:'' }; }) : [] });
+      rows: day ? [].concat.apply([], xcPeriods(day).map(function(g){ return g.rows; })).filter(function(r){ return r.subject; }).map(function(r){ return { period:r.period||XC_P1, grade:r.grade, subject:r.subject, total:String(XC.students.filter(function(x){ return x.grade===r.grade && (!wh || wh.indexOf(x.section)>-1); }).length), present:'', absent:'' }; }).filter(function(r){ return !wh || +r.total; }) : [] });
+    if (w){ p.wing = w; p.preparer = (s.monitors||{})[w]||''; p.supervisor = s.supervisor||''; }
     p.cases = []; const was = p.rows.map(function(){ return 0; }); p.cases = xcDayCases(p); xcSync(p, was);
-    xcGrades().forEach(function(g){ if (XC.seats || p.rows.some(function(r){ return r.grade===g; })) p.monitors[g] = (s.monitors||{})[g]||''; });
+    if (!w) xcGrades().forEach(function(g){ if (XC.seats || p.rows.some(function(r){ return r.grade===g; })) p.monitors[g] = (s.monitors||{})[g]||''; });
   }
   return { id:xcNewId(), school:State.user.school, kind:kind, payload:p, isNew:true };
 }
@@ -10817,18 +10836,29 @@ function xcNearDay(){
   const t = dateToIso(new Date()), l = XC.base.payload.days.map(function(d){ return d.date; }).filter(Boolean).sort();
   return l.find(function(d){ return d>=t; }) || l[l.length-1] || t;
 }
-function xcDailyOf(date){ return XC.records.find(function(r){ return r.kind==='daily' && r.payload.date===date && xcDailyNorm(r.payload).rows.length; }); }
+function xcDailyOf(date, wing){ const w = wing==null ? xcCurWing() : wing; return XC.records.find(function(r){ return r.kind==='daily' && r.payload.date===date && (r.payload.wing||'')===w && xcDailyNorm(r.payload).rows.length; }); }
+/* اليوم كاملًا من تقارير المراقبين: لا يُكتب غياب مادة إلا إذا سجّله كل المراقبين */
+function xcDayAll(date){
+  const wings = xcWings(); if (!wings.length){ const r = xcDailyOf(date,''); return r ? xcDailyNorm(r.payload) : null; }
+  const day = XC.base.payload.days.find(function(d){ return d.date===date; }), reps = wings.map(function(w){ return (xcDailyOf(date,w)||{}).payload; }); if (!day) return null;
+  const rows = [].concat.apply([], xcPeriods(day).map(function(g){ return g.rows; })).filter(function(r){ return r.subject; }).map(function(r){
+    const per = r.period||XC_P1, all = xcHalls().filter(function(h){ return XC.students.some(function(x){ return x.section===h && x.grade===r.grade; }); }), need = crUnique(all.map(xcWing)); let total = 0, absent = 0, ok = need.every(Boolean);
+    need.forEach(function(w){ const p = reps[wings.indexOf(w)], x = p && p.rows.find(function(y){ return y.grade===r.grade && y.subject===r.subject && y.period===per; }); if (x && x.total!=='') total += +x.total; else total += XC.students.filter(function(z){ return z.grade===r.grade && xcWing(z.section)===w; }).length; if (x && x.absent!=='' && x.absent!=null) absent += +x.absent; else ok = false; });
+    return { period:per, grade:r.grade, subject:r.subject, total:String(total), absent:ok?String(absent):'', present:ok?String(total-absent):'' }; });
+  return { v:2, date:date, rows:rows, cases:[].concat.apply([], reps.map(function(p){ return p ? p.cases : []; })), checks:{}, monitors:{} };
+}
 /* حالات اليوم من المحاضر والتعهدات المحفوظة بتاريخه، عدا ما أُدرج منها */
 function xcDayCases(p){
   const have = p.cases||[], out = [];
   XC.records.forEach(function(r){ const q = r.payload, t = r.kind==='pledge' && q.date===p.date && q.student && XC_CASE_OF[q.type]; if (!t) return;
+    if (p.wing && (xcIsHall(q.section) ? xcWing(q.section)!==p.wing : q.monitor!==p.preparer)) return;
     const subs = p.rows.filter(function(x){ return x.grade===q.grade; }).map(function(x){ return x.subject; }), subject = q.subject || (subs.length===1 ? subs[0] : '');
     if (!have.concat(out).some(function(c){ return c.student===q.student && c.type===t[0] && (!c.subject || !subject || c.subject===subject); })) out.push({ student:q.student, seat:q.seat||'', section:q.section||'', grade:q.grade||'', subject:subject, type:t[0], action:t[1] }); });
   return out;
 }
 function xcEmptyPayload(kind, p){
   const e = { type:(p||{}).type };
-  if (kind==='daily'){ e.v = 2; e.rows = []; e.cases = []; e.checks = {}; e.monitors = {}; xcGrades().forEach(function(g){ e.monitors[g] = ''; }); }
+  if (kind==='daily'){ e.v = 2; e.rows = []; e.cases = []; e.checks = {}; e.monitors = {}; if (XC.seats){ e.wing = ''; return e; } xcGrades().forEach(function(g){ e.monitors[g] = ''; }); }
   return e;
 }
 /* تعبئة بيانات الطالب، مع استرجاع رقم الجلوس والسجل المدني من سجلاته السابقة */
@@ -10885,8 +10915,10 @@ function xcDailyForm(){
   const more = xcDayCases(p).length, H = function(l){ return '<thead><tr>'+l.map(function(t){ return '<th>'+t+'</th>'; }).join('')+'</tr></thead>'; };
   const pers = crUnique(p.rows.map(function(x){ return x.period; }));
   const named = p.cases.filter(function(c){ return c.type==='غياب'; }).length, absent = p.rows.reduce(function(a,x){ return a+(+x.absent||0); }, 0);
-  return '<div class="xc-grid">'+xcField('يوم الاختبار', '<select class="input" data-xdaily>'+opts.map(function(d){ return '<option value="'+d+'"'+(d===p.date?' selected':'')+'>'+xcDay(d)+' '+xcHijri(d)+(xcDailyOf(d)?' — محفوظ':'')+'</option>'; }).join('')+'</select>')+xcField('معد التقرير', xcSelStaff('data-xf="preparer"', p.preparer))+'</div>'+
-    '<h4 class="xc-h4">أولًا: الحضور والغياب</h4>'+(p.rows.length ? '<p class="xc-hint">اكتب عدد الغائبين فقط (0 إن لم يغب أحد). المتقدمون من '+(XC.seats?'كشف أرقام الجلوس':'بيانات الطلاب')+'، ويمكن تعديل العدد.</p><div class="xc-scroll"><table class="xc-ed">'+H(['المادة','المتقدمون','الغائبون','الحاضرون'])+'<tbody>'+p.rows.map(function(g,i){ const k = 'data-xf="rows.'+i+'.';
+  const wings = xcWings(), sm = XC.base.payload.settings.monitors||{}, wn = function(w){ return esc((sm[w]||'مراقب ممر '+xcGrade(w))+' — اللجان '+xcRange(xcWingHalls(w))); };
+  return '<div class="xc-grid">'+xcField('يوم الاختبار', '<select class="input" data-xdaily>'+opts.map(function(d){ return '<option value="'+d+'"'+(d===p.date?' selected':'')+'>'+xcDay(d)+' '+xcHijri(d)+(xcDailyOf(d, p.wing||'')?' — محفوظ':'')+'</option>'; }).join('')+'</select>')+(p.wing ? xcField('مراقب الممر ولجانه', xcLimited() && xcMyWing() ? '<div class="input" style="display:flex;align-items:center;height:auto">'+wn(p.wing)+'</div>' : '<select class="input" data-xwing>'+wings.map(function(w){ return '<option value="'+esc(w)+'"'+(w===p.wing?' selected':'')+'>'+wn(w)+(xcDailyOf(p.date,w)?' — محفوظ':'')+'</option>'; }).join('')+'</select>') : xcField('معد التقرير', xcSelStaff('data-xf="preparer"', p.preparer)))+'</div>'+
+    (p.wing && xcFreeHalls().length ? '<p class="xc-warn">'+esc(xcFreeHalls().join('، '))+' غير مسندة لمراقب، فطلابها ('+XC.students.filter(function(x){ return !xcWing(x.section); }).length+') ليسوا في أي تقرير. '+(xcLimited()?'أبلغ مسؤول الكنترول.':'حدد مراقبها من «جدول الاختبارات والإعدادات» ← «أرقام الجلوس واللجان».')+'</p>' : '')+
+    '<h4 class="xc-h4">أولًا: الحضور والغياب</h4>'+(p.rows.length ? '<p class="xc-hint">اكتب عدد الغائبين فقط (0 إن لم يغب أحد). المتقدمون من '+(p.wing?'كشف أرقام الجلوس للجان هذا المراقب فقط':XC.seats?'كشف أرقام الجلوس':'بيانات الطلاب')+'، ويمكن تعديل العدد.</p><div class="xc-scroll"><table class="xc-ed">'+H(['المادة','المتقدمون','الغائبون','الحاضرون'])+'<tbody>'+p.rows.map(function(g,i){ const k = 'data-xf="rows.'+i+'.';
       return '<tr><td><b>'+esc(g.subject)+'</b><div class="xc-hint">'+esc(xcGrade(g.grade))+' · '+esc(g.period)+'</div></td><td>'+xcInp(k+'total" data-count="'+i+'"', g.total, 'inputmode="numeric"','n')+'</td><td>'+xcInp(k+'absent" data-count="'+i+'"', g.absent, 'inputmode="numeric" placeholder="—"','n')+'</td><td><b data-present="'+i+'">'+esc(g.present||'—')+'</b></td></tr>'; }).join('')+'</tbody></table></div>'
       : '<p class="xc-warn">لا توجد مواد في هذا اليوم ضمن جدول الاختبارات. اختر يومًا آخر أو أضف مواده من «جدول الاختبارات والإعدادات».</p>')+
     '<h4 class="xc-h4">ثانيًا: حالات الطلاب والإجراء المتخذ</h4>'+
@@ -10894,14 +10926,14 @@ function xcDailyForm(){
         (pers.length>1 ? xcField('الفترة', '<select class="input" id="xcSeatPer">'+pers.map(function(t){ return '<option>'+esc(t)+'</option>'; }).join('')+'</select>') : '')+'</div><div class="xc-btns"><button class="btn btn-primary btn-sm" data-xc="addSeats">'+ic('plus')+' إضافة بأرقام الجلوس</button><span class="xc-hint">يظهر الاسم والصف واللجنة تلقائيًا، ويُحسب عدد الغائبين.</span></div></div>' : '')+
       (p.cases.length ? p.cases.map(function(c,i){ const k = 'data-xf="cases.'+i+'.', subs = p.rows.filter(function(x){ return !c.grade || x.grade===c.grade; }).map(function(x){ return x.subject; });
         return '<div class="xc-day"><div class="xc-day-h"><b>الحالة '+(i+1)+(c.seat?' <span class="xc-hint">رقم الجلوس '+esc(c.seat)+(xcIsHall(c.section)?' · '+esc(c.section):'')+'</span>':'')+'</b><button class="btn btn-ghost btn-sm" data-xc="delCase" data-i="'+i+'">'+ic('x')+' حذف</button></div><div class="xc-grid xc-case">'+
-          xcField('الصف', xcSelGrade(k+'grade" data-re', c.grade))+xcField('اسم الطالب', xcSel(k+'student" data-re', c.student, [['', XC.students.filter(function(s){ return c.grade && s.grade===c.grade; }).map(function(s){ return [s.full_name, xcStuName(s)]; })]], {empty:c.grade?'— اختر —':'— اختر الصف أولاً —'}), 'st')+
+          xcField('الصف', xcSelGrade(k+'grade" data-re', c.grade))+xcField('اسم الطالب', xcSel(k+'student" data-re', c.student, [['', XC.students.filter(function(s){ return c.grade && s.grade===c.grade && (!p.wing || xcWing(s.section)===p.wing); }).map(function(s){ return [s.full_name, xcStuName(s)]; })]], {empty:c.grade?'— اختر —':'— اختر الصف أولاً —'}), 'st')+
           xcField('الحالة', xcSel(k+'type" data-re', c.type, [['',XC_CASES]]))+xcField('المادة', xcSel(k+'subject" data-re', c.subject, [['',crUnique(subs)]]))+xcField('الإجراء المتخذ', xcInp(k+'action"', c.action))+'</div></div>'; }).join('') : '<p class="xc-hint">لا توجد حالات مسجلة. المحاضر والتعهدات المحفوظة بتاريخ هذا اليوم تُدرج هنا تلقائيًا عند فتح تقرير جديد.</p>')+
       '<div class="xc-btns"><button class="btn btn-ghost btn-sm" data-xc="addCase">'+ic('plus')+' إضافة حالة</button>'+(more?'<button class="btn btn-primary btn-sm" data-xc="pullCases">'+ic('download')+' إدراج '+more+' من المحاضر والتعهدات</button>':'')+(absent>named?'<span class="xc-hint" id="xcMiss">الغائبون '+absent+'، والمسجلة أسماؤهم '+named+'.</span>':'')+'</div>'+
     '<h4 class="xc-h4">ثالثًا: سير العمل في اليوم</h4><div class="xc-btns" style="margin:0 0 4px"><button class="btn btn-ghost btn-sm" data-xc="allYes">'+ic('circle-check')+' تعيين الفارغ إلى «نعم»</button></div>'+
       XC_CHECKS.map(function(c){ const x = p.checks[c[0]]||{}, B = function(v,t){ return '<button type="button" class="xc-yn '+v+(x.v===v?' on':'')+'" aria-pressed="'+(x.v===v)+'" data-xc="check" data-k="'+c[0]+'" data-v="'+v+'">'+t+'</button>'; };
         return '<div class="xc-ck"><span>'+c[1]+'</span><div role="group" aria-label="'+c[1]+'">'+B('yes','نعم')+B('no','لا')+'</div>'+(x.v==='no'||x.note ? xcInp('data-xf="checks.'+c[0]+'.note"', x.note, 'placeholder="ما الذي حدث وكيف عولج؟" aria-label="الملاحظة والمعالجة: '+c[1]+'"') : '')+'</div>'; }).join('')+
     '<div class="xc-grid" style="margin-top:14px">'+xcField('أبرز الملاحظات', '<textarea class="input" data-xf="notes" rows="3">'+esc(p.notes)+'</textarea>')+xcField('المطلوب قبل الاختبار القادم', '<textarea class="input" data-xf="next" rows="3">'+esc(p.next)+'</textarea>')+'</div><div class="xc-grid" style="margin-top:12px">'+
-      Object.keys(p.monitors).map(function(g){ return xcField((XC.seats?'مراقب ممر ':'مراقب لجان ')+esc(xcGrade(g)), xcSelStaff('data-xf="monitors.'+g+'"', p.monitors[g])); }).join('')+'</div>';
+      (p.wing ? xcField('اسم المراقب (معد التقرير)', xcSelStaff('data-xf="preparer"', p.preparer))+xcField('رئيس لجنة الإشراف والملاحظة', xcSelStaff('data-xf="supervisor"', p.supervisor)) : '')+Object.keys(p.monitors).map(function(g){ return xcField((XC.seats?'مراقب ممر ':'مراقب لجان ')+esc(xcGrade(g)), xcSelStaff('data-xf="monitors.'+g+'"', p.monitors[g])); }).join('')+'</div>';
 }
 
 /* ---------- الشاشات ---------- */
@@ -10909,14 +10941,14 @@ function xcOutBtns(all){ return '<button class="btn btn-primary btn-sm" data-xc=
 function xcPreview(){ return '<div class="xc-side"><div class="xc-prev" tabindex="0" aria-label="معاينة النموذج"><div id="xcPrev"></div></div></div>'; }
 function xcRecordName(r){ return r.kind==='pledge' ? xcPledge(r.payload.type).name : r.kind==='sample' ? 'العينة العشوائية' : 'تقرير يومي'; }
 function xcList(){
-  const all = XC.records.filter(function(r){ return r.kind===XC.tab; }), q = (XC.q||'').trim();
+  const mine = XC.tab==='daily' && xcLimited() ? xcMyWing() : '', all = XC.records.filter(function(r){ return r.kind===XC.tab && (!mine || r.payload.wing===mine); }), q = (XC.q||'').trim();
   const list = all.filter(function(r){ const p = r.payload; return !q || (xcRecordName(r)+' '+(p.student||'')+' '+(p.seat||'')+' '+(p.subject||'')+' '+(p.teacher||'')+' '+(p.monitor||p.preparer||'')+' '+xcHijri(p.date)+' '+xcDay(p.date)).indexOf(q) > -1; });
   XC.shown = list;
   return '<h3>السجلات المحفوظة <small>('+list.length+(q?' من '+all.length:'')+')</small></h3>'+
     (all.length ? '<div class="xc-btns" style="margin:0 0 10px"><input class="input" id="xcQ" style="max-width:260px" placeholder="بحث بالاسم أو المادة أو التاريخ" value="'+esc(XC.q||'')+'">'+
       '<button class="btn btn-ghost btn-sm" data-xc="printList">'+ic('printer')+' طباعة المعروض</button><button class="btn btn-ghost btn-sm" data-xc="pdfList">'+ic('download')+' PDF للمعروض</button></div>' : '')+
     '<div class="xc-scroll"><table class="xc-ed"><tbody>'+(list.length ? list.slice(0,200).map(function(r){ const p = r.payload;
-      return '<tr><td><b>'+esc(p.student || p.subject || xcDay(p.date))+'</b><div class="xc-hint">'+esc(xcRecordName(r))+(r.kind==='sample'?' · '+esc(xcGrade(p.grade)):' · '+xcDay(p.date)+' '+xcHijri(p.date))+'</div></td><td style="text-align:left;white-space:nowrap">'+
+      return '<tr><td><b>'+esc(p.student || p.subject || xcDay(p.date))+(p.wing?' — '+esc(p.preparer||'مراقب ممر '+xcGrade(p.wing)):'')+'</b><div class="xc-hint">'+esc(xcRecordName(r))+(r.kind==='sample'?' · '+esc(xcGrade(p.grade)):' · '+xcDay(p.date)+' '+xcHijri(p.date))+'</div></td><td style="text-align:left;white-space:nowrap">'+
         '<button class="btn btn-ghost btn-sm" data-xc="edit" data-id="'+r.id+'">فتح</button> '+(xcLimited() && r.created_by!==State.user.id ? '' : '<button class="btn btn-danger btn-sm" data-xc="del" data-id="'+r.id+'">حذف</button>')+'</td></tr>'; }).join('') : '<tr><td class="xc-hint">لا توجد سجلات.</td></tr>')+'</tbody></table></div>';
 }
 function xcRecordScreen(){
@@ -10928,9 +10960,9 @@ function xcRecordScreen(){
 function xcSeatsCard(){
   const gr = XC.seats ? xcGrades() : [], cnt = function(g,h){ return XC.students.filter(function(s){ return (!g||s.grade===g) && (!h||s.section===h); }).length; };
   return '<div class="xc-card"><h3>أرقام الجلوس واللجان <small>للكنترول الورقي فقط، ولا تغيّر بيانات الطلاب في المنصة</small></h3>'+
-    (XC.seats ? '<p class="xc-hint">'+XC.students.length+' طالبًا في '+xcHalls().length+' لجنة. مكان اللجنة يحدد مراقب الممر في التعهدات.</p><details class="xc-day"><summary style="cursor:pointer;font-weight:700">أعداد الطلاب في اللجان وأماكنها</summary><div class="xc-scroll"><table class="xc-ed"><thead><tr><th>اللجنة</th><th>المكان</th>'+gr.map(function(g){ return '<th>'+esc(xcGrade(g))+'</th>'; }).join('')+'<th>المجموع</th></tr></thead><tbody>'+
-      xcHalls().map(function(h){ return '<tr><td><b>'+esc(h)+'</b></td><td>'+xcInp('data-xplace="'+esc(h)+'" aria-label="مكان '+esc(h)+'" dir="ltr"', xcPlace(h), '', 'n')+'</td>'+gr.map(function(g){ return '<td>'+cnt(g,h)+'</td>'; }).join('')+'<td><b>'+cnt('',h)+'</b></td></tr>'; }).join('')+
-      '<tr><td><b>المجموع</b></td><td></td>'+gr.map(function(g){ return '<td><b>'+cnt(g)+'</b></td>'; }).join('')+'<td><b>'+cnt()+'</b></td></tr></tbody></table></div></details>'
+    (XC.seats ? '<p class="xc-hint">'+XC.students.length+' طالبًا في '+xcHalls().length+' لجنة. المراقب يُعرف من مكان اللجنة، ويمكن تغييره لأي لجنة من الجدول.</p>'+(xcFreeHalls().length?'<p class="xc-warn">حدد مراقب '+esc(xcFreeHalls().join('، '))+' ليدخل طلابها في تقريره اليومي.</p>':'')+'<details class="xc-day"'+(xcFreeHalls().length||XC.hallsOpen?' open':'')+'><summary style="cursor:pointer;font-weight:700">أعداد الطلاب في اللجان وأماكنها</summary><div class="xc-scroll"><table class="xc-ed"><thead><tr><th>اللجنة</th><th>المكان</th><th>مراقب اللجنة</th>'+gr.map(function(g){ return '<th>'+esc(xcGrade(g))+'</th>'; }).join('')+'<th>المجموع</th></tr></thead><tbody>'+
+      xcHalls().map(function(h){ return '<tr><td><b>'+esc(h)+'</b></td><td>'+xcInp('data-xplace="'+esc(h)+'" aria-label="مكان '+esc(h)+'" dir="ltr"', xcPlace(h), '', 'n')+'</td><td><select class="input" data-xwingof="'+esc(h)+'" aria-label="مراقب '+esc(h)+'"'+(xcWing(h)?'':' style="border-color:var(--danger)"')+'><option value="">— غير محدد —</option>'+['الأول ثانوي','الثاني ثانوي','الثالث ثانوي'].map(function(w){ return '<option value="'+w+'"'+(xcWing(h)===w?' selected':'')+'>'+esc((XC.base.payload.settings.monitors||{})[w]||'مراقب ممر '+xcGrade(w))+'</option>'; }).join('')+'</select></td>'+gr.map(function(g){ return '<td>'+cnt(g,h)+'</td>'; }).join('')+'<td><b>'+cnt('',h)+'</b></td></tr>'; }).join('')+
+      '<tr><td><b>المجموع</b></td><td></td><td></td>'+gr.map(function(g){ return '<td><b>'+cnt(g)+'</b></td>'; }).join('')+'<td><b>'+cnt()+'</b></td></tr></tbody></table></div></details>'
       : '<p class="xc-hint">ارفع ملف Excel الذي يحوي اسم الطالب والصف واللجنة ورقم الجلوس. بعده تُبنى أعداد المتقدمين وقوائم الطلاب في التعهدات والعينة والتقرير اليومي على الكشف.</p>')+
     '<div class="xc-btns"><button class="btn btn-'+(XC.seats?'ghost':'primary')+' btn-sm" data-xc="seats">'+ic('download')+(XC.seats?' استبدال الكشف بملف جديد':' رفع ملف أرقام الجلوس')+'</button><input type="file" id="xcSeatsFile" accept=".xlsx,.xls" hidden></div></div>';
 }
@@ -10940,7 +10972,7 @@ function xcSetupScreen(){
       xcField('الفصل الدراسي', xcSel(S('semester'), s.semester, [['',['الأول','الثاني','الثالث']]], {fixed:true}))+xcField('العام الدراسي (هـ)', xcInp(S('year'), s.year, 'inputmode="numeric" maxlength="4"'))+
       xcField('مدير المدرسة ورئيس لجنة الاختبارات', xcInp(S('principal'), s.principal || (pr?pr.full_name:'')))+
       xcField('لجنة التحكم والضبط (استلام وتسليم)', xcSelStaff(S('control'), s.control))+xcField('منسق لجنة التحكم والضبط', xcSelStaff(S('coordinator'), s.coordinator))+xcField('لجنة التصحيح والمراجعة', xcSelStaff(S('correction'), s.correction))+xcField('لجنة الرصد وإخراج النتائج', xcSelStaff(S('recording'), s.recording))+
-      xcField('رئيس لجنة الإشراف والملاحظة (معد التقرير اليومي)', xcSelStaff(S('supervisor'), s.supervisor))+xcField('عضو لجنة فتح المظاريف 1', xcSelStaff(S('committee1'), s.committee1))+xcField('عضو لجنة فتح المظاريف 2', xcSelStaff(S('committee2'), s.committee2))+xcField('عضو لجنة فتح المظاريف 3 (اختياري)', xcSelStaff(S('committee3'), s.committee3))+
+      xcField('رئيس لجنة الإشراف والملاحظة'+(XC.seats?'':' (معد التقرير اليومي)'), xcSelStaff(S('supervisor'), s.supervisor))+xcField('عضو لجنة فتح المظاريف 1', xcSelStaff(S('committee1'), s.committee1))+xcField('عضو لجنة فتح المظاريف 2', xcSelStaff(S('committee2'), s.committee2))+xcField('عضو لجنة فتح المظاريف 3 (اختياري)', xcSelStaff(S('committee3'), s.committee3))+
       xcGrades().map(function(g){ return xcField((XC.seats?'مراقب ممر ':'مراقب لجان ')+xcGrade(g), xcSelStaff(S('monitors.'+g), (s.monitors||{})[g])); }).join('')+
     '</div></div>'+
     xcSeatsCard()+
@@ -11032,7 +11064,7 @@ function xcDraw(){
 }
 function xcLeave(){ return !XC.dirty || confirm('توجد تعديلات غير محفوظة في النموذج الحالي. هل تريد المتابعة دون حفظها؟'); }
 function xcOpenForm(rec){ XC.form = rec; XC.dirty = false; }
-function xcOpenRec(r){ const c = JSON.parse(JSON.stringify(r)); if (c.kind==='daily') c.payload = xcDailyNorm(c.payload); xcOpenForm(c); }
+function xcOpenRec(r){ const c = JSON.parse(JSON.stringify(r)); if (c.kind==='daily'){ c.payload = xcDailyNorm(c.payload); if (c.payload.wing) XC.wing = c.payload.wing; } xcOpenForm(c); }
 /* تقرير واحد لكل يوم: يُفتح المحفوظ إن وُجد، وإلا تقرير جديد لذلك اليوم */
 function xcOpenDaily(date){ const r = xcDailyOf(date); if (r) xcOpenRec(r); else xcOpenForm(xcBlank('daily', date)); }
 
@@ -11052,6 +11084,9 @@ function bindAdminControl(){
     if (el.id==='xcAccUser' || el.id==='xcAccScope') return;
     if (el.id==='xcSeatsFile'){ const fl = el.files[0]; if (ev!=='change' || !fl) return; el.value = '';
       xcImportSeats(fl).then(function(ok){ if (ok){ xcRefresh(); toast('تم اعتماد كشف أرقام الجلوس ✓'); } }).catch(function(e2){ toast(arabicError(e2)); }); return; }
+    if (el.hasAttribute('data-xwingof')){ if (ev!=='change') return; const h = el.getAttribute('data-xwingof'), w = XC.seats.payload.wings = XC.seats.payload.wings||{}; if (el.value) w[h] = el.value; else delete w[h]; XC.hallsOpen = true; xcRefresh(); xcSaveNote('جارٍ الحفظ...');
+      xcStore(XC.seats).then(function(){ xcSaveNote('تم الحفظ ✓'); }).catch(function(e2){ xcSaveNote('لم يُحفظ آخر تعديل'); toast(arabicError(e2)); }); return; }
+    if (el.hasAttribute('data-xwing')){ if (!xcLeave()){ el.value = XC.form.payload.wing; return; } XC.wing = el.value; xcOpenDaily(XC.form.payload.date); xcRefresh(); return; }
     if (el.hasAttribute('data-xplace')){ if (ev!=='change') return; XC.seats.payload.places[el.getAttribute('data-xplace')] = xcDigits(el.value.trim()); xcSaveNote('جارٍ الحفظ...'); xcStore(XC.seats).then(function(){ xcSaveNote('تم الحفظ ✓'); }).catch(function(e2){ xcSaveNote('لم يُحفظ آخر تعديل'); toast(arabicError(e2)); }); return; }
     if (el.hasAttribute('data-xseat')){ const p = XC.form.payload, n = xcNum(el.value), s = xcBySeat(n); XC.dirty = true;
       if (s){ if (s.id===p.studentId) return; xcPickStudent(p, s.id); xcRepeat(p); xcRefresh(); }
@@ -11129,18 +11164,18 @@ function bindAdminControl(){
     else if (a==='addSeats'){ const p = XC.form.payload, t = document.getElementById('xcSeatType').value, per = document.getElementById('xcSeatPer'), nums = crUnique(xcDigits(document.getElementById('xcSeatIn').value).match(/\d+/g)||[]), was = p.rows.map(function(x){ return xcNamed(p,x); }), bad = []; let n = 0;
       if (!nums.length){ toast('اكتب رقم جلوس واحدًا على الأقل.'); return; }
       const pv = per ? per.value : p.rows[0].period;
-      nums.forEach(function(v){ const s = xcBySeat(v), x = s && p.rows.find(function(y){ return y.grade===s.grade && y.period===pv; }); if (!s){ bad.push(v+' غير موجود'); return; } if (!x){ bad.push(v+' ليس له اختبار في '+pv); return; }
+      nums.forEach(function(v){ const s = xcBySeat(v), x = s && p.rows.find(function(y){ return y.grade===s.grade && y.period===pv; }); if (!s){ bad.push(v+' غير موجود'); return; } if (p.wing && xcWing(s.section)!==p.wing){ bad.push(v+' في '+s.section+' وليس من لجان هذا المراقب'); return; } if (!x){ bad.push(v+' ليس له اختبار في '+pv); return; }
         if (p.cases.some(function(c){ return c.student===s.full_name && c.type===t && c.subject===x.subject; })){ bad.push(v+' مسجل من قبل'); return; }
         p.cases.push({ student:s.full_name, seat:s.seat, section:s.section, grade:s.grade, subject:x.subject, type:t, action:'' }); n++; });
       if (n){ xcSync(p, was); XC.dirty = true; xcRefresh(); if (per) document.getElementById('xcSeatPer').value = pv; document.getElementById('xcSeatType').value = t; }
       const inp = document.getElementById('xcSeatIn'); inp.value = bad.map(function(b){ return b.split(' ')[0]; }).join(' '); if (XC.kb) inp.focus({ preventScroll:true });
       toast((n?'أُضيف '+n+'. ':'')+(bad.length?'لم يُضف: '+bad.join('، ')+'.':'')); }
     else if (a==='printHalls') xcPrint(xcHallPages(XC.form.payload));
-    else if (a==='pdfHalls') xcPdf(xcHallPages(XC.form.payload), 'بيان اللجان '+xcHijri(XC.form.payload.date).replace(/\//g,'-'), el);
+    else if (a==='pdfHalls') xcPdf(xcHallPages(XC.form.payload), 'بيان اللجان '+xcHijri(XC.form.payload.date).replace(/\//g,'-')+' '+(XC.form.payload.preparer||''), el);
     else if (a==='pullCases'){ const p = XC.form.payload, was = p.rows.map(function(x){ return xcNamed(p,x); }); p.cases = p.cases.concat(xcDayCases(p)); xcSync(p, was); XC.dirty = true; xcRefresh(); }
     else if (a==='delCase'){ const c = XC.form.payload.cases[i]; if (!c.student || confirm('حذف حالة '+c.student+' من التقرير؟')){ const p = XC.form.payload, was = p.rows.map(function(x){ return xcNamed(p,x); }); p.cases.splice(i,1); xcSync(p, was); XC.dirty = true; xcRefresh(); } }
     else if (a==='fill'){ const s = XC.base.payload.settings, set = function(r,k,v){ if (!r[k] && v) r[k] = v; };
-      days.forEach(function(d){ d.rows.forEach(function(r){ const pr = r.period||XC_P1, rep = XC.records.filter(function(x){ return x.kind==='daily' && d.date && x.payload.date===d.date; }).map(function(x){ return xcDailyNorm(x.payload).rows.find(function(y){ return y.grade===r.grade && y.subject===r.subject && y.period===pr; }); }).find(Boolean);
+      days.forEach(function(d){ d.rows.forEach(function(r){ const pr = r.period||XC_P1, all = d.date && xcDayAll(d.date), rep = all && all.rows.find(function(y){ return y.grade===r.grade && y.subject===r.subject && y.period===pr; });
           const g = rep;
           if (XC.tab==='receipt'){ set(r,'rTeacher',r.teacher); set(r,'rMember',s.control); if (g){ set(r,'rPres',g.present); set(r,'rAbs',g.absent); } }
           else set(r,'tCount',(g&&g.present)||r.rPres); }); });
@@ -11153,7 +11188,7 @@ function bindAdminControl(){
       if (XC.tab==='pledge' && !p.student){ toast('اختر اسم الطالب أولاً.'); return; }
       if (XC.tab==='sample' && (!p.subject || !p.grade)){ toast('اختر المادة والصف أولاً.'); return; }
       if (XC.tab==='daily'){ if (!p.rows.length){ toast('اختر يومًا فيه اختبار أولاً.'); return; }
-        const dup = xcDailyOf(p.date); if (dup && dup.id!==XC.form.id){ toast('يوجد تقرير محفوظ لهذا اليوم. افتحه من القائمة وعدّل عليه.'); return; } }
+        const dup = xcDailyOf(p.date, p.wing||''); if (dup && dup.id!==XC.form.id){ toast('يوجد تقرير محفوظ لهذا اليوم'+(p.wing?' للمراقب نفسه':'')+'. افتحه من القائمة وعدّل عليه.'); return; } }
       const rec = JSON.parse(JSON.stringify(XC.form)), isNew = !!rec.isNew; delete rec.isNew; el.disabled = true;
       try{ await xcStoreRec(rec, isNew); XC.form.updated_at = rec.updated_at; if (rec.created_by) XC.form.created_by = rec.created_by; const k = XC.records.findIndex(function(x){ return x.id===rec.id; }); if (k>-1) XC.records[k] = rec; else XC.records.unshift(rec); delete XC.form.isNew; XC.dirty = false; xcRefresh(); toast('تم الحفظ ✓'); }
       catch(err){ el.disabled = false; const bx = document.getElementById('xcList'); if (bx) bx.innerHTML = xcList(); toast(arabicError(err)); } }
@@ -11169,7 +11204,7 @@ function bindAdminControl(){
 function xcFileName(){
   if (XC.tab==='all'){ const s = XC.base.payload.settings; return 'نماذج الكنترول الورقي - الفصل '+s.semester+' '+s.year; }
   if (XC.tab==='envelope') return 'محضر فتح المظاريف '+xcHijri(XC.base.payload.days[XC.day].date).replace(/\//g,'-');
-  if (XC.form && XC.form.kind===XC.tab){ const p = XC.form.payload; return xcRecordName(XC.form)+' '+(p.student||p.subject||xcHijri(p.date).replace(/\//g,'-')); }
+  if (XC.form && XC.form.kind===XC.tab){ const p = XC.form.payload; return xcRecordName(XC.form)+' '+(p.student||p.subject||xcHijri(p.date).replace(/\//g,'-'))+(p.wing?' '+(p.preparer||xcGrade(p.wing)):''); }
   return XC_TABS.find(function(t){ return t[0]===XC.tab; })[2];
 }
 
