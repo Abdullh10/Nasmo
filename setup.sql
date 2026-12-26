@@ -493,3 +493,9 @@ create policy "exam_control_limited_delete" on exam_control for delete using ( s
 create or replace function public.exam_control_keep_creator() returns trigger language plpgsql set search_path = public as $$ begin if auth.uid() is not null then if tg_op = 'INSERT' then new.created_by := auth.uid(); else new.created_by := old.created_by; end if; end if; return new; end $$;
 drop trigger if exists exam_control_keep_creator on exam_control;
 create trigger exam_control_keep_creator before insert or update on exam_control for each row execute function public.exam_control_keep_creator();
+
+-- كشف أرقام الجلوس واللجان: خاص بالكنترول الورقي ولا يمس جدول الطلاب
+alter table exam_control drop constraint if exists exam_control_kind_check;
+alter table exam_control add constraint exam_control_kind_check check (kind in ('base','pledge','sample','daily','seats'));
+drop policy if exists "exam_control_limited_select" on exam_control;
+create policy "exam_control_limited_select" on exam_control for select using ( school = my_school() and my_control_scope() = 'limited' and kind in ('base','seats','pledge','daily') );
