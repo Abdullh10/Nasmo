@@ -471,3 +471,25 @@ drop policy if exists "students_select" on students;
 create policy "students_select" on students for select using ( school = my_school() or my_role() = 'super_admin' );
 drop policy if exists "students_admin" on students;
 create policy "students_admin" on students for all using ( my_role() = 'super_admin' or (my_role() = 'admin' and school = my_school()) ) with check ( my_role() = 'super_admin' or (my_role() = 'admin' and school = my_school()) );
+
+-- مستويات الوصول للكنترول الورقي: full كل النوافذ، limited جدول الاختبارات (قراءة) والتعهدات والتقرير اليومي
+alter table exam_control_members add column if not exists scope text;
+update exam_control_members set scope = 'full' where scope is null;
+alter table exam_control_members alter column scope set default 'limited', alter column scope set not null;
+alter table exam_control_members drop constraint if exists exam_control_members_scope_check;
+alter table exam_control_members add constraint exam_control_members_scope_check check (scope in ('full','limited'));
+alter table exam_control add column if not exists created_by uuid default auth.uid();
+create or replace function public.my_control_scope() returns text language sql stable security definer set search_path = public as $$ select scope from exam_control_members where user_id = auth.uid() $$;
+drop policy if exists "exam_control_member" on exam_control;
+create policy "exam_control_member" on exam_control for all using ( school = my_school() and my_control_scope() = 'full' ) with check ( school = my_school() and my_control_scope() = 'full' );
+drop policy if exists "exam_control_limited_select" on exam_control;
+create policy "exam_control_limited_select" on exam_control for select using ( school = my_school() and my_control_scope() = 'limited' and kind in ('base','pledge','daily') );
+drop policy if exists "exam_control_limited_insert" on exam_control;
+create policy "exam_control_limited_insert" on exam_control for insert with check ( school = my_school() and my_control_scope() = 'limited' and kind in ('pledge','daily') );
+drop policy if exists "exam_control_limited_update" on exam_control;
+create policy "exam_control_limited_update" on exam_control for update using ( school = my_school() and my_control_scope() = 'limited' and kind in ('pledge','daily') ) with check ( school = my_school() and my_control_scope() = 'limited' and kind in ('pledge','daily') );
+drop policy if exists "exam_control_limited_delete" on exam_control;
+create policy "exam_control_limited_delete" on exam_control for delete using ( school = my_school() and my_control_scope() = 'limited' and kind in ('pledge','daily') and created_by = auth.uid() );
+create or replace function public.exam_control_keep_creator() returns trigger language plpgsql set search_path = public as $$ begin if auth.uid() is not null then if tg_op = 'INSERT' then new.created_by := auth.uid(); else new.created_by := old.created_by; end if; end if; return new; end $$;
+drop trigger if exists exam_control_keep_creator on exam_control;
+create trigger exam_control_keep_creator before insert or update on exam_control for each row execute function public.exam_control_keep_creator();

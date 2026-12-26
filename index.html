@@ -10322,11 +10322,17 @@ function xcPeriods(d){ return [XC_P1,XC_P2].map(function(t){ return { t:t, rows:
 function xcLocal(){ try{ return JSON.parse(localStorage.getItem(LS_XC)||'[]'); }catch(e){ return []; } }
 function xcLocalSave(list){ localStorage.setItem(LS_XC, JSON.stringify(list)); }
 /* هل أُضيف المنسق الحالي إلى الكنترول الورقي؟ (الحماية الفعلية في سياسات القاعدة، وهذا لإظهار القسم) */
-let _xcMember = { id:null, ok:false };
+let _xcMember = { id:null, ok:false, scope:'' };
+/* الوصول المحدود: جدول الاختبارات للاطلاع، والتعهدات والتقرير اليومي للعمل */
+function xcLimited(){ return State.user.role!=='admin' && _xcMember.scope!=='full'; }
+function xcTabs(){
+  if (State.user.role==='admin') return isRemote() ? XC_TABS.concat([['access','users','الصلاحيات']]) : XC_TABS;
+  return xcLimited() ? [['setup','calendar','جدول الاختبارات']].concat(XC_TABS.filter(function(t){ return t[0]==='pledge'||t[0]==='daily'; })) : XC_TABS;
+}
 function xcIsMember(){ return !!State.user && _xcMember.id===State.user.id && _xcMember.ok; }
 async function xcCheckMember(){
   const id = State.user.id; if (_xcMember.id===id || !isRemote()) return;
-  try{ const g = await remoteFetch('exam_control_members?select=user_id&user_id=eq.'+encodeURIComponent(id), { timeout:6000 }); _xcMember = { id:id, ok:!!(g && g.length) }; }
+  try{ const g = await remoteFetch('exam_control_members?select=user_id,scope&user_id=eq.'+encodeURIComponent(id), { timeout:6000 }); _xcMember = { id:id, ok:!!(g && g.length), scope:g && g.length ? g[0].scope : '' }; }
   catch(e){ if (/\(404\)/.test(e.message||'')) _xcMember = { id:id, ok:false }; }
 }
 function xcPost(rec){ return remoteFetch('exam_control?on_conflict=id', { method:'POST', prefer:'resolution=merge-duplicates,return=minimal', body:{ id:rec.id, school:rec.school, kind:rec.kind, payload:rec.payload, updated_at:rec.updated_at } }); }
@@ -10388,6 +10394,21 @@ async function xcStore(rec){
   const all = xcLocal(), i = all.findIndex(function(r){ return r.id===rec.id; });
   if (i>-1) all[i] = rec; else all.unshift(rec);
   xcLocalSave(all);
+}
+/* حفظ سجل: لا يُكتب فوق نسخة عدّلها مستخدم آخر، ولا يتكرر تقرير اليوم الواحد */
+async function xcStoreRec(rec, isNew){
+  if (!XC.remote){ await xcStore(rec); return; }
+  const url = 'exam_control?id=eq.'+encodeURIComponent(rec.id), keep = function(r){ const k = XC.records.findIndex(function(x){ return x.id===r.id; }); if (k>-1) XC.records[k] = r; else XC.records.unshift(r); };
+  if (isNew){
+    if (rec.kind==='daily'){ const same = (await remoteFetch('exam_control?kind=eq.daily&school=eq.'+encodeURIComponent(rec.school)+'&payload->>date=eq.'+encodeURIComponent(rec.payload.date), { range:'0-9' }) || []).filter(function(r){ return r.id!==rec.id && xcDailyNorm(r.payload).rows.length; })[0];
+      if (same){ keep(same); throw new Error('حفظ مستخدم آخر تقرير هذا اليوم قبلك. افتحه من السجلات المحفوظة وأكمل عليه.'); } }
+    rec.created_by = State.user.id; await xcStore(rec); return;
+  }
+  const at = nowIso(), got = await remoteFetch(url+'&updated_at=eq.'+encodeURIComponent(rec.updated_at), { method:'PATCH', prefer:'return=representation', body:{ payload:rec.payload, updated_at:at } });
+  if (got && got.length){ rec.updated_at = got[0].updated_at; return; }
+  const cur = await remoteFetch(url, { range:'0-0' });
+  if (cur && cur.length){ keep(cur[0]); throw new Error('عدّل مستخدم آخر هذا السجل بعد أن فتحته. افتحه من السجلات المحفوظة لترى آخر نسخة، ثم أعد تعديلك.'); }
+  XC.records = XC.records.filter(function(r){ return r.id!==rec.id; }); throw new Error('حذف مستخدم آخر هذا السجل.');
 }
 async function xcRemove(id){
   if (XC.remote) await remoteFetch('exam_control?id=eq.'+encodeURIComponent(id), { method:'DELETE' });
@@ -10815,7 +10836,7 @@ function xcList(){
       '<button class="btn btn-ghost btn-sm" data-xc="printList">'+ic('printer')+' طباعة المعروض</button><button class="btn btn-ghost btn-sm" data-xc="pdfList">'+ic('download')+' PDF للمعروض</button></div>' : '')+
     '<div class="xc-scroll"><table class="xc-ed"><tbody>'+(list.length ? list.slice(0,200).map(function(r){ const p = r.payload;
       return '<tr><td><b>'+esc(p.student || p.subject || xcDay(p.date))+'</b><div class="xc-hint">'+esc(xcRecordName(r))+(r.kind==='sample'?' · '+esc(xcGrade(p.grade)):' · '+xcDay(p.date)+' '+xcHijri(p.date))+'</div></td><td style="text-align:left;white-space:nowrap">'+
-        '<button class="btn btn-ghost btn-sm" data-xc="edit" data-id="'+r.id+'">فتح</button> <button class="btn btn-danger btn-sm" data-xc="del" data-id="'+r.id+'">حذف</button></td></tr>'; }).join('') : '<tr><td class="xc-hint">لا توجد سجلات.</td></tr>')+'</tbody></table></div>';
+        '<button class="btn btn-ghost btn-sm" data-xc="edit" data-id="'+r.id+'">فتح</button> '+(xcLimited() && r.created_by!==State.user.id ? '' : '<button class="btn btn-danger btn-sm" data-xc="del" data-id="'+r.id+'">حذف</button>')+'</td></tr>'; }).join('') : '<tr><td class="xc-hint">لا توجد سجلات.</td></tr>')+'</tbody></table></div>';
 }
 function xcRecordScreen(){
   const form = XC.tab==='pledge' ? xcPledgeForm() : XC.tab==='sample' ? xcSampleForm() : xcDailyForm();
@@ -10866,18 +10887,40 @@ function xcAllScreen(){
       '<div class="xc-btns">'+xcOutBtns('')+'<b>الإجمالي: '+n+' صفحة</b></div>'+
       '<p class="xc-hint" style="margin-top:10px">الكشوف العرضية تبقى عرضية داخل الملف نفسه. قد يستغرق تجهيز PDF قرابة دقيقة، فأبقِ الصفحة مفتوحة.</p></div>'+xcPreview()+'</div>';
 }
+/* جدول الاختبارات للاطلاع فقط */
+function xcScheduleView(){
+  const days = XC.base.payload.days; if (!days.length) return '<div class="xc-card"><p class="xc-hint">لم يُدخل مدير النظام جدول الاختبارات بعد.</p></div>';
+  return '<div class="xc-card"><h3>جدول الاختبارات <small>'+xcTerm()+'</small></h3>'+days.map(function(d){
+    return '<div class="xc-day"><div class="xc-day-h"><b>'+(xcDay(d.date)||'—')+' '+xcHijri(d.date)+'</b></div><div class="xc-scroll"><table class="xc-ed"><thead><tr><th>المادة</th><th>الصف</th><th>الفترة</th><th>وقت فتح المظروف</th><th>المعلم</th></tr></thead><tbody>'+
+      [].concat.apply([], xcPeriods(d).map(function(g){ return g.rows; })).map(function(x){ return '<tr><td style="padding:9px 6px"><b>'+esc(x.subject||'—')+'</b></td><td>'+esc(xcGrade(x.grade))+'</td><td>'+esc(x.period||XC_P1)+'</td><td>'+esc(x.time||'—')+'</td><td>'+esc(x.teacher||'—')+'</td></tr>'; }).join('')+'</tbody></table></div></div>'; }).join('')+'</div>';
+}
+/* منح صلاحية الكنترول الورقي وسحبها: لمدير النظام فقط */
+const XC_SCOPES = [['limited','جدول الاختبارات والتعهدات والتقرير اليومي'],['full','كل نوافذ الكنترول']];
+function xcAccessScreen(){
+  if (!XC.members) return '<div class="xc-card"><p class="xc-warn">تعذّر تحميل الصلاحيات. تأكد من الاتصال ثم أعد فتح الصفحة.</p></div>';
+  const U = XC.users, inn = XC.members.map(function(m){ return { m:m, u:U.find(function(u){ return u.id===m.user_id; }) }; }).filter(function(x){ return x.u; }).sort(function(a,b){ return a.u.full_name.localeCompare(b.u.full_name,'ar'); });
+  const free = U.filter(function(u){ return (u.role==='teacher'||u.role==='coordinator') && u.full_name && !XC.members.some(function(m){ return m.user_id===u.id; }); }).sort(function(a,b){ return a.full_name.localeCompare(b.full_name,'ar'); });
+  const O = function(r){ return free.filter(function(u){ return u.role===r; }).map(function(u){ return '<option value="'+esc(u.id)+'">'+esc(u.full_name)+'</option>'; }).join(''); }, S = function(v){ return XC_SCOPES.map(function(x){ return '<option value="'+x[0]+'"'+(x[0]===v?' selected':'')+'>'+x[1]+'</option>'; }).join(''); };
+  return '<div class="xc-card"><h3>منح صلاحية <small>يظهر «الكنترول الورقي» في حساب المعلم بعد تحديث الصفحة عنده</small></h3><div class="xc-grid">'+
+      xcField('المعلم أو المنسق','<select class="input" id="xcAccUser"><option value="">— اختر —</option><optgroup label="المعلمون">'+O('teacher')+'</optgroup><optgroup label="المنسقون">'+O('coordinator')+'</optgroup></select>')+xcField('ما يراه','<select class="input" id="xcAccScope">'+S('limited')+'</select>')+'</div>'+
+      '<div class="xc-btns"><button class="btn btn-primary btn-sm" data-xc="grant">'+ic('plus')+' منح الصلاحية</button></div>'+
+      '<p class="xc-hint" style="margin-top:10px">الصلاحية المحدودة: يطّلع على جدول الاختبارات دون تعديله، ويعبئ التعهدات والتقرير اليومي ويعدّلها ويطبعها، ولا يحذف إلا ما أنشأه بنفسه.</p></div>'+
+    '<div class="xc-card"><h3>أصحاب الصلاحية <small>('+inn.length+')</small></h3><div class="xc-scroll"><table class="xc-ed"><tbody>'+(inn.length ? inn.map(function(x){ return '<tr><td><b>'+esc(x.u.full_name)+'</b><div class="xc-hint">'+(x.u.role==='coordinator'?'منسق':'معلم')+(x.u.specialty?' · '+esc(x.u.specialty):'')+'</div></td><td><select class="input" data-xscope="'+esc(x.u.id)+'" aria-label="ما يراه '+esc(x.u.full_name)+'">'+S(x.m.scope)+'</select></td><td style="text-align:left"><button class="btn btn-danger btn-sm" data-xc="revoke" data-id="'+esc(x.u.id)+'">سحب الصلاحية</button></td></tr>'; }).join('') : '<tr><td class="xc-hint">لا أحد غيرك حتى الآن.</td></tr>')+'</tbody></table></div></div>';
+}
 function xcHtml(){
   if (XC.day >= XC.base.payload.days.length) XC.day = 0;
+  if (!xcTabs().some(function(t){ return t[0]===XC.tab; })) XC.tab = 'setup';
   return (isRemote() && !XC.remote ? '<div class="xc-warn">يُحفظ الكنترول الورقي على هذا الجهاز فقط لأن جدول <b dir="ltr">exam_control</b> غير موجود في قاعدة البيانات. شغّل أوامر SQL من «إعدادات النظام» (البند 14)، وستُرفع البيانات المحفوظة هنا تلقائيًا.</div>' : '')+
-    '<div class="xc-tabs" role="tablist">'+XC_TABS.map(function(t){ return '<button class="xc-tab'+(XC.tab===t[0]?' active':'')+'" role="tab" aria-selected="'+(XC.tab===t[0])+'" data-xc="tab" data-tab="'+t[0]+'">'+ic(t[1])+'<span>'+t[2]+'</span></button>'; }).join('')+'</div>'+
+    '<div class="xc-tabs" role="tablist">'+xcTabs().map(function(t){ return '<button class="xc-tab'+(XC.tab===t[0]?' active':'')+'" role="tab" aria-selected="'+(XC.tab===t[0])+'" data-xc="tab" data-tab="'+t[0]+'">'+ic(t[1])+'<span>'+t[2]+'</span></button>'; }).join('')+'</div>'+
     '<div class="xc-hint" id="xcSaved" aria-live="polite" style="min-height:22px"></div>'+
-    (XC.tab==='setup' ? xcSetupScreen() : XC.tab==='all' ? xcAllScreen() : XC.tab==='envelope' ? xcEnvelopeScreen() : (XC.tab==='receipt'||XC.tab==='track') ? xcSheetScreen() : xcRecordScreen());
+    (XC.tab==='access' ? xcAccessScreen() : XC.tab==='setup' ? (xcLimited() ? xcScheduleView() : xcSetupScreen()) : XC.tab==='all' ? xcAllScreen() : XC.tab==='envelope' ? xcEnvelopeScreen() : (XC.tab==='receipt'||XC.tab==='track') ? xcSheetScreen() : xcRecordScreen());
 }
 async function screenAdminControl(){
   if (XC.owner !== State.user.id) XC = { owner:State.user.id, tab:'setup', day:0, dirty:false };
   const X = XC;
   const r = await Promise.all([DB.listUsers({ school:State.user.school }), DB.listStudents({ school:State.user.school })]);
   X.users = r[0]; X.students = r[1];
+  if (State.user.role==='admin' && isRemote()) X.members = await remoteFetch('exam_control_members?select=user_id,scope', { timeout:8000 }).catch(function(){ return null; });
   if (!X.base || (!X.pending && !X.dirty && Date.now()-X.loadedAt > 60000)) await xcLoad();
   return '<div id="xcRoot">'+xcHtml()+'</div>';
 }
@@ -10914,6 +10957,9 @@ function bindAdminControl(){
       XC.form = xcBlank('pledge', el.value); Object.assign(XC.form.payload, keep); XC.dirty = !!keep.student; xcRefresh(); return;
     }
     if (el.hasAttribute('data-xall')){ if (ev!=='change') return; (XC.skip = XC.skip||{})[el.getAttribute('data-xall')] = !el.checked; xcRefresh(); return; }
+    if (el.id==='xcAccUser' || el.id==='xcAccScope') return;
+    if (el.hasAttribute('data-xscope')){ if (ev!=='change') return; const m = XC.members.find(function(x){ return x.user_id===el.getAttribute('data-xscope'); }), v = el.value; el.disabled = true;
+      remoteFetch('exam_control_members?user_id=eq.'+encodeURIComponent(m.user_id), { method:'PATCH', prefer:'return=representation', body:{ scope:v } }).then(function(g){ if (!g || !g.length) throw new Error('تعذّر تعديل الصلاحية.'); m.scope = v; toast('تم تعديل الصلاحية.'); }).catch(function(e2){ toast(arabicError(e2)); }).then(xcRefresh); return; }
     if (el.hasAttribute('data-xdaily')){ if (!xcLeave()){ el.value = XC.form.payload.date; return; } xcOpenDaily(el.value); xcRefresh(); return; }
     if (el.hasAttribute('data-xday')){ XC.day = +el.value; xcRefresh(); return; }
     if (el.value==='__other'){
@@ -10971,6 +11017,10 @@ function bindAdminControl(){
       p.rows = pool.slice(0,10).map(function(s){ return { name:s.full_name }; }); XC.dirty = true; xcRefresh(); }
     else if (a==='check'){ const p = XC.form.payload, k = el.getAttribute('data-k'), v = el.getAttribute('data-v'), x = p.checks[k] = p.checks[k]||{}; x.v = x.v===v ? '' : v; XC.dirty = true; xcRefresh(); }
     else if (a==='allYes'){ const p = XC.form.payload; XC_CHECKS.forEach(function(c){ const x = p.checks[c[0]] = p.checks[c[0]]||{}; if (!x.v) x.v = 'yes'; }); XC.dirty = true; xcRefresh(); }
+    else if (a==='grant'){ const u = document.getElementById('xcAccUser').value, v = document.getElementById('xcAccScope').value; if (!u){ toast('اختر الاسم أولاً.'); return; } el.disabled = true;
+      try{ await remoteFetch('exam_control_members', { method:'POST', prefer:'return=minimal', body:{ user_id:u, scope:v } }); XC.members.push({ user_id:u, scope:v }); xcRefresh(); toast('تم منح الصلاحية ✓'); }catch(err){ el.disabled = false; toast(arabicError(err)); } }
+    else if (a==='revoke'){ const u = XC.users.find(function(x){ return x.id===id; }); if (!confirm('سحب صلاحية الكنترول الورقي من '+u.full_name+'؟ (السجلات التي حفظها تبقى)')) return; el.disabled = true;
+      try{ await remoteFetch('exam_control_members?user_id=eq.'+encodeURIComponent(id), { method:'DELETE' }); XC.members = XC.members.filter(function(m){ return m.user_id!==id; }); xcRefresh(); toast('تم سحب الصلاحية.'); }catch(err){ el.disabled = false; toast(arabicError(err)); } }
     else if (a==='addCase'){ XC.form.payload.cases.push({}); XC.dirty = true; xcRefresh(); }
     else if (a==='pullCases'){ const p = XC.form.payload; p.cases = p.cases.concat(xcDayCases(p)); XC.dirty = true; xcRefresh(); }
     else if (a==='delCase'){ const c = XC.form.payload.cases[i]; if (!c.student || confirm('حذف حالة '+c.student+' من التقرير؟')){ XC.form.payload.cases.splice(i,1); XC.dirty = true; xcRefresh(); } }
@@ -10989,9 +11039,9 @@ function bindAdminControl(){
       if (XC.tab==='sample' && (!p.subject || !p.grade)){ toast('اختر المادة والصف أولاً.'); return; }
       if (XC.tab==='daily'){ if (!p.rows.length){ toast('اختر يومًا فيه اختبار أولاً.'); return; }
         const dup = xcDailyOf(p.date); if (dup && dup.id!==XC.form.id){ toast('يوجد تقرير محفوظ لهذا اليوم. افتحه من القائمة وعدّل عليه.'); return; } }
-      const rec = JSON.parse(JSON.stringify(XC.form)); delete rec.isNew; el.disabled = true;
-      try{ await xcStore(rec); const k = XC.records.findIndex(function(x){ return x.id===rec.id; }); if (k>-1) XC.records[k] = rec; else XC.records.unshift(rec); delete XC.form.isNew; XC.dirty = false; xcRefresh(); toast('تم الحفظ ✓'); }
-      catch(err){ el.disabled = false; toast(arabicError(err)); } }
+      const rec = JSON.parse(JSON.stringify(XC.form)), isNew = !!rec.isNew; delete rec.isNew; el.disabled = true;
+      try{ await xcStoreRec(rec, isNew); XC.form.updated_at = rec.updated_at; if (rec.created_by) XC.form.created_by = rec.created_by; const k = XC.records.findIndex(function(x){ return x.id===rec.id; }); if (k>-1) XC.records[k] = rec; else XC.records.unshift(rec); delete XC.form.isNew; XC.dirty = false; xcRefresh(); toast('تم الحفظ ✓'); }
+      catch(err){ el.disabled = false; const bx = document.getElementById('xcList'); if (bx) bx.innerHTML = xcList(); toast(arabicError(err)); } }
     else if (a==='print') xcPrint(xcCurrentPages(), xcFileName(), el);
     else if (a==='pdf') xcPdf(xcCurrentPages(), xcFileName(), el);
     else if (a==='blank') xcPrint(xcRecPages({ kind:XC.tab, payload:xcEmptyPayload(XC.tab, XC.form.payload) }));
@@ -11314,7 +11364,29 @@ async function screenAdminSettings(){
     "drop policy if exists \"students_select\" on students;",
     "create policy \"students_select\" on students for select using ( school = my_school() or my_role() = 'super_admin' );",
     "drop policy if exists \"students_admin\" on students;",
-    "create policy \"students_admin\" on students for all using ( my_role() = 'super_admin' or (my_role() = 'admin' and school = my_school()) ) with check ( my_role() = 'super_admin' or (my_role() = 'admin' and school = my_school()) );"
+    "create policy \"students_admin\" on students for all using ( my_role() = 'super_admin' or (my_role() = 'admin' and school = my_school()) ) with check ( my_role() = 'super_admin' or (my_role() = 'admin' and school = my_school()) );",
+    "",
+    "-- مستويات الوصول للكنترول الورقي: full كل النوافذ، limited جدول الاختبارات (قراءة) والتعهدات والتقرير اليومي",
+    "alter table exam_control_members add column if not exists scope text;",
+    "update exam_control_members set scope = 'full' where scope is null;",
+    "alter table exam_control_members alter column scope set default 'limited', alter column scope set not null;",
+    "alter table exam_control_members drop constraint if exists exam_control_members_scope_check;",
+    "alter table exam_control_members add constraint exam_control_members_scope_check check (scope in ('full','limited'));",
+    "alter table exam_control add column if not exists created_by uuid default auth.uid();",
+    "create or replace function public.my_control_scope() returns text language sql stable security definer set search_path = public as $$ select scope from exam_control_members where user_id = auth.uid() $$;",
+    "drop policy if exists \"exam_control_member\" on exam_control;",
+    "create policy \"exam_control_member\" on exam_control for all using ( school = my_school() and my_control_scope() = 'full' ) with check ( school = my_school() and my_control_scope() = 'full' );",
+    "drop policy if exists \"exam_control_limited_select\" on exam_control;",
+    "create policy \"exam_control_limited_select\" on exam_control for select using ( school = my_school() and my_control_scope() = 'limited' and kind in ('base','pledge','daily') );",
+    "drop policy if exists \"exam_control_limited_insert\" on exam_control;",
+    "create policy \"exam_control_limited_insert\" on exam_control for insert with check ( school = my_school() and my_control_scope() = 'limited' and kind in ('pledge','daily') );",
+    "drop policy if exists \"exam_control_limited_update\" on exam_control;",
+    "create policy \"exam_control_limited_update\" on exam_control for update using ( school = my_school() and my_control_scope() = 'limited' and kind in ('pledge','daily') ) with check ( school = my_school() and my_control_scope() = 'limited' and kind in ('pledge','daily') );",
+    "drop policy if exists \"exam_control_limited_delete\" on exam_control;",
+    "create policy \"exam_control_limited_delete\" on exam_control for delete using ( school = my_school() and my_control_scope() = 'limited' and kind in ('pledge','daily') and created_by = auth.uid() );",
+    "create or replace function public.exam_control_keep_creator() returns trigger language plpgsql set search_path = public as $$ begin if auth.uid() is not null then if tg_op = 'INSERT' then new.created_by := auth.uid(); else new.created_by := old.created_by; end if; end if; return new; end $$;",
+    "drop trigger if exists exam_control_keep_creator on exam_control;",
+    "create trigger exam_control_keep_creator before insert or update on exam_control for each row execute function public.exam_control_keep_creator();"
   ].join('\n');
   return (
     '<div class="program-card">' +
@@ -14667,7 +14739,7 @@ function bindDashboard(){
   document.querySelectorAll('[data-action]').forEach(bindGlobalAction);
   if (State.user.role==='counselor') { bindCounselorCases(); return; }
   if (State.user.role==='super_admin') { bindSuperAdmin(); return; }
-  if (State.user.role==='teacher') bindTeacherTasks();
+  if (State.user.role==='teacher'){ bindTeacherTasks(); if (TeacherFormsUI.dashTab==='control') bindAdminControl(); }
   else if (State.user.role==='admin'){ if (State.adminTab==='communities') bindAdminCommunities(); else if (State.adminTab==='control') bindAdminControl(); else if (State.adminTab==='settings') bindAdminSettings(); else if (State.adminTab==='students') bindAdminStudents(); else if (State.adminTab==='overview') { /* handled by bindGlobalAction */ } else bindAdminUsers(); }
   else if (State.dashTab==='control' && State.user.role==='coordinator') bindAdminControl();
   else if (State.dashTab==='forms' && State.user.role==='coordinator') bindCoordForms();
@@ -15812,6 +15884,8 @@ function teacherStudentProfileHtml(studentName, myForms, sessTasks, allStudents,
   );
 }
 async function screenTeacherTasks(){
+  await xcCheckMember();
+  if (TeacherFormsUI.dashTab==='control' && !xcIsMember()) TeacherFormsUI.dashTab = 'main';
   let subs, rawTasks, rawGoals, rawVisits, schoolStudents, pendingRecs, studentGiftedReports, myGiftedReports, myReferralCases, myObservations, mySupVisits;
   if (_teacherScreenData && (Date.now() - _teacherScreenDataAt) < TEACHER_SCREEN_TTL_MS){
     ({ subs, rawTasks, rawGoals, rawVisits, schoolStudents, pendingRecs, studentGiftedReports, myGiftedReports, myReferralCases, myObservations, mySupVisits } = _teacherScreenData);
@@ -16514,13 +16588,7 @@ async function screenTeacherTasks(){
     '</div>'
   ) : '';
 
-  return (
-    giftedModal +
-    initiativeModal +
-    '<h2 style="font-size:20px;margin-bottom:4px;">لوحة المعلم</h2>' +
-    '<div style="color:var(--muted);font-size:13.5px;margin-bottom:12px;">'+esc(State.user.school)+'</div>' +
-    kpiHtml +
-    semesterProgressPanel +
+  const teacherTabs =
     '<div class="tab-bar nav-primary" style="margin-bottom:14px;overflow-x:auto;white-space:nowrap;">' +
       '<button class="tab '+(TeacherFormsUI.dashTab==='main'?'active':'')+'" data-action="teacherDashTab" data-tab="main">'+ic('house')+'لوحتي</button>' +
       '<button class="tab '+(TeacherFormsUI.dashTab==='myReferrals'?'active':'')+'" data-action="teacherDashTab" data-tab="myReferrals">'+ic('clipboard-list')+' إحالاتي</button>' +
@@ -16531,7 +16599,17 @@ async function screenTeacherTasks(){
       '<button class="tab '+(TeacherFormsUI.dashTab==='mySupVisits'?'active':'')+'" data-action="teacherDashTab" data-tab="mySupVisits">'+ic('school')+' زياراتي الإشرافية'+(mySupVisits.filter(function(v){return v.status==='scheduled';}).length?' <span style="background:#2563eb;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-right:2px;">'+mySupVisits.filter(function(v){return v.status==='scheduled';}).length+'</span>':'')+'</button>' +
       (function(){ var _crn=(State.notifications||[]).filter(function(n){ return n.target_type==='user' && n.target_id===State.user.id && n.title && n.title.indexOf('تقرير أداء')===0; }); return _crn.length ? '<button class="tab '+(TeacherFormsUI.dashTab==='coordReports'?'active':'')+' tab-highlight" data-action="teacherDashTab" data-tab="coordReports">'+ic('bar-chart-3')+' تقارير منسقي <span style="background:#0d9488;color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-right:2px;">'+_crn.length+'</span></button>' : '<button class="tab '+(TeacherFormsUI.dashTab==='coordReports'?'active':'')+'" data-action="teacherDashTab" data-tab="coordReports">'+ic('bar-chart-3')+' تقارير منسقي</button>'; })() +
       (_teacherStudentProfile ? '<button class="tab '+(TeacherFormsUI.dashTab==='profile'?'active':'')+'" data-action="teacherDashTab" data-tab="profile">'+ic('file-text')+'ملف: '+esc(_teacherStudentProfile)+'</button>' : '') +
-    '</div>' +
+      (xcIsMember() ? '<button class="tab '+(TeacherFormsUI.dashTab==='control'?'active':'')+'" data-action="teacherDashTab" data-tab="control">'+ic('folder')+' الكنترول الورقي</button>' : '') +
+    '</div>';
+  if (TeacherFormsUI.dashTab==='control') return '<h2 style="font-size:20px;margin-bottom:20px;">الكنترول الورقي</h2>' + teacherTabs + await screenAdminControl();
+  return (
+    giftedModal +
+    initiativeModal +
+    '<h2 style="font-size:20px;margin-bottom:4px;">لوحة المعلم</h2>' +
+    '<div style="color:var(--muted);font-size:13.5px;margin-bottom:12px;">'+esc(State.user.school)+'</div>' +
+    kpiHtml +
+    semesterProgressPanel +
+    teacherTabs +
     (TeacherFormsUI.dashTab==='main' ? mainContent : '') +
     (TeacherFormsUI.dashTab==='agenda' ? weekAgendaHtml : '') +
     (TeacherFormsUI.dashTab==='myGifted' ?
