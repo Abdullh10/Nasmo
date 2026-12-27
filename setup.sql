@@ -499,3 +499,9 @@ alter table exam_control drop constraint if exists exam_control_kind_check;
 alter table exam_control add constraint exam_control_kind_check check (kind in ('base','pledge','sample','daily','seats'));
 drop policy if exists "exam_control_limited_select" on exam_control;
 create policy "exam_control_limited_select" on exam_control for select using ( school = my_school() and my_control_scope() = 'limited' and kind in ('base','seats','pledge','daily') );
+
+-- شاشة العرض: حساب يقرأ جدول المتابعة فقط (لا أسماء طلاب) لتشغيله على التلفزيون
+alter table exam_control_members drop constraint if exists exam_control_members_scope_check;
+alter table exam_control_members add constraint exam_control_members_scope_check check (scope in ('full','limited','screen'));
+drop policy if exists "exam_control_screen_select" on exam_control;
+create policy "exam_control_screen_select" on exam_control for select using ( school = my_school() and my_control_scope() = 'screen' and kind = 'base' );
