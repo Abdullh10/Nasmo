@@ -1073,13 +1073,13 @@ html.cr-open, html.cr-open body{ overflow:hidden; }
 /* ---------- الكنترول الورقي (نماذج الاختبارات على الكليشة الرسمية) ---------- */
 /* شاشة المتابعة: كل المقاسات من --u (‏1/160 من العرض) */
 .xc-tvbox{ position:relative; width:100%; padding-top:56.25%; border:1px solid var(--border); border-radius:12px; overflow:hidden; } .xc-tvbox>.xc-tv{ position:absolute; inset:0; }
-.xc-tv{ --u:8px; direction:rtl; background:#EEF2F7; color:#0F1B2A; display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; gap:calc(var(--u)*1); padding:0 0 calc(var(--u)*.8); font-size:calc(var(--u)*1.7); line-height:1.25; overflow:hidden; }
+.xc-tv{ --u:8px; direction:rtl; background:#EEF2F7; color:#0F1B2A; display:grid; grid-template-rows:auto auto auto minmax(0,1fr) auto; gap:calc(var(--u)*.8); padding:0 0 calc(var(--u)*.6); font-size:calc(var(--u)*1.7); line-height:1.25; overflow:hidden; }
 .xc-tv.full{ position:fixed; inset:0; z-index:99999; width:100%; height:100%; } html.xc-tv-on{ overflow:hidden; }
 .xc-tv small,.xc-tv span{ font-size:inherit; } .xc-tv b{ font-weight:700; }
-.xc-tv .th{ display:flex; align-items:center; background:#0B2A4A; color:#fff; padding:calc(var(--u)*1) calc(var(--u)*3); } .xc-tv .th img{ height:calc(var(--u)*6); margin-left:calc(var(--u)*1.6); background:#fff; border-radius:calc(var(--u)*1); padding:calc(var(--u)*.5); }
+.xc-tv .th{ display:flex; align-items:center; background:#0B2A4A; color:#fff; padding:calc(var(--u)*.6) calc(var(--u)*3); } .xc-tv .th img{ height:calc(var(--u)*6); margin-left:calc(var(--u)*1.6); background:#fff; border-radius:calc(var(--u)*1); padding:calc(var(--u)*.5); }
 .xc-tv .th div{ display:grid; } .xc-tv .th b{ font-size:calc(var(--u)*3.2); } .xc-tv .th span{ color:#D5E0EC; font-size:calc(var(--u)*1.8); } .xc-tv .tc{ margin-right:auto; text-align:left; } .xc-tv .tc b{ font-size:calc(var(--u)*3.8); line-height:1.05; }
 .xc-tv .tks{ display:grid; grid-template-columns:repeat(4,1fr) 1.5fr; gap:calc(var(--u)*1.2); padding:0 calc(var(--u)*3); }
-.xc-tv .tk{ background:#fff; border-radius:calc(var(--u)*1); padding:calc(var(--u)*1) calc(var(--u)*1.8); display:grid; align-content:center; } .xc-tv .tk b{ font-size:calc(var(--u)*4); line-height:1.1; color:#0B2A4A; } .xc-tv .tk b small{ font-size:calc(var(--u)*2); font-weight:500; color:#4B5B70; } .xc-tv .tk>span{ color:#4B5B70; font-size:calc(var(--u)*1.8); }
+.xc-tv .tk{ background:#fff; border-radius:calc(var(--u)*1); padding:calc(var(--u)*.6) calc(var(--u)*1.8); display:grid; align-content:center; } .xc-tv .tk b{ font-size:calc(var(--u)*4); line-height:1.1; color:#0B2A4A; } .xc-tv .tk b small{ font-size:calc(var(--u)*2); font-weight:500; color:#4B5B70; } .xc-tv .tk>span{ color:#4B5B70; font-size:calc(var(--u)*1.8); }
 .xc-tv .tp{ grid-template-columns:auto 1fr; column-gap:calc(var(--u)*1.6); align-items:center; } .xc-tv .tp>span{ grid-column:1/-1; } .xc-tv .tp div{ height:calc(var(--u)*1.6); border-radius:99px; background:#DCEBE3; overflow:hidden; } .xc-tv .tp i{ display:block; height:100%; background:#15803D; border-radius:99px; }
 .xc-tv .tt{ display:grid; margin:0 calc(var(--u)*3); background:#fff; border-radius:calc(var(--u)*1); overflow:hidden; } .xc-tv .te{ place-items:center; font-size:calc(var(--u)*3); color:#4B5B70; }
 .xc-tv .tr{ display:grid; grid-template-columns:minmax(0,11fr) minmax(0,27fr) minmax(0,9fr) repeat(6,minmax(0,12.5fr)) minmax(0,26fr); align-items:center; border-top:1px solid #E9EEF4; min-height:0; } .xc-tv .tr.fd{ border-top:calc(var(--u)*.2) solid #B9C6D6; } .xc-tv .tr>span{ padding:0 calc(var(--u)*1); white-space:nowrap; }
@@ -1089,6 +1089,13 @@ html.cr-open, html.cr-open body{ overflow:hidden; }
 .xc-tv .d i{ background:#15803D; } .xc-tv .n i{ border:calc(var(--u)*.5) solid #2563EB; background:#fff; } .xc-tv .w i{ width:calc(var(--u)*1.1); height:calc(var(--u)*1.1); background:#C3CEDB; } .xc-tv .ln::before{ content:""; position:absolute; top:50%; right:-50%; width:100%; height:calc(var(--u)*.4); margin-top:calc(var(--u)*-.2); background:#15803D; }
 .xc-tv em{ font-style:normal; font-weight:700; font-size:calc(var(--u)*1.8); } .xc-tv em.ok{ color:#15803D; } .xc-tv em.go{ color:#1D4ED8; } .xc-tv em small{ color:#4B5B70; font-weight:500; font-size:calc(var(--u)*1.35); margin-right:calc(var(--u)*.7); } .xc-tv em.no,.xc-tv .off .sj b,.xc-tv .off .nm{ color:#5B6B80; font-weight:500; }
 .xc-tv .tf{ display:flex; gap:calc(var(--u)*2); align-items:center; padding:0 calc(var(--u)*3); color:#3D4F66; font-size:calc(var(--u)*1.6); white-space:nowrap; } .xc-tv .tl{ flex:1; overflow:hidden; text-overflow:ellipsis; } .xc-tv .tf .bad{ background:#991B1B; color:#fff; padding:calc(var(--u)*.3) calc(var(--u)*1); border-radius:calc(var(--u)*.6); font-weight:700; }
+.xc-tv .tn{ display:flex; align-items:center; justify-content:space-between; gap:calc(var(--u)*2); margin:0 calc(var(--u)*3); min-height:calc(var(--u)*4.4); background:#0E7C6B; color:#fff; border-radius:calc(var(--u)*1); overflow:hidden; font-size:calc(var(--u)*2); white-space:nowrap; } .xc-tv .tn>div{ display:flex; align-items:center; gap:calc(var(--u)*1.2); padding:0 calc(var(--u)*1.6); } .xc-tv .tn>div:first-child{ min-width:0; } .xc-tv .tn>div:first-child>span{ overflow:hidden; text-overflow:ellipsis; } .xc-tv .tn .tg{ font-style:normal; font-weight:700; background:#fff; color:#0B5F52; border-radius:99px; padding:calc(var(--u)*.2) calc(var(--u)*1.4); font-size:calc(var(--u)*1.7); }
+.xc-tv .tn .lt{ align-self:stretch; background:#FFE9BD; color:#7A3606; flex:none; } .xc-tv .tn.new{ background:#15803D; justify-content:center; animation:xcTvIn .5s ease-out; } .xc-tv .tn.new b{ overflow:hidden; text-overflow:ellipsis; } .xc-tv .tn .si{ font-size:calc(var(--u)*2.4); flex:none; }
+.xc-tv .tr{ position:relative; } .xc-tv .tr.td{ background:#E3F4F0; } .xc-tv .tr.lt{ background:#FFF7E6; } .xc-tv .tr.fn{ background:#F1F9F3; } .xc-tv .tr.fl{ animation:xcTvFl 2.4s ease-in-out 3; }
+.xc-tv .tr>.dy{ position:absolute; z-index:2; inset-inline-start:0; top:0; width:calc(100% * 11 / 148); box-sizing:border-box; align-content:center; justify-items:center; text-align:center; background:#F4F7FB; border-inline-end:1px solid #DCE4EE; padding:0; } .xc-tv .tr>.dy+span{ grid-column:2; } .xc-tv .tr>.dy.fn{ background:#E1F2E6; } .xc-tv .tr>.dy.td{ background:#0E7C6B; color:#fff; } .xc-tv .tr>.dy.td small{ color:#fff; } .xc-tv .dy .dp{ font-size:calc(var(--u)*1.25); font-weight:700; }
+.xc-tv .st{ display:flex; align-items:center; gap:calc(var(--u)*.9); } .xc-tv .st small{ font-size:calc(var(--u)*1.4); color:#4B5B70; } .xc-tv .lt .st small{ color:#7A3606; font-weight:700; } .xc-tv .st em{ border-radius:99px; padding:calc(var(--u)*.25) calc(var(--u)*1.1); font-size:calc(var(--u)*1.6); } .xc-tv .st .go{ background:#DCE8FF; } .xc-tv .st .ok{ background:#D5EFDC; color:#126B33; } .xc-tv .st .no{ background:#EDF1F6; color:#4B5B70; } .xc-tv .td .st .no{ background:#fff; color:#0B5F52; font-weight:700; }
+.xc-tv .n i{ animation:xcTvPu 2s ease-in-out infinite; } .xc-tv .lt .n i{ border-color:#C2620A; } .xc-tv .tr.lt .st .go{ background:#FFE3AE; color:#7A3606; }
+@keyframes xcTvPu{ 50%{ box-shadow:0 0 0 calc(var(--u)*.6) rgba(37,99,235,.2); } } @keyframes xcTvFl{ 50%{ background:#BFE8CB; } } @keyframes xcTvIn{ from{ opacity:0; transform:translateY(-30%); } }
 .xc-tv #xcTvX{ font:inherit; min-height:32px; min-width:60px; border:1px solid #B9C6D6; border-radius:8px; background:#fff; color:#0B2A4A; cursor:pointer; }
 .xc-tabs{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-bottom:18px; }
 .xc-tab{ display:flex; align-items:center; gap:8px; padding:12px; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); color:var(--text); font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; text-align:right; }
@@ -11040,14 +11047,44 @@ function xcTvScreen(){
   return '<div class="xc-card"><h3>شاشة متابعة سير أوراق الإجابة <small>تتحدث تلقائيًا كل 15 ثانية، ولا تعرض أسماء الطلاب</small></h3>'+
     '<div class="xc-btns" style="margin:0 0 14px"><button class="btn btn-primary" data-xc="tvOpen">'+ic('monitor')+' تشغيل ملء الشاشة</button></div>'+
     '<div class="xc-tvbox"><div class="xc-tv" id="xcTvPrev"></div></div>'+
-    '<p class="xc-hint" style="margin-top:12px">'+(State.user.role==='admin' ? 'لعرضها على التلفزيون دون فتح حسابك: من «الصلاحيات» امنح حسابًا مخصصًا للشاشة خيار «شاشة متابعة الأوراق فقط». ' : '')+(xcLimited() ? '' : 'تتغير الشاشة عند تأشير الخطوات في «متابعة سير أوراق الإجابة». ')+'للخروج من ملء الشاشة اضغط «إغلاق» أسفل الشاشة.</p></div>';
+    '<p class="xc-hint" style="margin-top:12px">'+(State.user.role==='admin' ? 'لعرضها على التلفزيون دون فتح حسابك: من «الصلاحيات» امنح حسابًا مخصصًا للشاشة خيار «شاشة متابعة الأوراق فقط». ' : '')+(xcLimited() ? '' : 'تتغير الشاشة عند تأشير الخطوات في «متابعة سير أوراق الإجابة». ')+'للخروج من ملء الشاشة اضغط «إغلاق» أسفل الشاشة.</p>'+
+    (xcLimited() ? '' : '<div class="xc-grid" style="margin-top:12px">'+xcField('أظهر «تحتاج متابعة» إذا لم تكتمل المادة بعد', '<select class="input" data-xb="settings.tvLate">'+[[1,'يوم عمل'],[2,'يومي عمل'],[3,'3 أيام عمل'],[4,'4 أيام عمل'],[5,'5 أيام عمل'],[0,'بدون تنبيه']].map(function(o){ return '<option value="'+o[0]+'"'+(xcTvLate(XC.base.payload)===o[0]?' selected':'')+'>'+o[1]+(o[0]?' من اختبارها':'')+'</option>'; }).join('')+'</select>')+'</div>')+'</div>';
 }
 /* مرحلة كل مادة: at هي أول خطوة لم تُنجز، و6 تعني مكتملة، و-1 لم يحن اختبارها */
 function xcTvRows(b){
-  const today = dateToIso(new Date());
+  const now = new Date(), today = dateToIso(now), lim = xcTvLate(b);
   return [].concat.apply([], b.days.map(function(d, di){ return [].concat.apply([], xcPeriods(d).map(function(g){ return g.rows; })).filter(function(r){ return r.subject; }).map(function(r){
-    const n = r.tCount||r.rPres||'', done = XC_STEPS.map(function(x){ return x[0]==='c0' ? !!n || Object.keys(r.done||{}).some(function(k){ return r.done[k]; }) : !!(r.done||{})[x[0]]; }), k = done.indexOf(false);
-    return { d:d.date, di:di, subject:r.subject, grade:r.grade, n:xcNum(n), done:done, times:r.doneAt||{}, at: k<0 ? 6 : !done[0] && (!d.date || d.date>today) ? -1 : k, days: d.date ? Math.round((isoToDate(today)-isoToDate(d.date))/864e5) : 0 }; }); }));
+    const n = r.tCount||r.rPres||'', done = XC_STEPS.map(function(x){ return x[0]==='c0' ? !!n || Object.keys(r.done||{}).some(function(k){ return r.done[k]; }) : !!(r.done||{})[x[0]]; }), k = done.indexOf(false), tm = xcMin(r.time), wait = !d.date || d.date>today || (d.date===today && tm!=null && now.getHours()*60+now.getMinutes()<tm), work = d.date && d.date<today ? xcWorkDays(d.date, today) : 0;
+    return { d:d.date, di:di, subject:r.subject, grade:r.grade, n:xcNum(n), done:done, times:r.doneAt||{}, at: k<0 ? 6 : !done[0] && wait ? -1 : k, days: d.date ? Math.round((isoToDate(today)-isoToDate(d.date))/864e5) : 0,
+      today:d.date===today, time:tm==null?'':r.time, tm:tm, period:r.period||XC_P1, late: k>=0 && lim>0 && work>=lim }; }); }));
+}
+/* تنبيه «تحتاج متابعة» بعد كم يوم عمل من الاختبار (0 = بلا تنبيه) */
+function xcTvLate(b){ const v = b.settings.tvLate; return v==null || v==='' ? 2 : +v||0; }
+function xcMin(t){ const m = /^(\d{1,2}):(\d{2})/.exec(t||''); return m ? +m[1]*60+ +m[2] : null; }
+/* أيام العمل بعد يوم الاختبار، دون الجمعة والسبت */
+function xcWorkDays(from, to){ let n = 0; for (const d = isoToDate(from), e = isoToDate(to); d<e;){ d.setDate(d.getDate()+1); if (d.getDay()!==5 && d.getDay()!==6) n++; } return n; }
+function xcIn(m){ const h = Math.floor(m/60), x = m%60, H = h===1?'ساعة':h===2?'ساعتين':h<11?h+' ساعات':h+' ساعة', M = x===1?'دقيقة':x===2?'دقيقتين':x<11?x+' دقائق':x+' دقيقة'; return 'بعد '+(h&&x ? H+' و'+M : h ? H : M); }
+const XC_NOW = ['بانتظار الأوراق','جاري التصحيح','جاري التدقيق','جاري الرصد في نور','جاري طباعة الكشف','جاري مطابقة الكشف'];
+/* الشريط: خطوة أُنجزت للتو، وإلا موعد اختبار اليوم أو القادم، ثم ما يحتاج متابعة */
+function xcTvStrip(rows, news, now){
+  if (news && news.length) return '<div class="tn new">'+ic('circle-check')+'<b>'+news.slice(0,2).map(function(x){ return esc(x); }).join(' &nbsp;•&nbsp; ')+(news.length>2?' &nbsp;•&nbsp; و'+(news.length-2)+' غيرها':'')+'</b></div>';
+  if (rows.length && rows.every(function(r){ return r.at===6; })) return '<div class="tn new">'+ic('circle-check')+'<b>اكتملت جميع المواد. شكرًا لكل من عمل في الكنترول.</b></div>';
+  const mins = now.getHours()*60+now.getMinutes(), T = rows.filter(function(r){ return r.today; }), P = crUnique(T.map(function(r){ return r.period; })), iso = dateToIso(now), late = rows.filter(function(r){ return r.late; }).sort(function(a,b){ return b.days-a.days; });
+  let a = '';
+  if (T.length){
+    const up = T.filter(function(r){ return r.tm!=null && r.tm>mins; }).sort(function(x,y){ return x.tm-y.tm; })[0], left = T.filter(function(r){ return !r.done[0]; }).length;
+    a = '<i class="tg">اختبار اليوم</i><b>'+(up ? (P.length>1?up.period+': ':'')+'فتح المظاريف '+up.time+'</b><span>'+xcIn(up.tm-mins)+'</span>' : left ? 'فُتحت المظاريف، والمتبقي للاستلام '+(left===1?'مادة واحدة':left===2?'مادتان':left+' مواد')+'</b>' : 'استُلمت أوراق جميع مواد اليوم</b>');
+  } else {
+    const nx = rows.filter(function(r){ return r.d>iso; }).sort(function(x,y){ return x.d<y.d?-1:1; })[0];
+    a = nx ? '<i class="tg">الاختبار القادم</i><b>'+xcDay(nx.d)+(nx.days===-1?' (غدًا)':'')+(nx.time?' '+nx.time:'')+'</b><span>'+rows.filter(function(r){ return r.d===nx.d; }).map(function(r){ return esc(r.subject); }).join('، ')+'</span>' : '<b>انتهت أيام الاختبارات</b><span>المتبقي '+rows.filter(function(r){ return r.at<6; }).length+' من '+rows.length+' مواد</span>';
+  }
+  return '<div class="tn"><div>'+a+'</div>'+(late.length ? '<div class="lt">'+ic('clock')+'<b>تحتاج متابعة: '+late.length+'</b><span>أقدمها '+esc(late[0].subject)+'، '+xcSince(late[0].days)+'</span></div>' : '')+'</div>';
+}
+/* ما تغيّر بين قراءتين: إنجاز خطوة فقط، ولا يُعلن التراجع عن تأشير */
+function xcTvNews(a, b){
+  const K = function(r){ return r.d+'|'+r.grade+'|'+r.subject+'|'+r.period; }, old = {}, out = { txt:[], keys:{} }; xcTvRows(a).forEach(function(r){ old[K(r)] = r; });
+  xcTvRows(b).forEach(function(r){ const o = old[K(r)]; if (!o) return; const k = r.done.map(function(x,i){ return x && !o.done[i] ? i : -1; }).filter(function(i){ return i>=0; }).pop(); if (k==null) return; out.keys[K(r)] = 1; out.txt.push(r.at===6 ? 'اكتملت مادة '+r.subject : r.subject+': '+['استُلمت الأوراق','تم التصحيح','تم التدقيق','تم الرصد في نور','تمت طباعة الكشف','تمت مطابقة الكشف'][k]+(r.at>0?'، و'+XC_NOW[r.at]:'')); });
+  return out;
 }
 function xcSince(n){ return n<1 ? 'اليوم' : n===1 ? 'منذ يوم' : n===2 ? 'منذ يومين' : n<11 ? 'منذ '+n+' أيام' : 'منذ '+n+' يومًا'; }
 function xcClock(d){ return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
@@ -11064,11 +11101,14 @@ function xcTvDraw(host, st){
   const last = [].concat.apply([], rows.map(function(r){ return XC_STEPS.filter(function(x,i){ return r.done[i] && r.times[x[0]]; }).map(function(x){ return { t:r.times[x[0]], s:r.subject+' — '+x[1] }; }); })).sort(function(a,c){ return a.t<c.t?1:-1; }).slice(0,3);
   const when = function(iso){ const d = new Date(iso); return (d.toDateString()===now.toDateString() ? '' : XC_DAYS[d.getDay()]+' ')+xcClock(d); };
   host.innerHTML = xcDigits('<div class="th"><img src="logo-mark.png" alt=""><div><b>متابعة سير أوراق الإجابة</b><span>'+esc(State.user ? State.user.school : '')+' · اختبار نهاية الفصل الدراسي '+esc(b.settings.semester)+' '+esc(b.settings.year)+'</span></div><div class="tc"><b dir="ltr">'+xcClock(now)+'</b><span>'+xcDay(dateToIso(now))+' '+xcHijri(dateToIso(now))+' هـ</span></div></div>'+
-    '<div class="tks">'+K(tested.length, rows.length, 'مواد اختُبرت')+K(sheets.toLocaleString('en-US'), null, 'ورقة إجابة مستلمة')+K(tested.length-fin.length, null, 'مواد قيد العمل')+K(fin.length, rows.length, 'مواد مكتملة')+
-      '<div class="tk tp"><b>'+pct+'%</b><div><i style="width:'+pct+'%"></i></div><span>إنجاز خطوات كل المواد</span></div></div>'+
+    '<div class="tks">'+K(tested.length, rows.length, 'مواد بدأ اختبارها')+K(sheets.toLocaleString('en-US'), null, 'ورقة إجابة مستلمة')+K(tested.length-fin.length, null, 'مواد قيد العمل')+K(fin.length, rows.length, 'مواد مكتملة')+
+      '<div class="tk tp"><b>'+pct+'%</b><div><i style="width:'+pct+'%"></i></div><span>إنجاز خطوات كل المواد</span></div></div>'+xcTvStrip(rows, st.news && st.news.txt, now)+
     (rows.length ? '<div class="tt" style="grid-template-rows:auto repeat('+Math.max(show.length,8)+',minmax(0,1fr))"><div class="tr hd"><span>اليوم</span><span>المادة</span><span>الأوراق</span>'+XC_STEPS.map(function(x,i){ const n = rows.filter(function(r){ return r.at===i; }).length; return '<span class="'+(n?'on':'')+'"><b>'+x[1]+'</b><small>'+(n ? n===1?'مادة هنا الآن':n===2?'مادتان هنا الآن':n+' مواد هنا الآن' : XC_TEAMS[x[2]])+'</small></span>'; }).join('')+'<span>الحالة</span></div>'+
-      show.map(function(r,i){ const first = !i || show[i-1].di!==r.di, S = r.at===6 ? '<em class="ok">'+ic('circle-check')+' مكتملة</em>' : r.at<0 ? '<em class="no">لم تُختبر بعد</em>' : '<em class="go">'+(r.at ? 'الآن: '+XC_STEPS[r.at][1] : 'بانتظار الاستلام')+' <small>اختُبرت '+xcSince(r.days)+'</small></em>';
-        return '<div class="tr'+(first?' fd':'')+(r.at<0?' off':'')+'"><span class="dy">'+(first ? '<b>'+(xcDay(r.d)||'—')+'</b><small>'+xcHijri(r.d).slice(5)+'</small>' : '')+'</span><span class="sj"><b>'+esc(r.subject)+'</b><small>'+esc(xcGrade(r.grade))+'</small></span><span class="nm">'+(r.n||'—')+'</span>'+
+      show.map(function(r,i){ const first = !i || show[i-1].di!==r.di, grp = show.filter(function(x){ return x.di===r.di; }), gd = grp.filter(function(x){ return x.at===6; }).length, tm = r.days===-1;
+        const S = r.at===6 ? '<em class="ok">'+ic('circle-check')+' مكتملة</em>' : r.at<0 ? '<em class="no">'+(r.today ? 'فتح المظروف '+r.time : tm ? 'غدًا'+(r.time?' '+r.time:'') : 'لم يحن موعدها')+'</em>' : '<em class="go">'+XC_NOW[r.at]+'</em>'+(r.today ? '' : '<small>'+(r.late?ic('clock')+' ':'اختُبرت ')+xcSince(r.days)+'</small>');
+        return '<div class="tr'+(first?' fd':'')+(r.today?' td':r.at===6?' fn':r.late?' lt':'')+(r.at<0&&!r.today?' off':'')+(st.news&&st.news.keys[r.d+'|'+r.grade+'|'+r.subject+'|'+r.period]?' fl':'')+'">'+
+          (first ? '<span class="dy'+(r.today?' td':gd===grp.length?' fn':'')+'" style="height:calc(100% * '+grp.length+' + '+grp.length+'px)"><b>'+(xcDay(r.d)||'—')+'</b><small>'+xcHijri(r.d).slice(5)+'</small><small class="dp">'+(r.today?'اختبار اليوم':r.at<0&&grp.every(function(x){ return x.at<0; })?(tm?'غدًا':''):gd===grp.length?'اكتمل اليوم':'اكتمل '+gd+' من '+grp.length)+'</small></span>' : '<span></span>')+
+          '<span class="sj"><b>'+esc(r.subject)+'</b><small>'+esc(xcGrade(r.grade))+'</small></span><span class="nm">'+(r.n||'—')+'</span>'+
           r.done.map(function(x,k){ const c = x ? 'd' : k===r.at ? 'n' : 'w'; return '<span class="sp '+c+(k&&x&&r.done[k-1]?' ln':'')+'" role="img" aria-label="'+XC_STEPS[k][1]+': '+(x?'تم':c==='n'?'جارٍ':'لم يبدأ')+'"><i>'+(x?ic('check'):'')+'</i></span>'; }).join('')+'<span class="st">'+S+'</span></div>'; }).join('')+'</div>'
       : '<div class="tt te">لم يُدخل جدول الاختبارات بعد.</div>')+
     '<div class="tf"><span class="'+(st.ok?'':'bad')+'">'+(st.ok ? 'آخر تحديث '+xcClock(st.at) : 'انقطع الاتصال. البيانات من '+xcClock(st.at))+'</span><span class="tl">'+(last.length ? 'آخر ما أُنجز: '+last.map(function(x){ return '<b>'+esc(x.s)+'</b> '+when(x.t); }).join(' &nbsp;•&nbsp; ') : '')+'</span>'+(pages.length>1?'<span>صفحة '+(pg+1)+' من '+pages.length+'</span>':'')+(host.id==='xcTv'?'<button type="button" id="xcTvX">إغلاق</button>':'')+'</div>');
@@ -11082,8 +11122,8 @@ function xcTvOpen(){
   const pull = async function(){
     if (XC_TV!==T) return; if (!State.user || State.user.id!==T.owner){ xcTvClose(); return; }
     if (T.busy) return; T.busy = true;
-    try{ if (live){ const g = await remoteFetch(url, { range:'0-0', timeout:10000 }); if (!g || !g.length) throw new Error('empty'); T.st = { rows:g[0].payload, at:new Date(), ok:true }; } else T.st = { rows:XC.base.payload, at:new Date(), ok:true }; }
-    catch(e){ T.st.ok = false; }
+    try{ if (live){ const g = await remoteFetch(url, { range:'0-0', timeout:10000 }); if (!g || !g.length) throw new Error('empty'); T.st = { rows:g[0].payload, at:new Date(), ok:true, news:xcTvNews(T.st.rows, g[0].payload) }; } else T.st = { rows:XC.base.payload, at:new Date(), ok:true }; }
+    catch(e){ T.st.ok = false; T.st.news = null; }
     T.busy = false; draw();
   };
   const lock = function(){ if (navigator.wakeLock && document.visibilityState==='visible') navigator.wakeLock.request('screen').then(function(l){ if (XC_TV===T) T.lock = l; else l.release(); }).catch(function(){}); };
