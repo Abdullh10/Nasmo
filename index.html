@@ -1071,6 +1071,25 @@ html.cr-open, html.cr-open body{ overflow:hidden; }
   html.cr-safari .cr-page{ zoom:.9; }
 }
 /* ---------- الكنترول الورقي (نماذج الاختبارات على الكليشة الرسمية) ---------- */
+/* شاشة المتابعة: كل المقاسات من --u (‏1/160 من العرض) */
+.xc-tvbox{ position:relative; width:100%; padding-top:56.25%; border:1px solid var(--border); border-radius:12px; overflow:hidden; } .xc-tvbox>.xc-tv{ position:absolute; inset:0; }
+.xc-tv{ --u:8px; direction:rtl; background:#EEF2F7; color:#0F1B2A; display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; gap:calc(var(--u)*1); padding:0 0 calc(var(--u)*.8); font-size:calc(var(--u)*1.7); line-height:1.25; overflow:hidden; }
+.xc-tv.full{ position:fixed; inset:0; z-index:99999; width:100%; height:100%; } html.xc-tv-on{ overflow:hidden; }
+.xc-tv small,.xc-tv span{ font-size:inherit; } .xc-tv b{ font-weight:700; }
+.xc-tv .th{ display:flex; align-items:center; background:#0B2A4A; color:#fff; padding:calc(var(--u)*1) calc(var(--u)*3); } .xc-tv .th img{ height:calc(var(--u)*6); margin-left:calc(var(--u)*1.6); background:#fff; border-radius:calc(var(--u)*1); padding:calc(var(--u)*.5); }
+.xc-tv .th div{ display:grid; } .xc-tv .th b{ font-size:calc(var(--u)*3.2); } .xc-tv .th span{ color:#D5E0EC; font-size:calc(var(--u)*1.8); } .xc-tv .tc{ margin-right:auto; text-align:left; } .xc-tv .tc b{ font-size:calc(var(--u)*3.8); line-height:1.05; }
+.xc-tv .tks{ display:grid; grid-template-columns:repeat(4,1fr) 1.5fr; gap:calc(var(--u)*1.2); padding:0 calc(var(--u)*3); }
+.xc-tv .tk{ background:#fff; border-radius:calc(var(--u)*1); padding:calc(var(--u)*1) calc(var(--u)*1.8); display:grid; align-content:center; } .xc-tv .tk b{ font-size:calc(var(--u)*4); line-height:1.1; color:#0B2A4A; } .xc-tv .tk b small{ font-size:calc(var(--u)*2); font-weight:500; color:#4B5B70; } .xc-tv .tk>span{ color:#4B5B70; font-size:calc(var(--u)*1.8); }
+.xc-tv .tp{ grid-template-columns:auto 1fr; column-gap:calc(var(--u)*1.6); align-items:center; } .xc-tv .tp>span{ grid-column:1/-1; } .xc-tv .tp div{ height:calc(var(--u)*1.6); border-radius:99px; background:#DCEBE3; overflow:hidden; } .xc-tv .tp i{ display:block; height:100%; background:#15803D; border-radius:99px; }
+.xc-tv .tt{ display:grid; margin:0 calc(var(--u)*3); background:#fff; border-radius:calc(var(--u)*1); overflow:hidden; } .xc-tv .te{ place-items:center; font-size:calc(var(--u)*3); color:#4B5B70; }
+.xc-tv .tr{ display:grid; grid-template-columns:minmax(0,11fr) minmax(0,27fr) minmax(0,9fr) repeat(6,minmax(0,12.5fr)) minmax(0,26fr); align-items:center; border-top:1px solid #E9EEF4; min-height:0; } .xc-tv .tr.fd{ border-top:calc(var(--u)*.2) solid #B9C6D6; } .xc-tv .tr>span{ padding:0 calc(var(--u)*1); white-space:nowrap; }
+.xc-tv .hd{ background:#DDE8F5; border:0; text-align:center; font-size:calc(var(--u)*1.7); font-weight:700; color:#0B2A4A; } .xc-tv .hd>span{ display:grid; padding:calc(var(--u)*.7) calc(var(--u)*.4); align-content:center; height:100%; } .xc-tv .hd>span:nth-child(2),.xc-tv .hd>span:first-child,.xc-tv .hd>span:last-child{ text-align:right; padding-right:calc(var(--u)*1); } .xc-tv .hd small{ font-size:calc(var(--u)*1.25); font-weight:500; color:#3D4F66; } .xc-tv .hd .on small{ color:#1D4ED8; font-weight:700; font-size:calc(var(--u)*1.4); }
+.xc-tv .dy{ display:grid; line-height:1.1; } .xc-tv .dy small,.xc-tv .sj small{ color:#4B5B70; font-size:calc(var(--u)*1.4); } .xc-tv .sj b{ font-size:calc(var(--u)*2); margin-left:calc(var(--u)*.8); } .xc-tv .nm{ text-align:center; font-weight:700; font-size:calc(var(--u)*2); }
+.xc-tv .sp{ position:relative; display:grid; place-items:center; height:100%; } .xc-tv .sp i{ position:relative; z-index:1; width:calc(var(--u)*2.5); height:calc(var(--u)*2.5); border-radius:50%; display:grid; place-items:center; box-sizing:border-box; color:#fff; font-size:calc(var(--u)*1.7); font-style:normal; }
+.xc-tv .d i{ background:#15803D; } .xc-tv .n i{ border:calc(var(--u)*.5) solid #2563EB; background:#fff; } .xc-tv .w i{ width:calc(var(--u)*1.1); height:calc(var(--u)*1.1); background:#C3CEDB; } .xc-tv .ln::before{ content:""; position:absolute; top:50%; right:-50%; width:100%; height:calc(var(--u)*.4); margin-top:calc(var(--u)*-.2); background:#15803D; }
+.xc-tv em{ font-style:normal; font-weight:700; font-size:calc(var(--u)*1.8); } .xc-tv em.ok{ color:#15803D; } .xc-tv em.go{ color:#1D4ED8; } .xc-tv em small{ color:#4B5B70; font-weight:500; font-size:calc(var(--u)*1.35); margin-right:calc(var(--u)*.7); } .xc-tv em.no,.xc-tv .off .sj b,.xc-tv .off .nm{ color:#5B6B80; font-weight:500; }
+.xc-tv .tf{ display:flex; gap:calc(var(--u)*2); align-items:center; padding:0 calc(var(--u)*3); color:#3D4F66; font-size:calc(var(--u)*1.6); white-space:nowrap; } .xc-tv .tl{ flex:1; overflow:hidden; text-overflow:ellipsis; } .xc-tv .tf .bad{ background:#991B1B; color:#fff; padding:calc(var(--u)*.3) calc(var(--u)*1); border-radius:calc(var(--u)*.6); font-weight:700; }
+.xc-tv #xcTvX{ font:inherit; min-height:32px; min-width:60px; border:1px solid #B9C6D6; border-radius:8px; background:#fff; color:#0B2A4A; cursor:pointer; }
 .xc-tabs{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-bottom:18px; }
 .xc-tab{ display:flex; align-items:center; gap:8px; padding:12px; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); color:var(--text); font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; text-align:right; }
 .xc-tab:hover{ border-color:var(--navy-3); } .xc-tab.active{ background:var(--navy); border-color:var(--navy); color:#fff; }
@@ -3701,6 +3720,7 @@ function setUserSession(u){
 }
 function loadUserSession(){ try{ return JSON.parse(localStorage.getItem('dtd_session')); }catch(e){ return null; } }
 function logout(){
+  xcTvClose();
   try{ const _tok = AUTH.accessToken; if (_tok){ fetch(CONFIG.SUPABASE_URL+'/auth/v1/logout', { method:'POST', headers:{ apikey:CONFIG.SUPABASE_ANON_KEY, Authorization:'Bearer '+_tok } }).catch(function(){}); } }catch(e){}
   try{ localStorage.removeItem('dtd_session'); }catch(e){} clearAuth(); State.user=null; NotifUI.open=false; NotifUI.compose=false;
   if (_connectivityInterval){ clearInterval(_connectivityInterval); _connectivityInterval = null; }
@@ -10255,7 +10275,7 @@ function showExamCompareModal(){
    ============================================================ */
 const XC_TABS = [
   ['setup','settings','جدول الاختبارات والإعدادات'], ['pledge','file-text','التعهدات'], ['sample','users','العينة العشوائية'],
-  ['daily','clipboard-list','تقرير يومي'], ['envelope','mail','فتح المظاريف'], ['receipt','send','كشف الاستلام والتسليم'], ['track','circle-check','متابعة سير أوراق الإجابة'], ['all','printer','طباعة جميع النماذج']
+  ['daily','clipboard-list','تقرير يومي'], ['envelope','mail','فتح المظاريف'], ['receipt','send','كشف الاستلام والتسليم'], ['track','circle-check','متابعة سير أوراق الإجابة'], ['tv','monitor','شاشة متابعة الأوراق'], ['all','printer','طباعة جميع النماذج']
 ];
 const XC_DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const XC_SUBJECTS = ['رياضيات 1','رياضيات 2','رياضيات 3','فيزياء 1','فيزياء 2','فيزياء 3','كيمياء 1','كيمياء 2','كيمياء 3','أحياء 1','أحياء 2','أحياء 3','اللغة الإنجليزية 1','اللغة الإنجليزية 2','اللغة الإنجليزية 3','الكفايات اللغوية 1','الكفايات اللغوية 2','علم البيئة','علوم الأرض والفضاء'];
@@ -10390,6 +10410,7 @@ let _xcMember = { id:null, ok:false, scope:'' };
 function xcLimited(){ return State.user.role!=='admin' && _xcMember.scope!=='full'; }
 function xcTabs(){
   if (State.user.role==='admin') return isRemote() ? XC_TABS.concat([['access','users','الصلاحيات']]) : XC_TABS;
+  if (_xcMember.scope==='screen') return XC_TABS.filter(function(t){ return t[0]==='tv'; });
   return xcLimited() ? [['setup','calendar','جدول الاختبارات']].concat(XC_TABS.filter(function(t){ return t[0]==='pledge'||t[0]==='daily'; })) : XC_TABS;
 }
 function xcIsMember(){ return !!State.user && _xcMember.id===State.user.id && _xcMember.ok; }
@@ -10997,7 +11018,7 @@ function xcEnvelopeScreen(){
 function xcSheetScreen(){
   const b = XC.base.payload, rec = XC.tab==='receipt'; if (!b.days.length) return xcNoDays();
   const heads = rec ? ['الحضور','الغياب','المعلم المستلم','عضو التحكم والرصد','أمانات: الحضور','أمانات: الغياب','أمانات: المعلم المستلم','أمانات: العضو','أمانات: التاريخ'] : ['عدد الأوراق','تصحيح','تدقيق','رصد في نور','طباعة الكشف','مطابقة الكشف'];
-  return '<div class="xc-card"><div class="xc-btns" style="margin:0 0 12px">'+xcOutBtns('<button class="btn btn-ghost btn-sm" data-xc="fill">'+ic('zap')+' تعبئة الخانات الفارغة تلقائيًا</button>')+'<span class="xc-hint">'+(rec?'المستلم من معلم المادة، والأعداد من التقرير اليومي.':'أسماء اللجان من صفحة الإعدادات، والعدد من التقرير اليومي.')+'</span></div>'+
+  return '<div class="xc-card"><div class="xc-btns" style="margin:0 0 12px">'+xcOutBtns('<button class="btn btn-ghost btn-sm" data-xc="fill">'+ic('zap')+' تعبئة الخانات الفارغة تلقائيًا</button>'+(rec?'':'<button class="btn btn-ghost btn-sm" data-xc="tvOpen">'+ic('monitor')+' عرض على التلفزيون</button>'))+'<span class="xc-hint">'+(rec?'المستلم من معلم المادة، والأعداد من التقرير اليومي.':'أسماء اللجان من صفحة الإعدادات، والعدد من التقرير اليومي.')+'</span></div>'+
     '<div class="xc-scroll"><table class="xc-ed"><thead><tr><th>اليوم</th><th>المادة</th>'+heads.map(function(h){ return '<th>'+h+'</th>'; }).join('')+'</tr></thead><tbody>'+b.days.map(function(d,i){ return d.rows.map(function(r,j){ const R = 'data-xb="days.'+i+'.rows.'+j+'.', num = function(k){ return '<td>'+xcInp(R+k+'"', r[k], 'inputmode="numeric"','n')+'</td>'; };
       return '<tr><td>'+(j?'':'<b>'+xcDay(d.date)+'</b><div class="xc-hint">'+xcHijri(d.date)+'</div>')+'</td><td><b>'+esc(r.subject||'—')+'</b></td>'+(rec ? num('rPres')+num('rAbs')+'<td>'+xcSelStaff(R+'rTeacher"', r.rTeacher, r.subject)+'</td><td>'+xcSelStaff(R+'rMember"', r.rMember||b.settings.control)+'</td>'+num('aPres')+num('aAbs')+'<td>'+xcSelStaff(R+'aTeacher"', r.aTeacher, r.subject)+'</td><td>'+xcSelStaff(R+'aMember"', r.aMember)+'</td><td style="min-width:170px">'+xcDateInp(R+'aDate"', r.aDate)+'</td>'
         : num('tCount')+['c1','c2','c3','c4','c5'].map(function(k,n){ return '<td><input type="checkbox" '+R+'done.'+k+'" aria-label="'+heads[n+1]+' — '+esc(r.subject)+'"'+((r.done||{})[k]?' checked':'')+'></td>'; }).join(''))+'</tr>'; }).join(''); }).join('')+'</tbody></table></div></div>'+xcPreview();
@@ -11010,6 +11031,74 @@ function xcAllScreen(){
       '<div class="xc-btns">'+xcOutBtns('')+'<b>الإجمالي: '+n+' صفحة</b></div>'+
       '<p class="xc-hint" style="margin-top:10px">الكشوف العرضية تبقى عرضية داخل الملف نفسه. قد يستغرق تجهيز PDF قرابة دقيقة، فأبقِ الصفحة مفتوحة.</p></div>'+xcPreview()+'</div>';
 }
+/* ---------- شاشة متابعة سير أوراق الإجابة (للتلفزيون) ----------
+   تقرأ جدول المتابعة وحده كل 15 ثانية، ولا تعرض اسم أي طالب */
+const XC_STEPS = [['c0','استلام الأوراق','control'],['c1','تصحيح','correction'],['c2','تدقيق','correction'],['c3','رصد في نور','recording'],['c4','طباعة الكشف','recording'],['c5','مطابقة الكشف','correction']];
+const XC_TEAMS = { control:'التحكم والضبط', correction:'التصحيح والمراجعة', recording:'الرصد وإخراج النتائج' };
+let XC_TV = null;
+function xcTvScreen(){
+  return '<div class="xc-card"><h3>شاشة متابعة سير أوراق الإجابة <small>تتحدث تلقائيًا كل 15 ثانية، ولا تعرض أسماء الطلاب</small></h3>'+
+    '<div class="xc-btns" style="margin:0 0 14px"><button class="btn btn-primary" data-xc="tvOpen">'+ic('monitor')+' تشغيل ملء الشاشة</button></div>'+
+    '<div class="xc-tvbox"><div class="xc-tv" id="xcTvPrev"></div></div>'+
+    '<p class="xc-hint" style="margin-top:12px">'+(State.user.role==='admin' ? 'لعرضها على التلفزيون دون فتح حسابك: من «الصلاحيات» امنح حسابًا مخصصًا للشاشة خيار «شاشة متابعة الأوراق فقط». ' : '')+(xcLimited() ? '' : 'تتغير الشاشة عند تأشير الخطوات في «متابعة سير أوراق الإجابة». ')+'للخروج من ملء الشاشة اضغط «إغلاق» أسفل الشاشة.</p></div>';
+}
+/* مرحلة كل مادة: at هي أول خطوة لم تُنجز، و6 تعني مكتملة، و-1 لم يحن اختبارها */
+function xcTvRows(b){
+  const today = dateToIso(new Date());
+  return [].concat.apply([], b.days.map(function(d, di){ return [].concat.apply([], xcPeriods(d).map(function(g){ return g.rows; })).filter(function(r){ return r.subject; }).map(function(r){
+    const n = r.tCount||r.rPres||'', done = XC_STEPS.map(function(x){ return x[0]==='c0' ? !!n || Object.keys(r.done||{}).some(function(k){ return r.done[k]; }) : !!(r.done||{})[x[0]]; }), k = done.indexOf(false);
+    return { d:d.date, di:di, subject:r.subject, grade:r.grade, n:xcNum(n), done:done, times:r.doneAt||{}, at: k<0 ? 6 : !done[0] && (!d.date || d.date>today) ? -1 : k, days: d.date ? Math.round((isoToDate(today)-isoToDate(d.date))/864e5) : 0 }; }); }));
+}
+function xcSince(n){ return n<1 ? 'اليوم' : n===1 ? 'منذ يوم' : n===2 ? 'منذ يومين' : n<11 ? 'منذ '+n+' أيام' : 'منذ '+n+' يومًا'; }
+function xcClock(d){ return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function xcTvDraw(host, st){
+  const b = st.rows, rows = xcTvRows(b), w = host.clientWidth, h = host.clientHeight||w*9/16, now = new Date();
+  /* u وحدة القياس: 1/160 من عرض الشاشة، فيتناسب كل شيء مع أي مقاس */
+  const u = Math.min(w/160, h/90); host.style.setProperty('--u', u+'px');
+  const tested = rows.filter(function(r){ return r.at>=0; }), fin = rows.filter(function(r){ return r.at===6; }), sheets = rows.reduce(function(a,r){ return a+(+r.n||0); }, 0);
+  const steps = rows.reduce(function(a,r){ return a+r.done.filter(Boolean).length; }, 0), pct = rows.length ? Math.floor(steps/(rows.length*6)*100) : 0;
+  const per = 16, days = crUnique(rows.map(function(r){ return String(r.di); })), pages = [[]];
+  days.forEach(function(di){ const l = rows.filter(function(r){ return String(r.di)===di; }), c = pages[pages.length-1]; if (c.length && c.length+l.length>per) pages.push(l.slice()); else c.push.apply(c, l); });
+  const pg = Math.floor(now.getTime()/15000)%pages.length, show = pages[pg];
+  const K = function(v, of, t){ return '<div class="tk"><b>'+v+(of!=null?'<small> من '+of+'</small>':'')+'</b><span>'+t+'</span></div>'; };
+  const last = [].concat.apply([], rows.map(function(r){ return XC_STEPS.filter(function(x,i){ return r.done[i] && r.times[x[0]]; }).map(function(x){ return { t:r.times[x[0]], s:r.subject+' — '+x[1] }; }); })).sort(function(a,c){ return a.t<c.t?1:-1; }).slice(0,3);
+  const when = function(iso){ const d = new Date(iso); return (d.toDateString()===now.toDateString() ? '' : XC_DAYS[d.getDay()]+' ')+xcClock(d); };
+  host.innerHTML = xcDigits('<div class="th"><img src="logo-mark.png" alt=""><div><b>متابعة سير أوراق الإجابة</b><span>'+esc(State.user ? State.user.school : '')+' · اختبار نهاية الفصل الدراسي '+esc(b.settings.semester)+' '+esc(b.settings.year)+'</span></div><div class="tc"><b dir="ltr">'+xcClock(now)+'</b><span>'+xcDay(dateToIso(now))+' '+xcHijri(dateToIso(now))+' هـ</span></div></div>'+
+    '<div class="tks">'+K(tested.length, rows.length, 'مواد اختُبرت')+K(sheets.toLocaleString('en-US'), null, 'ورقة إجابة مستلمة')+K(tested.length-fin.length, null, 'مواد قيد العمل')+K(fin.length, rows.length, 'مواد مكتملة')+
+      '<div class="tk tp"><b>'+pct+'%</b><div><i style="width:'+pct+'%"></i></div><span>إنجاز خطوات كل المواد</span></div></div>'+
+    (rows.length ? '<div class="tt" style="grid-template-rows:auto repeat('+Math.max(show.length,8)+',minmax(0,1fr))"><div class="tr hd"><span>اليوم</span><span>المادة</span><span>الأوراق</span>'+XC_STEPS.map(function(x,i){ const n = rows.filter(function(r){ return r.at===i; }).length; return '<span class="'+(n?'on':'')+'"><b>'+x[1]+'</b><small>'+(n ? n===1?'مادة هنا الآن':n===2?'مادتان هنا الآن':n+' مواد هنا الآن' : XC_TEAMS[x[2]])+'</small></span>'; }).join('')+'<span>الحالة</span></div>'+
+      show.map(function(r,i){ const first = !i || show[i-1].di!==r.di, S = r.at===6 ? '<em class="ok">'+ic('circle-check')+' مكتملة</em>' : r.at<0 ? '<em class="no">لم تُختبر بعد</em>' : '<em class="go">'+(r.at ? 'الآن: '+XC_STEPS[r.at][1] : 'بانتظار الاستلام')+' <small>اختُبرت '+xcSince(r.days)+'</small></em>';
+        return '<div class="tr'+(first?' fd':'')+(r.at<0?' off':'')+'"><span class="dy">'+(first ? '<b>'+(xcDay(r.d)||'—')+'</b><small>'+xcHijri(r.d).slice(5)+'</small>' : '')+'</span><span class="sj"><b>'+esc(r.subject)+'</b><small>'+esc(xcGrade(r.grade))+'</small></span><span class="nm">'+(r.n||'—')+'</span>'+
+          r.done.map(function(x,k){ const c = x ? 'd' : k===r.at ? 'n' : 'w'; return '<span class="sp '+c+(k&&x&&r.done[k-1]?' ln':'')+'" role="img" aria-label="'+XC_STEPS[k][1]+': '+(x?'تم':c==='n'?'جارٍ':'لم يبدأ')+'"><i>'+(x?ic('check'):'')+'</i></span>'; }).join('')+'<span class="st">'+S+'</span></div>'; }).join('')+'</div>'
+      : '<div class="tt te">لم يُدخل جدول الاختبارات بعد.</div>')+
+    '<div class="tf"><span class="'+(st.ok?'':'bad')+'">'+(st.ok ? 'آخر تحديث '+xcClock(st.at) : 'انقطع الاتصال. البيانات من '+xcClock(st.at))+'</span><span class="tl">'+(last.length ? 'آخر ما أُنجز: '+last.map(function(x){ return '<b>'+esc(x.s)+'</b> '+when(x.t); }).join(' &nbsp;•&nbsp; ') : '')+'</span>'+(pages.length>1?'<span>صفحة '+(pg+1)+' من '+pages.length+'</span>':'')+(host.id==='xcTv'?'<button type="button" id="xcTvX">إغلاق</button>':'')+'</div>');
+}
+function xcTvOpen(){
+  if (XC_TV) return;
+  const el = document.createElement('div'); el.id = 'xcTv'; el.className = 'xc-tv full'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','شاشة متابعة سير أوراق الإجابة');
+  document.body.appendChild(el); document.documentElement.classList.add('xc-tv-on');
+  const T = XC_TV = { owner:State.user.id, st:{ rows:XC.base.payload, at:new Date(XC.loadedAt), ok:true } }, live = XC.remote, url = 'exam_control?select=payload&kind=eq.base&school=eq.'+encodeURIComponent(State.user.school);
+  const draw = function(){ if (XC_TV===T) xcTvDraw(el, T.st); };
+  const pull = async function(){
+    if (XC_TV!==T) return; if (!State.user || State.user.id!==T.owner){ xcTvClose(); return; }
+    if (T.busy) return; T.busy = true;
+    try{ if (live){ const g = await remoteFetch(url, { range:'0-0', timeout:10000 }); if (!g || !g.length) throw new Error('empty'); T.st = { rows:g[0].payload, at:new Date(), ok:true }; } else T.st = { rows:XC.base.payload, at:new Date(), ok:true }; }
+    catch(e){ T.st.ok = false; }
+    T.busy = false; draw();
+  };
+  const lock = function(){ if (navigator.wakeLock && document.visibilityState==='visible') navigator.wakeLock.request('screen').then(function(l){ if (XC_TV===T) T.lock = l; else l.release(); }).catch(function(){}); };
+  T.off = [[window,'resize',draw],[document,'visibilitychange',function(){ if (document.visibilityState==='visible'){ lock(); pull(); } }],[document,'keydown',function(e){ if (e.key==='Escape') xcTvClose(); }],[document,'fullscreenchange',function(){ if (document.fullscreenElement) T.fs = true; else if (T.fs) xcTvClose(); }]];
+  T.off.forEach(function(x){ x[0].addEventListener(x[1], x[2]); });
+  el.addEventListener('click', function(e){ if (e.target.id==='xcTvX') xcTvClose(); });
+  const fs = el.requestFullscreen || el.webkitRequestFullscreen; if (fs) try{ const q = fs.call(el); if (q && q.catch) q.catch(function(){}); }catch(e){}
+  lock(); draw(); pull(); T.timer = setInterval(pull, 15000);
+}
+function xcTvClose(){
+  const T = XC_TV, el = document.getElementById('xcTv'); if (!T) return; XC_TV = null;
+  clearInterval(T.timer); T.off.forEach(function(x){ x[0].removeEventListener(x[1], x[2]); }); if (T.lock) T.lock.release().catch(function(){});
+  const ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex && (document.fullscreenElement||document.webkitFullscreenElement)) try{ const q = ex.call(document); if (q && q.catch) q.catch(function(){}); }catch(e){}
+  if (el) el.remove(); document.documentElement.classList.remove('xc-tv-on');
+}
 /* جدول الاختبارات للاطلاع فقط */
 function xcScheduleView(){
   const days = XC.base.payload.days; if (!days.length) return '<div class="xc-card"><p class="xc-hint">لم يُدخل مدير النظام جدول الاختبارات بعد.</p></div>';
@@ -11018,7 +11107,7 @@ function xcScheduleView(){
       [].concat.apply([], xcPeriods(d).map(function(g){ return g.rows; })).map(function(x){ return '<tr><td style="padding:9px 6px"><b>'+esc(x.subject||'—')+'</b></td><td>'+esc(xcGrade(x.grade))+'</td><td>'+esc(x.period||XC_P1)+'</td><td>'+esc(x.time||'—')+'</td><td>'+esc(x.teacher||'—')+'</td></tr>'; }).join('')+'</tbody></table></div></div>'; }).join('')+'</div>';
 }
 /* منح صلاحية الكنترول الورقي وسحبها: لمدير النظام فقط */
-const XC_SCOPES = [['limited','جدول الاختبارات والتعهدات والتقرير اليومي'],['full','كل نوافذ الكنترول']];
+const XC_SCOPES = [['limited','جدول الاختبارات والتعهدات والتقرير اليومي'],['screen','شاشة متابعة الأوراق فقط (للتلفزيون)'],['full','كل نوافذ الكنترول']];
 function xcAccessScreen(){
   if (!XC.members) return '<div class="xc-card"><p class="xc-warn">تعذّر تحميل الصلاحيات. تأكد من الاتصال ثم أعد فتح الصفحة.</p></div>';
   const U = XC.users, inn = XC.members.map(function(m){ return { m:m, u:U.find(function(u){ return u.id===m.user_id; }) }; }).filter(function(x){ return x.u; }).sort(function(a,b){ return a.u.full_name.localeCompare(b.u.full_name,'ar'); });
@@ -11032,11 +11121,11 @@ function xcAccessScreen(){
 }
 function xcHtml(){
   if (XC.day >= XC.base.payload.days.length) XC.day = 0;
-  if (!xcTabs().some(function(t){ return t[0]===XC.tab; })) XC.tab = 'setup';
+  if (!xcTabs().some(function(t){ return t[0]===XC.tab; })) XC.tab = xcTabs()[0][0];
   return (isRemote() && !XC.remote ? '<div class="xc-warn">يُحفظ الكنترول الورقي على هذا الجهاز فقط لأن جدول <b dir="ltr">exam_control</b> غير موجود في قاعدة البيانات. شغّل أوامر SQL من «إعدادات النظام» (البند 14)، وستُرفع البيانات المحفوظة هنا تلقائيًا.</div>' : '')+
     '<div class="xc-tabs" role="tablist">'+xcTabs().map(function(t){ return '<button class="xc-tab'+(XC.tab===t[0]?' active':'')+'" role="tab" aria-selected="'+(XC.tab===t[0])+'" data-xc="tab" data-tab="'+t[0]+'">'+ic(t[1])+'<span>'+t[2]+'</span></button>'; }).join('')+'</div>'+
     '<div class="xc-hint" id="xcSaved" aria-live="polite" style="min-height:22px"></div>'+
-    (XC.tab==='access' ? xcAccessScreen() : XC.tab==='setup' ? (xcLimited() ? xcScheduleView() : xcSetupScreen()) : XC.tab==='all' ? xcAllScreen() : XC.tab==='envelope' ? xcEnvelopeScreen() : (XC.tab==='receipt'||XC.tab==='track') ? xcSheetScreen() : xcRecordScreen());
+    (XC.tab==='access' ? xcAccessScreen() : XC.tab==='tv' ? xcTvScreen() : XC.tab==='setup' ? (xcLimited() ? xcScheduleView() : xcSetupScreen()) : XC.tab==='all' ? xcAllScreen() : XC.tab==='envelope' ? xcEnvelopeScreen() : (XC.tab==='receipt'||XC.tab==='track') ? xcSheetScreen() : xcRecordScreen());
 }
 async function screenAdminControl(){
   if (XC.owner !== State.user.id) XC = { owner:State.user.id, tab:'setup', day:0, dirty:false };
@@ -11058,6 +11147,7 @@ function xcRefresh(){
   xcDraw();
 }
 function xcDraw(){
+  const tv = document.getElementById('xcTvPrev'); if (tv){ xcTvDraw(tv, { rows:XC.base.payload, at:new Date(XC.loadedAt), ok:true }); return; }
   const host = document.getElementById('xcPrev'); if (!host) return;
   host.innerHTML = xcCurrentPages().join(''); xcFit(host);
   xcScale(host, function(pg){ return Math.min(1, (host.parentNode.clientWidth-20)/pg.offsetWidth); });
@@ -11124,7 +11214,10 @@ function bindAdminControl(){
         g.present = g.total!=='' && g.absent!=='' ? String(+g.total - +g.absent) : ''; const o = root.querySelector('[data-present="'+i+'"]'); if (o) o.textContent = g.present||'—'; }
     } else if (b){
       if (xcGet(XC.base.payload, b)===val) return;
-      xcSet(XC.base.payload, b, val); xcSaveBase();
+      xcSet(XC.base.payload, b, val);
+      /* وقت إنجاز كل خطوة، لشاشة المتابعة */
+      const st = b.match(/^days\.(\d+)\.rows\.(\d+)\.(?:done\.(c\d)|tCount)$/); if (st){ const rw = XC.base.payload.days[st[1]].rows[st[2]]; (rw.doneAt = rw.doneAt||{})[st[3]||'c0'] = val ? nowIso() : ''; }
+      xcSaveBase();
     } else return;
     if (el.hasAttribute('data-re') && ev==='change') xcRefresh();
     else { clearTimeout(XC.dt); XC.dt = setTimeout(xcDraw, 150); }
@@ -11160,6 +11253,7 @@ function bindAdminControl(){
     else if (a==='revoke'){ const u = XC.users.find(function(x){ return x.id===id; }); if (!confirm('سحب صلاحية الكنترول الورقي من '+u.full_name+'؟ (السجلات التي حفظها تبقى)')) return; el.disabled = true;
       try{ await remoteFetch('exam_control_members?user_id=eq.'+encodeURIComponent(id), { method:'DELETE' }); XC.members = XC.members.filter(function(m){ return m.user_id!==id; }); xcRefresh(); toast('تم سحب الصلاحية.'); }catch(err){ el.disabled = false; toast(arabicError(err)); } }
     else if (a==='addCase'){ XC.form.payload.cases.push({}); XC.dirty = true; xcRefresh(); }
+    else if (a==='tvOpen') xcTvOpen();
     else if (a==='seats') document.getElementById('xcSeatsFile').click();
     else if (a==='addSeats'){ const p = XC.form.payload, t = document.getElementById('xcSeatType').value, per = document.getElementById('xcSeatPer'), nums = crUnique(xcDigits(document.getElementById('xcSeatIn').value).match(/\d+/g)||[]), was = p.rows.map(function(x){ return xcNamed(p,x); }), bad = []; let n = 0;
       if (!nums.length){ toast('اكتب رقم جلوس واحدًا على الأقل.'); return; }
@@ -11178,7 +11272,7 @@ function bindAdminControl(){
       days.forEach(function(d){ d.rows.forEach(function(r){ const pr = r.period||XC_P1, all = d.date && xcDayAll(d.date), rep = all && all.rows.find(function(y){ return y.grade===r.grade && y.subject===r.subject && y.period===pr; });
           const g = rep;
           if (XC.tab==='receipt'){ set(r,'rTeacher',r.teacher); set(r,'rMember',s.control); if (g){ set(r,'rPres',g.present); set(r,'rAbs',g.absent); } }
-          else set(r,'tCount',(g&&g.present)||r.rPres); }); });
+          else { const had = r.tCount; set(r,'tCount',(g&&g.present)||r.rPres); if (!had && r.tCount) (r.doneAt = r.doneAt||{}).c0 = nowIso(); } }); });
       touch(); toast('تمت تعبئة الخانات الفارغة المتاحة.'); }
     else if (a==='new'){ if (!xcLeave()) return; if (XC.tab==='daily'){ const free = days.map(function(d){ return d.date; }).filter(function(d){ return d && !xcDailyOf(d); }).sort(), t = dateToIso(new Date()), nx = free.find(function(d){ return d>=t; }) || free[0]; if (!nx){ toast('كل أيام الاختبارات لها تقارير محفوظة.'); return; } xcOpenDaily(nx); xcRefresh(); return; } const o = XC.form.payload, n = xcBlank(XC.tab, o.type); ['monitor','subject','grade','section'].forEach(function(k){ if (o[k] && XC.tab==='pledge') n.payload[k] = o[k]; }); if (XC.tab==='pledge') n.payload.date = o.date; xcOpenForm(n); xcRefresh(); }
     else if (a==='edit'){ if (!xcLeave()) return; const r = XC.records.find(function(x){ return x.id===id; }); xcOpenRec(r); xcRefresh(); root.scrollIntoView({ behavior:'smooth' }); }
@@ -11541,7 +11635,12 @@ async function screenAdminSettings(){
     "alter table exam_control drop constraint if exists exam_control_kind_check;",
     "alter table exam_control add constraint exam_control_kind_check check (kind in ('base','pledge','sample','daily','seats'));",
     "drop policy if exists \"exam_control_limited_select\" on exam_control;",
-    "create policy \"exam_control_limited_select\" on exam_control for select using ( school = my_school() and my_control_scope() = 'limited' and kind in ('base','seats','pledge','daily') );"
+    "create policy \"exam_control_limited_select\" on exam_control for select using ( school = my_school() and my_control_scope() = 'limited' and kind in ('base','seats','pledge','daily') );",
+    "-- شاشة العرض: حساب يقرأ جدول المتابعة فقط (لا أسماء طلاب) لتشغيله على التلفزيون",
+    "alter table exam_control_members drop constraint if exists exam_control_members_scope_check;",
+    "alter table exam_control_members add constraint exam_control_members_scope_check check (scope in ('full','limited','screen'));",
+    "drop policy if exists \"exam_control_screen_select\" on exam_control;",
+    "create policy \"exam_control_screen_select\" on exam_control for select using ( school = my_school() and my_control_scope() = 'screen' and kind = 'base' );"
   ].join('\n');
   return (
     '<div class="program-card">' +
@@ -16040,6 +16139,7 @@ function teacherStudentProfileHtml(studentName, myForms, sessTasks, allStudents,
 }
 async function screenTeacherTasks(){
   await xcCheckMember();
+  if (_xcMember.ok && _xcMember.scope==='screen' && TeacherFormsUI.dashTab==='main') TeacherFormsUI.dashTab = 'control';
   if (TeacherFormsUI.dashTab==='control' && !xcIsMember()) TeacherFormsUI.dashTab = 'main';
   let subs, rawTasks, rawGoals, rawVisits, schoolStudents, pendingRecs, studentGiftedReports, myGiftedReports, myReferralCases, myObservations, mySupVisits;
   if (_teacherScreenData && (Date.now() - _teacherScreenDataAt) < TEACHER_SCREEN_TTL_MS){
