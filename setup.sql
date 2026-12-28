@@ -496,7 +496,7 @@ create trigger exam_control_keep_creator before insert or update on exam_control
 
 -- كشف أرقام الجلوس واللجان: خاص بالكنترول الورقي ولا يمس جدول الطلاب
 alter table exam_control drop constraint if exists exam_control_kind_check;
-alter table exam_control add constraint exam_control_kind_check check (kind in ('base','pledge','sample','daily','seats'));
+alter table exam_control add constraint exam_control_kind_check check (kind in ('base','pledge','sample','daily','seats','envelope'));
 drop policy if exists "exam_control_limited_select" on exam_control;
 create policy "exam_control_limited_select" on exam_control for select using ( school = my_school() and my_control_scope() = 'limited' and kind in ('base','seats','pledge','daily') );
 
