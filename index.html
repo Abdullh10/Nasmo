@@ -5131,7 +5131,7 @@ function dashTabsHtml(){
   return (
     '<div class="tabs no-print nav-primary" style="margin-bottom:20px;">' +
       (isPrincipal(State.user) ? '<button class="tab '+(State.dashTab==='overview'?'active':'')+'" data-action="dashTab" data-tab="overview">'+ic('house')+'نظرة عامة</button>' : '') +
-      (isPrincipal(State.user) ? '<button class="tab '+(State.dashTab==='examFollow'?'active':'')+'" data-action="dashTab" data-tab="examFollow">'+ic('clipboard-list')+'متابعة الاختبارات</button>' : '') +
+      (xfSeason() ? '<button class="tab '+(State.dashTab==='examFollow'?'active':'')+'" data-action="dashTab" data-tab="examFollow">'+ic('clipboard-list')+'متابعة الاختبارات</button>' : '') +
       '<button class="tab '+(State.dashTab==='forms'?'active':'')+'" data-action="dashTab" data-tab="forms">'+ic('file-text')+'النماذج</button>' +
       '<button class="tab '+(State.dashTab==='indicators'?'active':'')+'" data-action="dashTab" data-tab="indicators">'+ic('bar-chart-3')+'مؤشرات البرنامج</button>' +
       (State.user.role==='coordinator' ? '<button class="tab '+(State.dashTab==='myTeam'?'active':'')+'" data-action="dashTab" data-tab="myTeam">'+ic('users')+'فريقي</button>' : '') +
@@ -11448,6 +11448,24 @@ function xcTvClose(){
    متابعة الاختبارات — للمدير والوكيل (اطلاع واعتماد)، وتظهر لمدير النظام نافذةً داخل الكنترول الورقي
    تصل بيانات المدير والوكيل من الدالة exam_follow دون السجل المدني، ويُحفظ الاعتماد بالدالة exam_approve
    ============================================================ */
+/* تظهر للمدير والوكيل في موسم الاختبارات وحده: من 3 أيام قبل أول اختبار إلى 7 أيام بعد آخره، بحسب الجدول المُدخل */
+const LS_XFW = 'dtd_xf_window';
+let _xfWin = { id:null, at:0, from:'', to:'' };
+function xfWinSet(days){
+  const l = (days||[]).filter(function(d){ return d.date && (d.rows||[]).some(function(r){ return r.subject; }); }).map(function(d){ return d.date; }).sort(), sh = function(iso, n){ const d = isoToDate(iso); d.setDate(d.getDate()+n); return dateToIso(d); };
+  _xfWin = { id:State.user.id, at:Date.now(), from:l.length ? sh(l[0], -3) : '', to:l.length ? sh(l[l.length-1], 7) : '' };
+  try{ localStorage.setItem(LS_XFW, JSON.stringify(_xfWin)); }catch(e){}
+}
+function xfSeason(){ const t = dateToIso(new Date()), w = _xfWin; return !!State.user && isPrincipal(State.user) && w.id===State.user.id && !!w.from && t>=w.from && t<=w.to; }
+async function xfCheck(){
+  const id = State.user.id; if (_xfWin.id===id && Date.now()-_xfWin.at<600000) return;
+  if (_xfWin.id!==id) try{ const c = JSON.parse(localStorage.getItem(LS_XFW)||'null'); if (c && c.id===id) _xfWin = c; }catch(e){}
+  try{
+    const l = isRemote() ? await remoteFetch('rpc/exam_follow', { method:'POST', body:{}, timeout:6000 }) || [] : xcLocal().filter(function(r){ return r.school===State.user.school; });
+    if (!State.user || State.user.id!==id) return;
+    const b = l.find(function(r){ return r.kind==='base'; }); xfWinSet(b && b.payload.days);
+  }catch(e){ console.warn(e.message); } /* تعذّر الاتصال: يُعمل بآخر موسم معروف */
+}
 function xfN(n, one, two, few, many){ return n===1 ? one : n===2 ? two : n+' '+(n%100>2 && n%100<11 ? few : many); }
 function xfApproval(date){ return XC.records.find(function(r){ return r.kind==='approval' && r.payload.date===date; }) || null; }
 /* هل يشمل الاعتماد هذا التقرير بصيغته الحالية؟ */
@@ -11549,7 +11567,7 @@ async function xfLoad(){
   const got = await remoteFetch('rpc/exam_follow', { method:'POST', body:{ p_seats:!X.seatsIn } }) || []; if (XC!==X) return;
   const base = got.find(function(r){ return r.kind==='base'; }), seats = got.find(function(r){ return r.kind==='seats'; });
   if (!X.seatsIn){ X.seats = seats||null; X.seatsIn = true; }
-  X.base = base || { payload:{ settings:{}, days:[] } }; X.records = got.filter(function(r){ return r.kind!=='base' && r.kind!=='seats'; }); X.remote = true; X.loadedAt = Date.now(); X.fwBad = false; xcUse();
+  X.base = base || { payload:{ settings:{}, days:[] } }; X.records = got.filter(function(r){ return r.kind!=='base' && r.kind!=='seats'; }); X.remote = true; X.loadedAt = Date.now(); X.fwBad = false; xcUse(); xfWinSet(X.base.payload.days);
 }
 async function screenExamFollow(){
   const top = '<h2 style="font-size:20px;margin-bottom:4px;">متابعة الاختبارات</h2><div style="color:var(--muted);font-size:13.5px;margin-bottom:20px;">'+esc(State.user.school)+'</div>'+dashTabsHtml();
@@ -11625,7 +11643,7 @@ function xcHtml(){
   return (isRemote() && !XC.remote ? '<div class="xc-warn">يُحفظ الكنترول الورقي على هذا الجهاز فقط لأن جدول <b dir="ltr">exam_control</b> غير موجود في قاعدة البيانات. شغّل أوامر SQL من «إعدادات النظام» (البند 14)، وستُرفع البيانات المحفوظة هنا تلقائيًا.</div>' : '')+
     '<div class="xc-tabs" role="tablist">'+xcTabs().map(function(t){ return '<button class="xc-tab'+(XC.tab===t[0]?' active':'')+'" role="tab" aria-selected="'+(XC.tab===t[0])+'" data-xc="tab" data-tab="'+t[0]+'">'+ic(t[1])+'<span>'+t[2]+'</span></button>'; }).join('')+'</div>'+
     '<div class="xc-hint" id="xcSaved" aria-live="polite" style="min-height:22px">'+(XC.pending?esc(XC.note||''):'')+'</div>'+
-    (XC.tab==='follow' ? '<p class="xc-hint" style="margin-bottom:12px">هذا ما يراه المدير والوكيل من حسابيهما.</p><div id="xfRoot"></div>' : XC.tab==='access' ? xcAccessScreen() : XC.tab==='tv' ? xcTvScreen() : XC.tab==='setup' ? (xcLimited() ? xcScheduleView() : xcSetupScreen()) : XC.tab==='all' ? xcAllScreen() : XC.tab==='envelope' ? xcEnvelopeScreen() : (XC.tab==='receipt'||XC.tab==='track') ? xcSheetScreen() : xcRecordScreen());
+    (XC.tab==='follow' ? '<p class="xc-hint" style="margin-bottom:12px">هذا ما يراه المدير والوكيل من حسابيهما. يظهر لهما تلقائيًا من 3 أيام قبل أول اختبار إلى 7 أيام بعد آخره، ثم يختفي.</p><div id="xfRoot"></div>' : XC.tab==='access' ? xcAccessScreen() : XC.tab==='tv' ? xcTvScreen() : XC.tab==='setup' ? (xcLimited() ? xcScheduleView() : xcSetupScreen()) : XC.tab==='all' ? xcAllScreen() : XC.tab==='envelope' ? xcEnvelopeScreen() : (XC.tab==='receipt'||XC.tab==='track') ? xcSheetScreen() : xcRecordScreen());
 }
 async function screenAdminControl(){
   if (XC.owner !== State.user.id) XC = { owner:State.user.id, tab:'setup', day:0, dirty:false };
@@ -15242,6 +15260,8 @@ async function screenDashboard(){
     );
   }
   if (State.user.role==='coordinator') await xcCheckMember();
+  if (isPrincipal(State.user)) await xfCheck();
+  if (State.dashTab==='examFollow'){ if (xfSeason()) return await screenExamFollow(); State.dashTab = isPrincipal(State.user) ? 'overview' : 'forms'; }
   if (State.dashTab==='control' && State.user.role==='coordinator'){
     if (xcIsMember()) return '<h2 style="font-size:20px;margin-bottom:20px;">الكنترول الورقي</h2>' + dashTabsHtml() + await screenAdminControl();
     State.dashTab = 'forms';
@@ -15261,7 +15281,6 @@ async function screenDashboard(){
   if (State.dashTab==='overview' && isPrincipal(State.user)){
     return await screenPrincipalOverview();
   }
-  if (State.dashTab==='examFollow' && isPrincipal(State.user)) return await screenExamFollow();
   if (State.dashTab==='communitiesEval' && isPrincipal(State.user)){
     return await screenPrincipalCommunities();
   }
