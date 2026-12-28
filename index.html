@@ -1742,24 +1742,33 @@ function persistAuth(){ try{ localStorage.setItem('dtd_auth', JSON.stringify(AUT
 function loadAuth(){ try{ const a = JSON.parse(localStorage.getItem('dtd_auth')); if (a) AUTH = a; }catch(e){} }
 function clearAuth(){ AUTH = { accessToken:null, refreshToken:null }; try{ localStorage.removeItem('dtd_auth'); }catch(e){} }
 let _refreshPromise = null;
+/* محتوى رمز الدخول (صاحبه ووقت انتهائه) */
+function _jwtBody(t){ try{ return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); }catch(e){ return {}; } }
+/* true جُددت الجلسة، false رفضها الخادم، null تعذّر الاتصال (فلا يُسجَّل خروج المستخدم) */
 async function refreshAuthToken(){
   if (!AUTH.refreshToken) return false;
   /* singleton — إذا التجديد قيد التنفيذ، انتظر نفس الوعد بدل إرسال طلب جديد */
   if (_refreshPromise) return _refreshPromise;
   _refreshPromise = (async function(){
+    await null; /* ليُسند الوعد إلى _refreshPromise قبل أن يُفرَّغ في finally */
+    const ab = new AbortController(), tm = setTimeout(function(){ ab.abort(); }, 15000);
     try{
+      /* قد تكون نافذة أخرى لنفس المستخدم جددت الجلسة، فيُستعمل ما حفظته */
+      let kept = null; try{ kept = JSON.parse(localStorage.getItem('dtd_auth')); }catch(e){}
+      if (kept && kept.refreshToken && kept.refreshToken!==AUTH.refreshToken){ const a = _jwtBody(AUTH.accessToken||''), b = _jwtBody(kept.accessToken||'');
+        if (a.sub && a.sub===b.sub){ AUTH = kept; if (b.exp*1000 > Date.now()+30000) return true; } }
       const res = await fetch(CONFIG.SUPABASE_URL + "/auth/v1/token?grant_type=refresh_token", {
-        method: "POST",
+        method: "POST", signal: ab.signal,
         headers: { "apikey": CONFIG.SUPABASE_ANON_KEY, "Content-Type": "application/json" },
         body: JSON.stringify({ refresh_token: AUTH.refreshToken })
       });
-      if (!res.ok) return false;
+      if (!res.ok) return res.status>=500 || res.status===429 || res.status===408 ? null : false;
       const data = await res.json();
       AUTH.accessToken = data.access_token; AUTH.refreshToken = data.refresh_token;
       persistAuth();
       return true;
-    }catch(e){ return false; }
-    finally{ _refreshPromise = null; }
+    }catch(e){ return null; }
+    finally{ clearTimeout(tm); _refreshPromise = null; }
   })();
   return _refreshPromise;
 }
@@ -1817,9 +1826,13 @@ async function _remoteFetchExec(path, opts){
   try{
     let res = await doFetch();
     if (res.status === 401 && AUTH.refreshToken){
-      if (await refreshAuthToken()){ res = await doFetch(); }
-      else { clearTimeout(timer); logout(); throw new Error('انتهت جلستك. يرجى تسجيل الدخول مجددًا.'); }
-    } else if (res.status === 401){ clearTimeout(timer); logout(); throw new Error('انتهت جلستك. يرجى تسجيل الدخول مجددًا.'); }
+      for (let n=0; n<2 && res.status===401; n++){
+        const again = await refreshAuthToken();
+        if (again===null) throw new Error('خطأ في الاتصال بالشبكة، تحقق من اتصالك بالإنترنت.');
+        if (!again){ clearTimeout(timer); logout('expired'); throw new Error('انتهت جلستك. يرجى تسجيل الدخول مجددًا.'); }
+        res = await doFetch();
+      }
+    } else if (res.status === 401){ clearTimeout(timer); logout('expired'); throw new Error('انتهت جلستك. يرجى تسجيل الدخول مجددًا.'); }
     if (!res.ok){
       let errDetail = '';
       try{ const j = await res.json(); errDetail = j.message || j.hint || j.details || ''; }catch(e2){}
@@ -3733,9 +3746,9 @@ function setUserSession(u){
   }
 }
 function loadUserSession(){ try{ return JSON.parse(localStorage.getItem('dtd_session')); }catch(e){ return null; } }
-function logout(){
-  xcTvClose(); xcSignClose();
-  try{ const _tok = AUTH.accessToken; if (_tok){ fetch(CONFIG.SUPABASE_URL+'/auth/v1/logout', { method:'POST', headers:{ apikey:CONFIG.SUPABASE_ANON_KEY, Authorization:'Bearer '+_tok } }).catch(function(){}); } }catch(e){}
+function logout(why){
+  xcTvClose(); xcSignClose(); if (why!=='expired') xcDraftClear();
+  try{ const _tok = AUTH.accessToken; if (_tok){ fetch(CONFIG.SUPABASE_URL+'/auth/v1/logout?scope=local', { method:'POST', headers:{ apikey:CONFIG.SUPABASE_ANON_KEY, Authorization:'Bearer '+_tok } }).catch(function(){}); } }catch(e){}
   try{ localStorage.removeItem('dtd_session'); }catch(e){} clearAuth(); State.user=null; NotifUI.open=false; NotifUI.compose=false;
   if (_connectivityInterval){ clearInterval(_connectivityInterval); _connectivityInterval = null; }
   _notifCache = null; _commCache = null; _pendingCache = null; _examSavedCache = null;
@@ -10434,15 +10447,16 @@ async function xcCheckMember(){
   catch(e){ if (/\(404\)/.test(e.message||'')) _xcMember = { id:id, ok:false }; }
 }
 function xcPost(rec){ return remoteFetch('exam_control?on_conflict=id', { method:'POST', prefer:'resolution=merge-duplicates,return=minimal', body:{ id:rec.id, school:rec.school, kind:rec.kind, payload:rec.payload, updated_at:rec.updated_at } }); }
-async function xcLoad(){
-  const school = State.user.school, mine = xcLocal().filter(function(r){ return r.school===school; });
-  let rows = mine; XC.remote = false;
+/* ok: إن أُعطيت وأعادت false بعد وصول البيانات (بدأ المستخدم بالتعديل) لا يُستبدل شيء */
+async function xcLoad(ok){
+  const X = XC, school = State.user.school, mine = xcLocal().filter(function(r){ return r.school===school; });
+  let rows = mine, remote = false;
   if (isRemote()){
     let got = null;
     try{ got = await remoteFetch('exam_control?school=eq.'+encodeURIComponent(school)+'&order=updated_at.desc', { range:'0-4999' }) || []; }
-    catch(e){ if (!/\(404\)|exam_control/.test(e.message||'')) throw e; }
+    catch(e){ if (!/\(404\)/.test(e.message||'')) throw e; }
     if (got){
-      XC.remote = true; rows = got;
+      remote = true; rows = got;
       if (mine.length){
         for (const r of mine){
           if ((r.kind==='base'||r.kind==='seats') && got.some(function(x){ return x.kind===r.kind; })) continue;
@@ -10452,6 +10466,8 @@ async function xcLoad(){
       }
     }
   }
+  if (XC!==X || (ok && !ok())) return false;
+  XC.remote = remote;
   XC.records = rows.filter(function(r){ return r.kind!=='base' && r.kind!=='seats'; });
   XC.seats = rows.find(function(r){ return r.kind==='seats'; }) || null;
   XC.base = rows.find(function(r){ return r.kind==='base'; }) || null;
@@ -10461,11 +10477,46 @@ async function xcLoad(){
     XC.base = { id:xcNewId(), school:school, kind:'base', payload:{ settings:{ semester:SEMESTER_LABELS[(st&&st.current_semester)||'1']||'الأول', year: yr ? yr[0] : String(hijriPartsOf(new Date()).year) }, days:[] } };
   }
   XC.synced = XC.remote && rows.indexOf(XC.base)>-1 ? JSON.stringify(XC.base.payload) : null;
-  XC.loadedAt = Date.now();
+  XC.loadedAt = Date.now(); return true;
 }
+/* نص ثابت للمقارنة؛ لأن القاعدة تعيد ترتيب الحقول */
+function xcCanon(o){ return JSON.stringify(o, function(k, v){ return v && typeof v==='object' && !Array.isArray(v) ? Object.keys(v).sort().reduce(function(a,x){ a[x] = v[x]; return a; }, {}) : v; }); }
+/* أحدث البيانات عند تبديل النافذة أو العودة إلى الجهاز، ما لم يكن هناك تعديل جارٍ */
+async function xcFresh(){
+  const X = XC, idle = function(){ const f = document.activeElement, root = document.getElementById('xcRoot'); return XC===X && root && State.user && State.user.id===X.owner && !X.pending && !X.dirty && !X.recSaving && !XC_SG && !XC_TV && !(f && root.contains(f) && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName)); };
+  if (!X.base || !X.remote || X.freshing || document.hidden || Date.now()-X.loadedAt<60000 || !idle()) return;
+  const sign = function(){ return [X.base, X.seats].concat(X.records).map(function(r){ return r ? r.id+r.updated_at : ''; }).sort().join(); }, was = sign(), night = dateToIso(new Date(X.loadedAt))!==dateToIso(new Date());
+  X.freshing = true;
+  try{ if (await xcLoad(idle) && (night || sign()!==was)){ xcUse(); xcReopen(night); xcRefresh(); } }
+  catch(e){ console.warn(e.message); }
+  X.freshing = false;
+}
+function xcReopen(night){
+  const f = XC.form; if (!f) return;
+  if (!f.isNew){ const r = XC.records.find(function(x){ return x.id===f.id; }); if (r) xcOpenRec(r); else if (f.kind==='daily') xcOpenDaily(f.payload.date); else xcOpenForm(xcBlank(f.kind, f.payload.type)); }
+  else if (f.kind==='daily') xcOpenDaily(night ? xcNearDay() : f.payload.date);
+  else if (night) xcOpenForm(xcBlank(f.kind, f.payload.type));
+}
+document.addEventListener('visibilitychange', xcFresh);
+/* مسودة النموذج الجاري على الجهاز: قد يغلق الآيباد الصفحة في الخلفية قبل الحفظ */
+const LS_XCD = 'dtd_xc_draft';
+function xcDraftClear(){ try{ localStorage.removeItem(LS_XCD); }catch(e){} }
+function xcDraftKeep(){
+  if (!State.user || XC.owner!==State.user.id || !XC.form) return;
+  try{ if (XC.dirty) localStorage.setItem(LS_XCD, JSON.stringify({ user:XC.owner, at:Date.now(), tab:XC.tab, form:XC.form })); else if (XC.drafted) localStorage.removeItem(LS_XCD); XC.drafted = XC.dirty; }catch(e){}
+}
+function xcDraftBack(){
+  let d = null; try{ d = JSON.parse(localStorage.getItem(LS_XCD)); }catch(e){}
+  if (!d || d.user!==State.user.id) return;
+  const f = d.form||{}, p = f.payload, r = p && XC.records.find(function(x){ return x.id===f.id; }), other = p && f.kind==='daily' && xcDailyOf(p.date, p.wing||'');
+  if (!p || f.school!==State.user.school || Date.now()-d.at>864e5 || !xcTabs().some(function(t){ return t[0]===d.tab; }) || (f.isNew ? r || other : !r || r.updated_at!==f.updated_at)){ xcDraftClear(); return; }
+  if (p.wing) XC.wing = p.wing;
+  XC.tab = d.tab; XC.form = f; XC.dirty = XC.drafted = true; setTimeout(function(){ toast('استُعيد نموذج لم يُحفظ. راجعه ثم اضغط «حفظ».'); }, 300);
+}
+window.addEventListener('beforeunload', function(e){ if (State.user && XC.owner===State.user.id && (XC.pending || XC.dirty)){ xcDraftKeep(); e.preventDefault(); e.returnValue = ''; } });
 /* دمج تعديلين متزامنين على الجدول: يُحفظ تعديل كلٍّ منهما ما لم يغيّرا الخانة نفسها (فيبقى الأخير)؛ وإن اختلف عدد الأيام أو المواد تُعتمد النسخة المحفوظة */
 function xcMerge(old, mine, theirs, note){
-  const J = JSON.stringify; if (J(mine)===J(old)) return theirs; if (J(theirs)===J(old) || J(mine)===J(theirs)) return mine;
+  const J = xcCanon; if (J(mine)===J(old)) return theirs; if (J(theirs)===J(old) || J(mine)===J(theirs)) return mine;
   const obj = function(x){ return x && typeof x==='object'; };
   if (!obj(mine) || !obj(theirs)) return mine;
   if (Array.isArray(mine)){ if (!Array.isArray(old) || mine.length!==theirs.length || mine.length!==old.length){ note.lost = true; return theirs; } return mine.map(function(v,i){ return xcMerge(old[i], v, theirs[i], note); }); }
@@ -10480,6 +10531,8 @@ async function xcStoreBase(X){
     const got = await remoteFetch(url+'&updated_at=eq.'+encodeURIComponent(X.base.updated_at), { method:'PATCH', prefer:'return=representation', body:{ payload:JSON.parse(sent), updated_at:at } });
     if (got && got.length){ X.base.updated_at = got[0].updated_at; X.synced = sent; return; }
     const cur = await remoteFetch(url, { range:'0-0' }); if (!cur || !cur.length) throw new Error('تعذّر الحفظ: لم يعد جدول الاختبارات متاحًا لهذا الحساب.');
+    /* وصل الحفظ السابق وانقطع ردّه */
+    if (xcCanon(cur[0].payload)===xcCanon(JSON.parse(sent))){ X.base.updated_at = cur[0].updated_at; X.synced = sent; return; }
     const note = {}; X.base.payload = xcMerge(JSON.parse(X.synced), X.base.payload, cur[0].payload, note);
     X.synced = JSON.stringify(cur[0].payload); X.base.updated_at = cur[0].updated_at;
     if (XC===X) xcRefresh();
@@ -10506,6 +10559,7 @@ async function xcStoreRec(rec, isNew){
   const at = nowIso(), got = await remoteFetch(url+'&updated_at=eq.'+encodeURIComponent(rec.updated_at), { method:'PATCH', prefer:'return=representation', body:{ payload:rec.payload, updated_at:at } });
   if (got && got.length){ rec.updated_at = got[0].updated_at; return; }
   const cur = await remoteFetch(url, { range:'0-0' });
+  if (cur && cur.length && xcCanon(cur[0].payload)===xcCanon(rec.payload)){ rec.updated_at = cur[0].updated_at; return; } /* وصل الحفظ السابق وانقطع ردّه */
   if (cur && cur.length){ keep(cur[0]); throw new Error('عدّل مستخدم آخر هذا السجل بعد أن فتحته. افتحه من السجلات المحفوظة لترى آخر نسخة، ثم أعد تعديلك.'); }
   XC.records = XC.records.filter(function(r){ return r.id!==rec.id; }); throw new Error('حذف مستخدم آخر هذا السجل.');
 }
@@ -10513,18 +10567,23 @@ async function xcRemove(id){
   if (XC.remote) await remoteFetch('exam_control?id=eq.'+encodeURIComponent(id), { method:'DELETE' });
   else xcLocalSave(xcLocal().filter(function(r){ return r.id!==id; }));
 }
-function xcSaveBase(){
-  clearTimeout(XC.timer);
-  const owner = XC.owner, X = XC;
-  X.pending = true; xcSaveNote('جارٍ الحفظ...');
+function xcNetErr(e){ return /Load failed|Failed to fetch|NetworkError|network|بالشبكة|مهلة الاتصال|\((408|429|5\d\d)\)/i.test((e&&e.message)||''); }
+function xcSaveBase(){ XC.pending = true; XC.failed = false; xcSaveNote('جارٍ الحفظ...'); xcSaveSoon(XC, 700); }
+function xcSaveSoon(X, wait){
+  clearTimeout(X.timer);
   X.timer = setTimeout(async function(){
     X.timer = null;
-    if (!State.user || State.user.id !== owner) return;
-    try{ await (X.saving = (X.saving||Promise.resolve()).catch(function(){}).then(function(){ return xcStoreBase(X); })); if (!X.timer){ X.pending = false; xcSaveNote('تم الحفظ ✓'); } }
-    catch(e){ xcSaveNote('لم يُحفظ آخر تعديل'); toast(arabicError(e)); }
-  }, 700);
+    if (!State.user || State.user.id !== X.owner || XC !== X) return;
+    try{ await (X.saving = (X.saving||Promise.resolve()).catch(function(){}).then(function(){ return xcStoreBase(X); })); if (!X.timer){ X.pending = X.failed = false; xcSaveNote('تم الحفظ ✓'); } }
+    catch(e){
+      /* انقطاع الشبكة: يُعاد الحفظ تلقائيًا حتى ينجح */
+      const net = xcNetErr(e); xcSaveNote(net ? 'لم يُحفظ آخر تعديل بعد. يُعاد الحفظ تلقائيًا، فلا تغلق الصفحة.' : 'لم يُحفظ آخر تعديل');
+      if (!X.failed || !net) toast(arabicError(e)); X.failed = true; if (net && !X.timer) xcSaveSoon(X, 8000);
+    }
+  }, wait);
 }
-function xcSaveNote(t){ const el = document.getElementById('xcSaved'); if (el) el.textContent = t; }
+window.addEventListener('online', function(){ if (XC.pending && XC.failed) xcSaveSoon(XC, 300); });
+function xcSaveNote(t){ XC.note = t; const el = document.getElementById('xcSaved'); if (el) el.textContent = t; }
 
 /* ---------- عناصر النموذج المطبوع ---------- */
 function xcV(v){ return v ? esc(v) : ''; }
@@ -11377,7 +11436,7 @@ function xcHtml(){
   if (!xcTabs().some(function(t){ return t[0]===XC.tab; })) XC.tab = xcTabs()[0][0];
   return (isRemote() && !XC.remote ? '<div class="xc-warn">يُحفظ الكنترول الورقي على هذا الجهاز فقط لأن جدول <b dir="ltr">exam_control</b> غير موجود في قاعدة البيانات. شغّل أوامر SQL من «إعدادات النظام» (البند 14)، وستُرفع البيانات المحفوظة هنا تلقائيًا.</div>' : '')+
     '<div class="xc-tabs" role="tablist">'+xcTabs().map(function(t){ return '<button class="xc-tab'+(XC.tab===t[0]?' active':'')+'" role="tab" aria-selected="'+(XC.tab===t[0])+'" data-xc="tab" data-tab="'+t[0]+'">'+ic(t[1])+'<span>'+t[2]+'</span></button>'; }).join('')+'</div>'+
-    '<div class="xc-hint" id="xcSaved" aria-live="polite" style="min-height:22px"></div>'+
+    '<div class="xc-hint" id="xcSaved" aria-live="polite" style="min-height:22px">'+(XC.pending?esc(XC.note||''):'')+'</div>'+
     (XC.tab==='access' ? xcAccessScreen() : XC.tab==='tv' ? xcTvScreen() : XC.tab==='setup' ? (xcLimited() ? xcScheduleView() : xcSetupScreen()) : XC.tab==='all' ? xcAllScreen() : XC.tab==='envelope' ? xcEnvelopeScreen() : (XC.tab==='receipt'||XC.tab==='track') ? xcSheetScreen() : xcRecordScreen());
 }
 async function screenAdminControl(){
@@ -11387,7 +11446,7 @@ async function screenAdminControl(){
   X.users = r[0]; X.plat = r[1];
   if (State.user.role==='admin' && isRemote()) X.members = await remoteFetch('exam_control_members?select=user_id,scope', { timeout:8000 }).catch(function(){ return null; });
   if (!X.base || (!X.pending && !X.dirty && Date.now()-X.loadedAt > 60000)) await xcLoad();
-  xcUse();
+  xcUse(); if (!X.form) xcDraftBack();
   return '<div id="xcRoot">'+xcHtml()+'</div>';
 }
 function xcRefresh(){
@@ -11400,6 +11459,7 @@ function xcRefresh(){
   xcDraw();
 }
 function xcDraw(){
+  xcDraftKeep();
   const tv = document.getElementById('xcTvPrev'); if (tv){ xcTvDraw(tv, { rows:XC.base.payload, at:new Date(XC.loadedAt), ok:true }); return; }
   const host = document.getElementById('xcPrev'); if (!host) return;
   host.innerHTML = xcCurrentPages().join(''); xcFit(host);
@@ -11486,7 +11546,7 @@ function bindAdminControl(){
     const el = e.target.closest('[data-xc]'); if (!el || el.disabled) return;
     const a = el.getAttribute('data-xc'), days = XC.base.payload.days, i = +el.getAttribute('data-i'), id = el.getAttribute('data-id');
     const touch = function(){ xcSaveBase(); xcRefresh(); };
-    if (a==='tab'){ const t = el.getAttribute('data-tab'); if (t===XC.tab || !xcLeave()) return; XC.dirty = false; XC.tab = t; XC.q = ''; if (['pledge','sample','daily'].indexOf(t)>-1) { if (t==='daily') xcOpenDaily(xcNearDay()); else xcOpenForm(xcBlank(t)); } xcRefresh(); if (t==='receipt') xcPullDaily(); }
+    if (a==='tab'){ const t = el.getAttribute('data-tab'); if (t===XC.tab || !xcLeave()) return; XC.dirty = false; XC.tab = t; XC.q = ''; if (['pledge','sample','daily'].indexOf(t)>-1) { if (t==='daily') xcOpenDaily(xcNearDay()); else xcOpenForm(xcBlank(t)); } xcRefresh(); if (t==='receipt') xcPullDaily(); xcFresh(); }
     else if (a==='addDay'){ const last = days.length && isoToDate(days[days.length-1].date); let date = '';
       if (last){ last.setDate(last.getDate()+1); while (last.getDay()>4) last.setDate(last.getDate()+1); date = dateToIso(last); }
       const g = xcGrades(); days.push({ date:date, rows:(g.length?g:['']).map(function(x){ return { grade:x }; }) }); touch(); }
@@ -11525,7 +11585,7 @@ function bindAdminControl(){
     else if (a==='pdfHalls') xcPdf(xcHallPages(XC.form.payload), 'بيان اللجان '+xcHijri(XC.form.payload.date).replace(/\//g,'-')+' '+(XC.form.payload.preparer||''), el);
     else if (a==='pullCases'){ const p = XC.form.payload, was = p.rows.map(function(x){ return xcNamed(p,x); }); p.cases = p.cases.concat(xcDayCases(p)); xcSync(p, was); XC.dirty = true; xcRefresh(); }
     else if (a==='delCase'){ const c = XC.form.payload.cases[i]; if (!c.student || confirm('حذف حالة '+c.student+' من التقرير؟')){ const p = XC.form.payload, was = p.rows.map(function(x){ return xcNamed(p,x); }); p.cases.splice(i,1); xcSync(p, was); XC.dirty = true; xcRefresh(); } }
-    else if (a==='fill'){ if (XC.tab==='track') await xcPullDaily(); const s = XC.base.payload.settings, set = function(r,k,v){ if (!r[k] && v) r[k] = v; };
+    else if (a==='fill'){ if (XC.tab==='track') await xcPullDaily(); const days = XC.base.payload.days, s = XC.base.payload.settings, set = function(r,k,v){ if (!r[k] && v) r[k] = v; };
       days.forEach(function(d){ d.rows.forEach(function(r){ const pr = r.period||XC_P1, all = d.date && xcDayAll(d.date), rep = all && all.rows.find(function(y){ return y.grade===r.grade && y.subject===r.subject && y.period===pr; });
           const g = rep;
           if (XC.tab==='receipt'){ set(r,'rTeacher',r.teacher); set(r,'rMember',s.control); }
@@ -11539,7 +11599,7 @@ function bindAdminControl(){
     else if (a==='unsign' && XC.tab==='envelope'){ if (!confirm('إزالة هذا التوقيع؟')) return; el.disabled = true; try{ await xcEnvStore(days[XC.day].date, el.getAttribute('data-role'), null); xcRefresh(); toast('أُزيل التوقيع.'); }catch(err){ el.disabled = false; toast(arabicError(err)); } }
     else if (a==='sign'){ if (XC.recSaving){ toast('لحظة، يجري الحفظ.'); return; } if (XC.tab==='daily') xcDaySign(); else xcSignOpen(el.getAttribute('data-role')); }
     else if (a==='unsign'){ const k = el.getAttribute('data-role'); if (!confirm('إزالة توقيع '+xcSignName(k, XC.form.payload.type)+'؟')) return; delete XC.form.payload.sign[k]; XC.dirty = true; xcRefresh(); toast('أُزيل التوقيع. اضغط «حفظ» لتثبيت ذلك.'); }
-    else if (a==='save'){ const p = XC.form.payload; if (XC.recSaving) return;
+    else if (a==='save'){ const X = XC, form = X.form, p = form.payload; if (X.recSaving){ X.saveAgain = true; return; }
       if (XC.tab==='daily'){ const z = xcNoAbs(p); if (z.length && confirm('لم يُكتب غياب في: '+z.map(function(x){ return x.subject; }).join('، ')+'.\n\nموافق: لا يوجد غياب، ويُسجل 0.\nإلغاء: يُحفظ التقرير وتبقى الخانة فارغة لإكمالها لاحقًا.')){ xcZero(z); xcRefresh(); } }
       if (XC.tab==='pledge' && !p.student){ toast('اختر اسم الطالب أولاً.'); return; }
       if (XC.tab==='sample' && (!p.subject || !p.grade)){ toast('اختر المادة والصف أولاً.'); return; }
@@ -11547,11 +11607,17 @@ function bindAdminControl(){
         const dup = xcDailyOf(p.date, p.wing||''); if (dup && dup.id!==XC.form.id){ toast('يوجد تقرير محفوظ لهذا اليوم'+(p.wing?' للمراقب نفسه':'')+'. افتحه من القائمة وعدّل عليه.'); return; } }
       const old = XC.tab==='pledge' || XC.tab==='daily' ? Object.keys(XC_SIGN).filter(function(k){ return xcSignState(p,k)==='old'; }) : [];
       if (old.length){ if (!confirm('تغيّرت البيانات بعد توقيع '+old.map(function(k){ return xcSignName(k, p.type); }).join(' و')+'. سيُحفظ دون هذا التوقيع. هل تريد المتابعة؟')) return; old.forEach(function(k){ delete p.sign[k]; }); }
-      XC.recSaving = true;
-      const rec = JSON.parse(JSON.stringify(XC.form)), isNew = !!rec.isNew; delete rec.isNew; el.disabled = true;
-      try{ await xcStoreRec(rec, isNew); XC.form.updated_at = rec.updated_at; if (rec.created_by) XC.form.created_by = rec.created_by; const k = XC.records.findIndex(function(x){ return x.id===rec.id; }); if (k>-1) XC.records[k] = rec; else XC.records.unshift(rec); delete XC.form.isNew; XC.dirty = false; xcRefresh(); toast('تم الحفظ ✓'); }
-      catch(err){ el.disabled = false; const bx = document.getElementById('xcList'); if (bx) bx.innerHTML = xcList(); toast(arabicError(err)); }
-      XC.recSaving = false; }
+      X.recSaving = true; X.saveAgain = false;
+      const sent = JSON.stringify(form), rec = JSON.parse(sent), isNew = !!rec.isNew; delete rec.isNew; el.disabled = true;
+      try{ await xcStoreRec(rec, isNew);
+        /* ما كُتب أثناء الحفظ، أو نموذج آخر فُتح خلاله، يبقى كما هو */
+        const same = JSON.stringify(form)===sent; form.updated_at = rec.updated_at; if (rec.created_by) form.created_by = rec.created_by; delete form.isNew;
+        const k = X.records.findIndex(function(x){ return x.id===rec.id; }); if (k>-1) X.records[k] = rec; else X.records.unshift(rec);
+        X.recSaving = false; if (XC===X){ if (X.form===form && same) X.dirty = false;
+          if (X.form===form && same) xcRefresh(); else { const bx = document.getElementById('xcList'), bt = document.querySelector('#xcRoot [data-xc="save"]'); if (bx) bx.innerHTML = xcList(); if (bt) bt.disabled = false; }
+          toast(X.form===form && !same ? 'تم الحفظ. اضغط «حفظ» مرة أخرى لما كتبته بعده.' : 'تم الحفظ ✓'); } }
+      catch(err){ X.recSaving = false; const bt = document.querySelector('#xcRoot [data-xc="save"]'); if (bt) bt.disabled = false; const bx = document.getElementById('xcList'); if (bx) bx.innerHTML = xcList(); toast(arabicError(err)+(xcNetErr(err)?' ما كتبته باقٍ في النموذج، فأعد الحفظ.':'')); return; }
+      if (X.saveAgain && XC===X && X.form===form && X.dirty){ const bt = document.querySelector('#xcRoot [data-xc="save"]'); if (bt) bt.click(); } }
     else if (a==='print') xcPrint(xcCurrentPages(), xcFileName(), el);
     else if (a==='pdf') xcPdf(xcCurrentPages(), xcFileName(), el);
     else if (a==='blank') xcPrint(xcRecPages({ kind:XC.tab, payload:xcEmptyPayload(XC.tab, XC.form.payload) }));
@@ -22661,7 +22727,7 @@ function arabicError(e){
   if (msg.includes('not null') || msg.includes('null value')) return 'حقل إلزامي مفقود، يرجى التحقق من البيانات.';
   if (msg.includes('permission denied') || msg.includes('insufficient privilege')) return 'ليس لديك صلاحية لتنفيذ هذا الإجراء.';
   if (msg.includes('JWT') || msg.includes('token') || msg.includes('auth')) return 'انتهت جلستك، يرجى تسجيل الدخول مجدداً.';
-  if (msg.includes('network') || msg.includes('fetch') || msg.includes('Failed to fetch')) return 'خطأ في الاتصال بالشبكة، تحقق من اتصالك بالإنترنت.';
+  if (msg.includes('network') || msg.includes('fetch') || msg.includes('Failed to fetch') || msg.includes('Load failed')) return 'خطأ في الاتصال بالشبكة، تحقق من اتصالك بالإنترنت.';
   if (msg.includes('timeout')) return 'انتهت مهلة الطلب، يرجى المحاولة مجدداً.';
   if (msg.includes('storage') || msg.includes('quota')) return 'مساحة التخزين ممتلئة.';
   return msg;
