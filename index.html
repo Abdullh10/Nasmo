@@ -10662,9 +10662,19 @@ function xcSignDone(form, role){
     XC.dirty = true; xcRefresh(); const sv = document.querySelector('#xcRoot [data-xc="save"]'); if (sv) sv.click();
   };
 }
+/* خانة الغياب الفارغة تعني أنه لا غائب، للمواد التي حان وقتها فقط: فترة لم تبدأ بعد لا يُسجَّل لها حضور كامل */
+function xcNoAbs(p){
+  const now = new Date(), today = dateToIso(now), day = XC.base.payload.days.find(function(d){ return d.date===p.date; });
+  return p.rows.filter(function(x){
+    if (!x.subject || (x.absent!=='' && x.absent!=null) || x.total==='' || x.total==null || !p.date || p.date>today) return false;
+    const r = day && day.rows.find(function(y){ return y.grade===x.grade && y.subject===x.subject && (y.period||XC_P1)===x.period; }), tm = xcMin((r||{}).time);
+    return p.date<today || tm==null || now.getHours()*60+now.getMinutes()>=tm; });
+}
+function xcZero(list){ list.forEach(function(x){ x.absent = '0'; x.present = String(+x.total||0); }); if (list.length) XC.dirty = true; }
 function xcDaySign(){
+  const zero = xcNoAbs(XC.form.payload); if (zero.length){ xcZero(zero); xcRefresh(); }
   const p = XC.form.payload, no = p.rows.filter(function(x){ return x.absent==='' || x.absent==null || x.total===''; }), ck = XC_CHECKS.filter(function(c){ return !((p.checks||{})[c[0]]||{}).v; }).length;
-  const miss = (p.preparer?[]:['اسم المراقب']).concat(no.map(function(x){ return 'غياب '+x.subject+' (اكتب 0 إن لم يغب أحد)'; }), ck?['بنود سير العمل غير المحددة ('+ck+')']:[]);
+  const miss = (p.preparer?[]:['اسم المراقب']).concat(no.map(function(x){ return x.total==='' ? 'عدد المتقدمين في '+x.subject : 'غياب '+x.subject+' (لم يحن وقت اختبارها بعد)'; }), ck?['بنود سير العمل غير المحددة ('+ck+')']:[]);
   if (miss.length){ toast('أكمل قبل التوقيع: '+miss.join('، ')+'.'); return; }
   xcSignPad({ who:'مراقب الممر', name:p.preparer, view:'التقرير اليومي', hint:'راجع التقرير كاملًا، ثم وقّع داخل المربع.', page:function(){ return xcDailyPages(p).join(''); }, done:xcSignDone(XC.form, 'preparer') });
 }
@@ -11149,8 +11159,8 @@ function xcDailyForm(){
   const wings = xcWings(), sm = XC.base.payload.settings.monitors||{}, wn = function(w){ return esc((sm[w]||'مراقب ممر '+xcGrade(w))+' — اللجان '+xcRange(xcWingHalls(w))); };
   return '<div class="xc-grid">'+xcField('يوم الاختبار', '<select class="input" data-xdaily>'+opts.map(function(d){ return '<option value="'+d+'"'+(d===p.date?' selected':'')+'>'+xcDay(d)+' '+xcHijri(d)+(xcDailyOf(d, p.wing||'')?' — محفوظ':'')+'</option>'; }).join('')+'</select>')+(p.wing ? xcField('مراقب الممر ولجانه', xcLimited() && xcMyWing() ? '<div class="input" style="display:flex;align-items:center;height:auto">'+wn(p.wing)+'</div>' : '<select class="input" data-xwing>'+wings.map(function(w){ return '<option value="'+esc(w)+'"'+(w===p.wing?' selected':'')+'>'+wn(w)+(xcDailyOf(p.date,w)?' — محفوظ':'')+'</option>'; }).join('')+'</select>') : xcField('معد التقرير', xcSelStaff('data-xf="preparer"', p.preparer)))+'</div>'+
     (p.wing && xcFreeHalls().length ? '<p class="xc-warn">'+esc(xcFreeHalls().join('، '))+' غير مسندة لمراقب، فطلابها ('+XC.students.filter(function(x){ return !xcWing(x.section); }).length+') ليسوا في أي تقرير. '+(xcLimited()?'أبلغ مسؤول الكنترول.':'حدد مراقبها من «جدول الاختبارات والإعدادات» ← «أرقام الجلوس واللجان».')+'</p>' : '')+
-    '<h4 class="xc-h4">أولًا: الحضور والغياب</h4>'+(p.rows.length ? '<p class="xc-hint">اكتب عدد الغائبين فقط (0 إن لم يغب أحد). المتقدمون من '+(p.wing?'كشف أرقام الجلوس للجان هذا المراقب فقط':XC.seats?'كشف أرقام الجلوس':'بيانات الطلاب')+'، ويمكن تعديل العدد.</p><div class="xc-scroll"><table class="xc-ed">'+H(['المادة','المتقدمون','الغائبون','الحاضرون'])+'<tbody>'+p.rows.map(function(g,i){ const k = 'data-xf="rows.'+i+'.';
-      return '<tr><td><b>'+esc(g.subject)+'</b><div class="xc-hint">'+esc(xcGrade(g.grade))+' · '+esc(g.period)+'</div></td><td>'+xcInp(k+'total" data-count="'+i+'"', g.total, 'inputmode="numeric"','n')+'</td><td>'+xcInp(k+'absent" data-count="'+i+'"', g.absent, 'inputmode="numeric" placeholder="—"','n')+'</td><td><b data-present="'+i+'">'+esc(g.present||'—')+'</b></td></tr>'; }).join('')+'</tbody></table></div>'
+    '<h4 class="xc-h4">أولًا: الحضور والغياب</h4>'+(p.rows.length ? '<p class="xc-hint">اكتب عدد الغائبين فقط، واترك الخانة فارغة إن لم يغب أحد، فتُحسب 0 عند الحفظ أو التوقيع بعد بدء الاختبار. المتقدمون من '+(p.wing?'كشف أرقام الجلوس للجان هذا المراقب فقط':XC.seats?'كشف أرقام الجلوس':'بيانات الطلاب')+'، ويمكن تعديل العدد.</p><div class="xc-scroll"><table class="xc-ed">'+H(['المادة','المتقدمون','الغائبون','الحاضرون'])+'<tbody>'+p.rows.map(function(g,i){ const k = 'data-xf="rows.'+i+'.';
+      return '<tr><td><b>'+esc(g.subject)+'</b><div class="xc-hint">'+esc(xcGrade(g.grade))+' · '+esc(g.period)+'</div></td><td>'+xcInp(k+'total" data-count="'+i+'"', g.total, 'inputmode="numeric"','n')+'</td><td>'+xcInp(k+'absent" data-count="'+i+'"', g.absent, 'inputmode="numeric" placeholder="0"','n')+'</td><td><b data-present="'+i+'">'+esc(g.present||'—')+'</b></td></tr>'; }).join('')+'</tbody></table></div>'
       : '<p class="xc-warn">لا توجد مواد في هذا اليوم ضمن جدول الاختبارات. اختر يومًا آخر أو أضف مواده من «جدول الاختبارات والإعدادات».</p>')+
     '<h4 class="xc-h4">ثانيًا: حالات الطلاب والإجراء المتخذ</h4>'+
       (XC.seats && p.rows.length ? '<div class="xc-day"><div class="xc-grid">'+xcField('أرقام الجلوس', '<input class="input" id="xcSeatIn" inputmode="text" placeholder="مثال: 1005 2010 3001">')+xcField('الحالة', '<select class="input" id="xcSeatType">'+XC_CASES.map(function(t){ return '<option>'+t+'</option>'; }).join('')+'</select>')+
@@ -11530,6 +11540,7 @@ function bindAdminControl(){
     else if (a==='sign'){ if (XC.recSaving){ toast('لحظة، يجري الحفظ.'); return; } if (XC.tab==='daily') xcDaySign(); else xcSignOpen(el.getAttribute('data-role')); }
     else if (a==='unsign'){ const k = el.getAttribute('data-role'); if (!confirm('إزالة توقيع '+xcSignName(k, XC.form.payload.type)+'؟')) return; delete XC.form.payload.sign[k]; XC.dirty = true; xcRefresh(); toast('أُزيل التوقيع. اضغط «حفظ» لتثبيت ذلك.'); }
     else if (a==='save'){ const p = XC.form.payload; if (XC.recSaving) return;
+      if (XC.tab==='daily'){ const z = xcNoAbs(p); if (z.length && confirm('لم يُكتب غياب في: '+z.map(function(x){ return x.subject; }).join('، ')+'.\n\nموافق: لا يوجد غياب، ويُسجل 0.\nإلغاء: يُحفظ التقرير وتبقى الخانة فارغة لإكمالها لاحقًا.')){ xcZero(z); xcRefresh(); } }
       if (XC.tab==='pledge' && !p.student){ toast('اختر اسم الطالب أولاً.'); return; }
       if (XC.tab==='sample' && (!p.subject || !p.grade)){ toast('اختر المادة والصف أولاً.'); return; }
       if (XC.tab==='daily'){ if (!p.rows.length){ toast('اختر يومًا فيه اختبار أولاً.'); return; }
