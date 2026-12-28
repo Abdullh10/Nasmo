@@ -1077,7 +1077,12 @@ html.cr-open, html.cr-open body{ overflow:hidden; }
 .xc-sgm{ position:fixed; inset:0; z-index:99999; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); background:var(--bg); padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 .xc-sgv{ overflow:auto; -webkit-overflow-scrolling:touch; background:#6B7785; padding:8px; } .xc-sgv .xc-w{ margin:0 auto; } .xc-sgp{ display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; gap:10px; padding:18px; min-height:0; } .xc-sgp b{ font-size:18px; } .xc-sgp p{ margin:4px 0 0; font-size:14px; color:var(--muted); } .xc-sgp .xc-sge{ color:var(--danger); font-weight:700; min-height:1.5em; margin:0; }
 .xc-sgc{ position:relative; max-height:380px; min-height:0; background:#fff; border:2px dashed #7C8CA0; border-radius:12px; overflow:hidden; } .xc-sgc canvas{ position:absolute; inset:0; width:100%; height:100%; touch-action:none; -webkit-user-select:none; user-select:none; cursor:crosshair; } .xc-sgc span{ position:absolute; inset:0; display:grid; place-items:center; color:#5B6B80; font-size:20px; pointer-events:none; } .xc-sgc span[hidden]{ display:none; } .xc-sgp .xc-btns{ margin:0; } .xc-sgp .btn{ min-height:46px; }
-@media (max-width:760px), (orientation:portrait){ .xc-sgm{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1.1fr) minmax(0,1fr); } .xc-sgp{ padding:12px 14px; gap:6px; } }
+.xc-sgn{ display:flex; align-items:center; gap:10px; } .xc-sgn>div{ flex:1; min-width:0; } .xc-sgz{ display:none; flex:none; }
+@media (orientation:portrait){ .xc-sgm{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1.1fr) minmax(0,1fr); } .xc-sgp{ padding:12px 14px; gap:6px; } }
+/* الجوال: مربع توقيع أكبر، وزر لتكبير نص الورقة، وأزرار تناسب الإصبع */
+@media (max-width:600px), (max-height:500px){ .xc-sgz{ display:inline-flex; } .xc-sgm .btn,#xcRoot .btn{ min-height:42px; } }
+@media (max-width:600px) and (orientation:portrait){ .xc-sgm{ grid-template-rows:minmax(0,1fr) minmax(0,1.15fr); } }
+@media (max-height:500px) and (orientation:landscape){ .xc-sgm{ grid-template-columns:minmax(0,.8fr) minmax(0,1fr); padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); } .xc-sgp{ padding:8px 12px; gap:4px; } .xc-sgp b{ font-size:15px; } .xc-sgp p:not(.xc-sge){ display:none; } .xc-sgp .xc-sge{ min-height:0; font-size:13px; } }
 /* شاشة المتابعة: كل المقاسات من --u (‏1/160 من العرض) */
 .xc-tvbox{ position:relative; width:100%; padding-top:56.25%; border:1px solid var(--border); border-radius:12px; overflow:hidden; } .xc-tvbox>.xc-tv{ position:absolute; inset:0; }
 .xc-tv{ --u:8px; direction:rtl; background:#EEF2F7; color:#0F1B2A; display:grid; grid-template-rows:auto auto auto minmax(0,1fr) auto; gap:calc(var(--u)*.8); padding:0 0 calc(var(--u)*.6); font-size:calc(var(--u)*1.7); line-height:1.25; overflow:hidden; }
@@ -10741,14 +10746,22 @@ function xcDaySign(){
 function xcSignPad(o){
   if (XC_SG) xcSignClose();
   const el = document.createElement('div'); el.className = 'xc-sgm'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','توقيع '+o.who);
-  el.innerHTML = '<div class="xc-sgv" tabindex="0" aria-label="'+o.view+'"><div></div></div><div class="xc-sgp"><div><b>توقيع '+esc(o.who)+': '+esc(o.name)+'</b><p>'+o.hint+'</p></div>'+
+  el.innerHTML = '<div class="xc-sgv" tabindex="0" aria-label="'+o.view+'"><div></div></div><div class="xc-sgp"><div class="xc-sgn"><div><b>توقيع '+esc(o.who)+': '+esc(o.name)+'</b><p>'+o.hint+'</p></div><button type="button" class="btn btn-ghost btn-sm xc-sgz" data-s="zoom">'+ic('search')+' <span>تكبير النص</span></button></div>'+
     '<div class="xc-sgc"><canvas></canvas><span>وقّع هنا</span></div><p class="xc-sge" role="alert"></p><div class="xc-btns"><button class="btn btn-primary" data-s="ok">'+ic('check')+' اعتماد التوقيع</button><button class="btn btn-ghost" data-s="clear">مسح</button><button class="btn btn-ghost" data-s="no">إلغاء</button></div></div>';
   document.body.appendChild(el); document.documentElement.classList.add('xc-tv-on');
   const view = el.querySelector('.xc-sgv'), host = view.firstChild, cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), hint = el.querySelector('.xc-sgc span'), err = el.querySelector('.xc-sge'), S = XC_SG = { el:el };
-  let L = [], cur = null, pid = null, W = 0, H = 0;
+  let L = [], cur = null, pid = null, W = 0, H = 0, big = false;
   const paint = function(){ const z = Math.max(2, window.devicePixelRatio||1); ctx.setTransform(z,0,0,z,0,0); ctx.clearRect(0,0,W,H); xcSignPen(ctx, 2.8); L.forEach(function(l){ xcSignStroke(ctx, l, 0, 0, 1); }); hint.hidden = !!L.length; };
+  /* في الجوال تُخفى هوامش الورقة ليكبر النص، وعند التكبير يُعرض بحجمه ويُسحب بالإصبع */
+  const show = function(){
+    const vw = view.clientWidth, small = vw<600;
+    host.innerHTML = o.page(); xcFit(host); xcScale(host, function(pg){ return small ? (big ? .95 : vw/(pg.offsetWidth*.88)) : Math.min(1.25, (vw-16)/pg.offsetWidth); });
+    host.style.width = small ? host.querySelector('.xc-w').offsetWidth+'px' : '';
+    view.style.padding = small ? '0' : '';
+    if (small){ const a = view.getBoundingClientRect(), t = host.querySelector('.xc-title'), f = host.querySelector('.xc-flow').getBoundingClientRect(); view.scrollLeft += big ? f.right-a.right+8 : (f.left+f.right-a.left-a.right)/2; view.scrollTop += (t||host).getBoundingClientRect().top-a.top-(t?10:0); }
+  };
   S.size = function(){
-    host.innerHTML = o.page(); xcFit(host); xcScale(host, function(pg){ return Math.min(1.25, (view.clientWidth-16)/pg.offsetWidth); });
+    show();
     const w = cv.parentNode.clientWidth, h = cv.parentNode.clientHeight, z = Math.max(2, window.devicePixelRatio||1);
     if (W && L.length){ const k = Math.min(w/W, h/H); L = L.map(function(l){ return l.map(function(v){ return Math.round(v*k*10)/10; }); }); } /* تدوير الجهاز لا يضيّع التوقيع */
     cur = null; pid = null; W = w; H = h; cv.width = w*z; cv.height = h*z; paint();
@@ -10764,6 +10777,7 @@ function xcSignPad(o){
     if (el.querySelector('[data-s="ok"]').disabled) return;
     const b = e.target.closest('[data-s]'), a = b && b.getAttribute('data-s'); if (!a) return;
     if (a==='no'){ xcSignClose(); return; }
+    if (a==='zoom'){ big = !big; b.querySelector('span').textContent = big ? 'تصغير النص' : 'تكبير النص'; show(); return; }
     if (a==='clear'){ L = []; cur = null; err.textContent = ''; paint(); return; }
     let len = 0, n = 0; L.forEach(function(l){ n += l.length; for (let i=2;i<l.length;i+=2) len += Math.hypot(l[i]-l[i-2], l[i+1]-l[i-1]); });
     if (len<60){ err.textContent = L.length ? 'التوقيع قصير جدًا. وقّع مرة أخرى.' : 'لا يوجد توقيع. وقّع داخل المربع أولًا.'; return; }
@@ -11415,8 +11429,8 @@ function xcTvClose(){
 function xcScheduleView(){
   const days = XC.base.payload.days; if (!days.length) return '<div class="xc-card"><p class="xc-hint">لم يُدخل مدير النظام جدول الاختبارات بعد.</p></div>';
   return '<div class="xc-card"><h3>جدول الاختبارات <small>'+xcTerm()+'</small></h3>'+days.map(function(d){
-    return '<div class="xc-day"><div class="xc-day-h"><b>'+(xcDay(d.date)||'—')+' '+xcHijri(d.date)+'</b></div><div class="xc-scroll"><table class="xc-ed"><thead><tr><th>المادة</th><th>الصف</th><th>الفترة</th><th>وقت فتح المظروف</th><th>المعلم</th></tr></thead><tbody>'+
-      [].concat.apply([], xcPeriods(d).map(function(g){ return g.rows; })).map(function(x){ return '<tr><td style="padding:9px 6px"><b>'+esc(x.subject||'—')+'</b></td><td>'+esc(xcGrade(x.grade))+'</td><td>'+esc(x.period||XC_P1)+'</td><td>'+esc(x.time||'—')+'</td><td>'+esc(x.teacher||'—')+'</td></tr>'; }).join('')+'</tbody></table></div></div>'; }).join('')+'</div>';
+    return '<div class="xc-day"><div class="xc-day-h"><b>'+(xcDay(d.date)||'—')+' '+xcHijri(d.date)+'</b></div><div class="xc-scroll"><table class="xc-ed"><thead><tr><th>المادة</th><th>فتح المظروف</th><th>المعلم</th></tr></thead><tbody>'+
+      [].concat.apply([], xcPeriods(d).map(function(g){ return g.rows; })).map(function(x){ return '<tr><td style="padding:9px 6px"><b>'+esc(x.subject||'—')+'</b><div class="xc-hint">'+esc(xcGrade(x.grade))+' · '+esc(x.period||XC_P1)+'</div></td><td>'+esc(x.time||'—')+'</td><td>'+esc(x.teacher||'—')+'</td></tr>'; }).join('')+'</tbody></table></div></div>'; }).join('')+'</div>';
 }
 /* منح صلاحية الكنترول الورقي وسحبها: لمدير النظام فقط */
 const XC_SCOPES = [['limited','جدول الاختبارات والتعهدات والتقرير اليومي'],['screen','شاشة متابعة الأوراق فقط (للتلفزيون)'],['full','كل نوافذ الكنترول']];
