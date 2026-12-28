@@ -1109,6 +1109,21 @@ html.cr-open, html.cr-open body{ overflow:hidden; }
 .xc-tv .n i{ animation:xcTvPu 2s ease-in-out infinite; } .xc-tv .lt .n i{ border-color:#C2620A; } .xc-tv .tr.lt .st .go{ background:#FFE3AE; color:#7A3606; }
 @keyframes xcTvPu{ 50%{ box-shadow:0 0 0 calc(var(--u)*.6) rgba(37,99,235,.2); } } @keyframes xcTvFl{ 50%{ background:#BFE8CB; } } @keyframes xcTvIn{ from{ opacity:0; transform:translateY(-30%); } }
 .xc-tv #xcTvX{ font:inherit; min-height:32px; min-width:60px; border:1px solid #B9C6D6; border-radius:8px; background:#fff; color:#0B2A4A; cursor:pointer; }
+/* متابعة الاختبارات للمدير والوكيل */
+.xf{ display:grid; grid-template-columns:minmax(0,1fr); gap:16px; } .xf>.xc-card{ margin:0; } .xf small,.xf-r small{ display:block; color:var(--muted); font-size:13px; line-height:1.6; }
+.xf-days{ display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch; }
+.xf-day{ flex:0 0 auto; min-width:104px; display:grid; gap:1px; padding:9px 12px; text-align:right; font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); cursor:pointer; } .xf-day b{ font-size:14px; } .xf-day span,.xf-day i{ font-size:12px; font-style:normal; color:var(--muted); } .xf-day i.ok{ color:var(--success); font-weight:700; } .xf-day i.bad{ color:var(--danger); font-weight:700; } .xf-day.on{ border-color:var(--navy); box-shadow:inset 0 0 0 1px var(--navy); }
+.xf-st{ display:flex; align-items:center; gap:14px; padding:16px 18px; border-radius:var(--radius); background:var(--surface); border:1px solid var(--border); } .xf-st>svg{ width:30px; height:30px; } .xf-st b{ display:block; font-size:20px; line-height:1.5; } .xf-st span{ font-size:13.5px; color:var(--muted); } .xf-st.ok{ background:var(--success-bg); border-color:transparent; } .xf-st.ok>svg,.xf-st.ok b{ color:var(--success); } .xf-st.bad{ background:var(--pending-bg); border-color:transparent; } .xf-st.bad>svg,.xf-st.bad b{ color:var(--pending); }
+.xf-ks{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; } .xf-k{ padding:14px 16px; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); } .xf-k b{ display:block; font-size:28px; line-height:1.35; font-weight:700; } .xf-k b em{ font-size:15px; font-style:normal; font-weight:500; color:var(--muted); } .xf-k span{ font-size:14px; font-weight:700; } .xf-k small{ font-size:12px; }
+.xf-i ul{ list-style:none; margin:0; padding:0; } .xf-i li{ display:flex; gap:10px; padding:10px 0; border-top:1px solid var(--border); } .xf-i li:first-child{ border:0; padding-top:0; } .xf-i li>svg{ color:var(--pending); margin-top:4px; } .xf-i b,.xf-i span{ display:block; } .xf-i span{ font-size:13.5px; color:var(--muted); }
+.xf-p{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); } .xf-p li{ position:relative; text-align:center; padding:0 4px; } .xf-p li+li::before{ content:""; position:absolute; top:19px; right:-50%; width:100%; height:2px; background:var(--border-strong); } .xf-p li.ok+li::before{ background:var(--success); } .xf-p i{ position:relative; z-index:1; display:grid; place-items:center; width:38px; height:38px; margin:0 auto 6px; border-radius:50%; background:var(--surface); border:2px solid var(--border-strong); color:var(--muted); } .xf-p .ok i{ background:var(--success); border-color:var(--success); color:#fff; } .xf-p .now i{ border-color:var(--navy); color:var(--navy); } .xf-p b{ display:block; font-size:13.5px; line-height:1.5; } .xf-p span{ font-size:12.5px; color:var(--muted); }
+.xf-r{ display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--border); } .xf-r>div{ flex:1; min-width:0; } .xf-r .btn,.xf-ap .btn{ min-height:42px; flex:none; }
+.xf-ap{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:14px; padding:14px; border-radius:10px; background:var(--surface-2); } .xf-ap>div:first-child{ flex:1 1 220px; } .xf-ap.ok{ background:var(--success-bg); } .xf-ap.ok svg,.xf-ap.ok b{ color:var(--success); } .xf-ap img{ background:#fff; border-radius:8px; padding:4px 10px; box-sizing:content-box; } .xf-ap .xc-btns{ margin:0; }
+.xf-d summary{ display:flex; align-items:center; gap:6px; min-height:32px; font-size:16px; font-weight:700; cursor:pointer; list-style:none; } .xf-d summary::-webkit-details-marker{ display:none; } .xf-d summary span{ color:var(--muted); font-weight:500; font-size:14px; } .xf-d summary svg{ margin-right:auto; transition:transform .2s; } .xf-d[open] summary{ margin-bottom:10px; } .xf-d[open] summary svg{ transform:rotate(180deg); }
+.xf-l{ list-style:none; margin:0; padding:0; } .xf-l li{ padding:9px 0; border-top:1px solid var(--border); } .xf-l li:first-child{ border:0; } .xf-l p{ margin:4px 0 0; white-space:pre-wrap; } .xf-tag{ display:inline-block; padding:0 9px; border-radius:20px; background:var(--draft-bg); color:var(--draft); font-size:12px; font-weight:700; line-height:22px; } .xf-t td{ padding:9px 6px; }
+.xf-v{ position:fixed; inset:0; z-index:99998; display:grid; grid-template-rows:auto minmax(0,1fr); background:#6B7785; } .xf-vh{ display:flex; align-items:center; gap:8px; padding:calc(8px + env(safe-area-inset-top)) 12px 8px; background:var(--surface); } .xf-vh b{ flex:1; min-width:0; font-size:14px; line-height:1.5; } .xf-vh .btn{ min-height:40px; flex:none; } .xf-vb{ overflow:auto; -webkit-overflow-scrolling:touch; padding:8px; } .xf-vb>div{ margin:0 auto; } .xf-vb .xc-w{ margin:0 auto 10px; }
+.xc-apr{ position:absolute; left:310px; bottom:76px; width:400px; text-align:center; font-size:13.5px; line-height:17px; } .xc-apr img{ display:block; margin:0 auto; }
+@media (max-width:700px){ .xf-ks{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .xf-p{ grid-template-columns:minmax(0,1fr); gap:14px; } .xf-p li{ display:flex; align-items:center; gap:12px; text-align:right; padding:0; } .xf-p i{ margin:0; flex:none; } .xf-p li+li::before{ top:-16px; right:18px; width:2px; height:18px; } .xf-vh{ flex-wrap:wrap; } .xf-vh b{ flex-basis:100%; } }
 .xc-tabs{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-bottom:18px; }
 .xc-tab{ display:flex; align-items:center; gap:8px; padding:12px; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); color:var(--text); font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; text-align:right; }
 .xc-tab:hover{ border-color:var(--navy-3); } .xc-tab.active{ background:var(--navy); border-color:var(--navy); color:#fff; }
@@ -5116,6 +5131,7 @@ function dashTabsHtml(){
   return (
     '<div class="tabs no-print nav-primary" style="margin-bottom:20px;">' +
       (isPrincipal(State.user) ? '<button class="tab '+(State.dashTab==='overview'?'active':'')+'" data-action="dashTab" data-tab="overview">'+ic('house')+'نظرة عامة</button>' : '') +
+      (isPrincipal(State.user) ? '<button class="tab '+(State.dashTab==='examFollow'?'active':'')+'" data-action="dashTab" data-tab="examFollow">'+ic('clipboard-list')+'متابعة الاختبارات</button>' : '') +
       '<button class="tab '+(State.dashTab==='forms'?'active':'')+'" data-action="dashTab" data-tab="forms">'+ic('file-text')+'النماذج</button>' +
       '<button class="tab '+(State.dashTab==='indicators'?'active':'')+'" data-action="dashTab" data-tab="indicators">'+ic('bar-chart-3')+'مؤشرات البرنامج</button>' +
       (State.user.role==='coordinator' ? '<button class="tab '+(State.dashTab==='myTeam'?'active':'')+'" data-action="dashTab" data-tab="myTeam">'+ic('users')+'فريقي</button>' : '') +
@@ -10307,7 +10323,7 @@ function showExamCompareModal(){
    ============================================================ */
 const XC_TABS = [
   ['setup','settings','جدول الاختبارات والإعدادات'], ['pledge','file-text','التعهدات'], ['sample','users','العينة العشوائية'],
-  ['daily','clipboard-list','تقرير يومي'], ['envelope','mail','فتح المظاريف'], ['receipt','send','كشف الاستلام والتسليم'], ['track','circle-check','متابعة سير أوراق الإجابة'], ['tv','monitor','شاشة متابعة الأوراق'], ['all','printer','طباعة جميع النماذج']
+  ['daily','clipboard-list','تقرير يومي'], ['envelope','mail','فتح المظاريف'], ['receipt','send','كشف الاستلام والتسليم'], ['track','circle-check','متابعة سير أوراق الإجابة'], ['tv','monitor','شاشة متابعة الأوراق'], ['follow','bar-chart-3','متابعة الاختبارات'], ['all','printer','طباعة جميع النماذج']
 ];
 const XC_DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const XC_SUBJECTS = ['رياضيات 1','رياضيات 2','رياضيات 3','فيزياء 1','فيزياء 2','فيزياء 3','كيمياء 1','كيمياء 2','كيمياء 3','أحياء 1','أحياء 2','أحياء 3','اللغة الإنجليزية 1','اللغة الإنجليزية 2','اللغة الإنجليزية 3','الكفايات اللغوية 1','الكفايات اللغوية 2','علم البيئة','علوم الأرض والفضاء'];
@@ -10638,7 +10654,7 @@ function xcDayBox(p){
   return '<h4 class="xc-h4">التوقيع الإلكتروني <small class="xc-hint">اختياري، ويمكن التوقيع على الورقة بعد الطباعة</small></h4>'+
     xcSignRow({ k:'preparer', title:'مراقب الممر (معد التقرير)', btn:'المراقب', name:p.preparer, st:xcSignState(p, 'preparer'), g:(p.sign||{}).preparer })+
     xcSignRow({ k:'ctl', title:'لجنة التحكم والضبط', btn:'لجنة التحكم والضبط', name:p.ctl, st:xcSignState(p, 'ctl'), g:(p.sign||{}).ctl })+
-    '<p class="xc-hint">التوقيع بعد اكتمال التقرير. مدير المدرسة: التوقيع بعد الطباعة.</p>';
+    '<p class="xc-hint">التوقيع بعد اكتمال التقرير. مدير المدرسة أو الوكيل: من «متابعة الاختبارات» في حسابه، أو بعد الطباعة.</p>';
 }
 function xcSignHash(list){
   const t = JSON.stringify(list); let a = 5381, b = 52711; for (let i=0;i<t.length;i++){ const c = t.charCodeAt(i); a = (a*33 ^ c)>>>0; b = (b*31 + c)>>>0; } return a.toString(36)+'-'+b.toString(36);
@@ -10890,7 +10906,7 @@ function xcDailyPages(d0){
       return '<tr>'+xcTd('c',i+1)+xcTd('',c[1])+xcTd('c',xcBox(x.v==='yes',''))+xcTd('c',xcBox(x.v==='no',''))+xcTd('',esc(x.note))+'</tr>'; }).join(''))+
     table([50,50], '<tr>'+xcTd('xc-sec','رابعًا: أبرز الملاحظات')+xcTd('xc-sec','خامسًا: المطلوب قبل الاختبار القادم')+'</tr><tr>'+[d.notes,d.next].map(function(t){ return xcTd('top',esc(t),'style="height:calc(62px*var(--k));white-space:pre-wrap"'); }).join('')+'</tr>')+
     (own ? table([50,50], '<tr>'+H(['مراقب الممر'+(d.wing?' — '+esc(xcGrade(d.wing)):'')+' (معد التقرير)','لجنة التحكم والضبط'])+'</tr><tr>'+xcTd('v c',esc(d.preparer))+xcTd('v c',esc(d.ctl))+'</tr><tr>'+sg.map(function(t){ return xcTd('','التوقيع:'+t,'style="height:calc(36px*var(--k))"'); }).join('')+'</tr>') :
-    table(mon.map(function(){ return sw; }).concat([sw]), '<tr>'+H(mon.map(function(g){ return (XC.seats?'مراقب ممر ':'مراقب لجان ')+esc(xcGrade(g)); }).concat(['معد التقرير']))+'</tr><tr>'+mon.map(function(g){ return d.monitors[g]; }).concat([d.preparer]).map(function(n){ return xcTd('v c',esc(n)); }).join('')+'</tr><tr>'+mon.concat(['']).map(function(){ return xcTd('','التوقيع:','style="height:calc(36px*var(--k))"'); }).join('')+'</tr>')) })];
+    table(mon.map(function(){ return sw; }).concat([sw]), '<tr>'+H(mon.map(function(g){ return (XC.seats?'مراقب ممر ':'مراقب لجان ')+esc(xcGrade(g)); }).concat(['معد التقرير']))+'</tr><tr>'+mon.map(function(g){ return d.monitors[g]; }).concat([d.preparer]).map(function(n){ return xcTd('v c',esc(n)); }).join('')+'</tr><tr>'+mon.concat(['']).map(function(){ return xcTd('','التوقيع:','style="height:calc(36px*var(--k))"'); }).join('')+'</tr>')), extra:xfStamp(d) })];
   if (many) for (let i=0;i<cases.length;i+=20) out.push(xcPage({ tall:true, title:'كشف حالات الطلاب المرفق بالتقرير اليومي', sub:'اختبار نهاية '+xcTerm(), body: head+table(CW, CH+cases.slice(i,i+20).map(function(c,k){ return caseRow(c,i+k); }).join('')) }));
   return out;
 }
@@ -11428,6 +11444,161 @@ function xcTvClose(){
   const ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex && (document.fullscreenElement||document.webkitFullscreenElement)) try{ const q = ex.call(document); if (q && q.catch) q.catch(function(){}); }catch(e){}
   if (el) el.remove(); document.documentElement.classList.remove('xc-tv-on');
 }
+/* ============================================================
+   متابعة الاختبارات — للمدير والوكيل (اطلاع واعتماد)، وتظهر لمدير النظام نافذةً داخل الكنترول الورقي
+   تصل بيانات المدير والوكيل من الدالة exam_follow دون السجل المدني، ويُحفظ الاعتماد بالدالة exam_approve
+   ============================================================ */
+function xfN(n, one, two, few, many){ return n===1 ? one : n===2 ? two : n+' '+(n%100>2 && n%100<11 ? few : many); }
+function xfApproval(date){ return XC.records.find(function(r){ return r.kind==='approval' && r.payload.date===date; }) || null; }
+/* هل يشمل الاعتماد هذا التقرير بصيغته الحالية؟ */
+function xfCovers(a, p){ return !!a && !!(a.payload.sign||{}).s && (a.payload.keys||{})[p.wing||'-']===xcDayKey(p); }
+/* توقيع المدير على التقرير، أو الوكيل عنه */
+function xfStamp(d){
+  const a = d.date && d.rows.length ? xfApproval(d.date) : null; if (!xfCovers(a, d)) return '';
+  const g = a.payload.sign, m = xcSignImg(g, 170, 40); if (!m) return '';
+  return '<div class="xc-apr">'+(g.role==='vice_principal' ? '<div>عن مدير المدرسة</div>' : '')+'<img alt="توقيع '+esc(g.name)+'" src="'+m.src+'" style="width:'+m.w+'px;height:'+m.h+'px">'+(g.role==='vice_principal' ? '<div>وكيل المدرسة: '+esc(g.name)+'</div>' : '')+'</div>';
+}
+/* كل ما يُعرض عن يوم واحد */
+function xfDay(date){
+  const b = XC.base.payload, di = b.days.findIndex(function(d){ return d.date===date; }), day = b.days[di], now = new Date(), today = dateToIso(now), mins = now.getHours()*60+now.getMinutes();
+  const subs = [].concat.apply([], xcPeriods(day).map(function(g){ return g.rows; })).filter(function(r){ return r.subject; }), tms = subs.map(function(r){ return xcMin(r.time); }).filter(function(x){ return x!=null; });
+  const open = tms.length ? Math.min.apply(null, tms) : 0, last = tms.length ? Math.max.apply(null, tms) : 0;
+  /* المنتظر اكتماله يُعد متأخرًا بعد 3 ساعات من فتح آخر مظروف */
+  const started = date<today || (date===today && mins>=open), due = date<today || (date===today && mins>=last+180);
+  const W = xcWings(), wings = W.length ? W : [''], mon = b.settings.monitors||{};
+  const reps = wings.map(function(w){
+    const r = xcDailyOf(date, w), p = r ? xcDailyNorm(r.payload) : null, blank = p ? p.rows.filter(function(x){ return x.absent==='' || x.absent==null; }).length : 0, ck = p ? XC_CHECKS.filter(function(c){ return !((p.checks||{})[c[0]]||{}).v; }).length : 0;
+    return { w:w, name:(p&&p.preparer)||(w?mon[w]:'')||'', at:w?'ممر '+xcGrade(w):'تقرير اليوم', p:p, blank:blank, ck:ck, done:!!p && !blank && !ck, sp:!!p && xcSignState(p,'preparer')==='ok', sc:!!p && xcSignState(p,'ctl')==='ok' };
+  });
+  let T = 0, A = 0, known = 0;
+  reps.forEach(function(r){ if (r.p) r.p.rows.forEach(function(x){ if (x.absent!=='' && x.absent!=null && x.total!==''){ T += +x.total||0; A += +x.absent||0; known++; } }); });
+  /* الحالات من التقارير، ومعها ما حُرر من تعهدات ومحاضر ولم يُدرج فيها */
+  const cases = [].concat.apply([], reps.map(function(r){ return r.p ? (r.p.cases||[]).filter(function(c){ return c.student || c.type; }) : []; })).slice();
+  XC.records.forEach(function(r){ const q = r.payload; if (r.kind!=='pledge' || q.date!==date || !q.student || q.type==='iqrar') return;
+    const t = XC_CASE_OF[q.type]; if (cases.some(function(c){ return c.student===q.student && (!t || c.type===t[0]); })) return;
+    cases.push({ student:q.student, seat:q.seat, grade:q.grade, section:q.section, subject:q.subject, type:t?t[0]:xcPledge(q.type).name, action:t?t[1]:'حُرر النموذج' }); });
+  const abs = cases.filter(function(c){ return c.type==='غياب'; }), other = cases.filter(function(c){ return c.type!=='غياب'; });
+  const roles = subs.map(xcEnvRole).concat(xcCommittee(day).map(function(n,i){ return n ? 'm'+i : ''; }).filter(Boolean)), env = roles.filter(function(k){ return xcEnvState(day, k)==='ok'; }).length;
+  const pap = xcTvRows(b).filter(function(r){ return r.di===di; }), got = pap.filter(function(r){ return r.done[0]; }).length;
+  const ap = xfApproval(date), full = reps.every(function(r){ return r.done; }), okAp = full && reps.every(function(r){ return xfCovers(ap, r.p); }), oldAp = !!ap && !!(ap.payload.sign||{}).s && !okAp;
+  const names = function(l){ return l.map(function(r){ return r.w ? xcGrade(r.w) : 'اليوم'; }).join('، '); }, iss = [], add = function(t, s){ iss.push([t, s||'']); };
+  const envOk = env>=roles.length || reps.some(function(r){ return r.p && ((r.p.checks||{}).env||{}).v==='yes'; });
+  if ((date<today || (date===today && mins>=open+30)) && !envOk) add('محضر فتح المظاريف لم يكتمل توقيعه', 'وُقّع '+env+' من '+roles.length+' إلكترونيًا. تأكد من توقيع الباقين على الورقة.');
+  reps.forEach(function(r){ if (r.p) XC_CHECKS.forEach(function(c){ const x = (r.p.checks||{})[c[0]]||{}; if (x.v==='no') add('أجاب المراقب بـ«لا»: '+c[1], r.at+(x.note?'. '+x.note:'. لم يكتب المراقب ملاحظة.')); }); });
+  if (due){
+    const no = reps.filter(function(r){ return !r.p; }), part = reps.filter(function(r){ return r.p && !r.done; }), sp = reps.filter(function(r){ return r.done && !r.sp; }), sc = reps.filter(function(r){ return r.done && !r.sc; });
+    if (no.length) add('لم يصل '+xfN(no.length,'تقرير يومي واحد','تقريران يوميان','تقارير يومية','تقريرًا يوميًا'), W.length ? 'ممر '+names(no) : '');
+    if (part.length) add(xfN(part.length,'تقرير يومي','تقريران يوميان','تقارير يومية','تقريرًا يوميًا')+' لم يكتمل', W.length ? 'ممر '+names(part) : '');
+    if (sp.length) add('ينقص توقيع مراقب الممر الإلكتروني', 'ممر '+names(sp));
+    if (sc.length) add('ينقص توقيع لجنة التحكم والضبط الإلكتروني', 'ممر '+names(sc));
+    if (got<pap.length) add('لم يُسجَّل استلام أوراق إجابة', pap.filter(function(r){ return !r.done[0]; }).map(function(r){ return r.subject; }).join('، '));
+  }
+  pap.filter(function(r){ return r.late && r.done[0]; }).forEach(function(r){ add('تأخرت أوراق '+r.subject, XC_NOW[r.at]+'، واختُبرت '+xcSince(r.days)); });
+  if (oldAp && full) add('تغيّر تقرير بعد الاعتماد', 'يلزم اعتماد جديد ليظهر التوقيع عليه.');
+  const nDone = reps.filter(function(r){ return r.done; }).length, nCtl = reps.filter(function(r){ return r.sc; }).length;
+  const st = function(n, of, t0){ return { s:of && n>=of ? 'ok' : n ? 'now' : 'wait', t:n ? n+' من '+of : t0 }; };
+  const steps = [
+    Object.assign({ n:'فتح المظاريف', i:'mail' }, env ? st(env, roles.length) : envOk ? { s:'ok', t:'أكّده المراقبون' } : { s:'wait', t:'لم يُوقَّع بعد' }),
+    Object.assign({ n:'التقارير اليومية', i:'clipboard-list' }, st(nDone, reps.length, reps.some(function(r){ return r.p; }) ? 'قيد التعبئة' : 'لم تصل بعد')),
+    Object.assign({ n:'توقيع التحكم والضبط', i:'pencil' }, st(nCtl, reps.length, 'لم يُوقَّع بعد')),
+    Object.assign({ n:'استلام أوراق الإجابة', i:'folder' }, st(got, pap.length, 'لم تُستلم بعد')),
+    { n:'الاعتماد', i:'circle-check', s:okAp?'ok':'wait', t:okAp ? (ap.payload.sign.role==='vice_principal'?'الوكيل عن المدير':'مدير المدرسة') : oldAp ? 'يلزم اعتماد جديد' : 'بانتظار الاعتماد' }];
+  return { date:date, day:day, subs:subs, open:open, tms:tms, started:started, due:due, reps:reps, T:T, A:A, known:known, abs:abs, other:other, iss:iss, steps:steps, nDone:nDone, full:full, ap:ap, okAp:okAp, oldAp:oldAp, env:env, all:steps.every(function(x){ return x.s==='ok'; }) };
+}
+function xfDates(){ return XC.base.payload.days.filter(function(d){ return d.date && d.rows.some(function(r){ return r.subject; }); }).map(function(d){ return d.date; }).sort(); }
+/* اليوم إن كان فيه اختبار، وإلا آخر يوم مضى، وإلا القادم */
+function xfPick(l){ const t = dateToIso(new Date()); return l.indexOf(XC.fwDay)>-1 ? XC.fwDay : l.indexOf(t)>-1 ? t : l.filter(function(d){ return d<t; }).pop() || l[0]; }
+function xfCaseList(l, abs){
+  return '<ul class="xf-l">'+l.map(function(c){ return '<li><b>'+esc(c.student||'—')+'</b>'+(abs?'':' <span class="xf-tag">'+esc(c.type||'حالة')+'</span>')+'<small>'+[c.seat?'الجلوس '+esc(c.seat):'', esc(xcGrade(c.grade)), esc(c.section), esc(c.subject)].filter(Boolean).join(' · ')+'</small>'+(c.action?'<small>الإجراء: '+esc(c.action)+'</small>':(abs?'':'<small>لم يُكتب إجراء</small>'))+'</li>'; }).join('')+'</ul>';
+}
+function xfHtml(){
+  const L = xfDates(), role = State.user.role; if (!L.length) return '<div class="xc-card"><p class="xc-hint">لم يُدخل جدول الاختبارات بعد.</p></div>';
+  const sel = xfPick(L), t = dateToIso(new Date()), D = {}; L.forEach(function(d){ if (d<=t || d===sel) D[d] = xfDay(d); });
+  const d = D[sel], reps = d.reps, pct = d.T ? (Math.floor((d.T-d.A)/d.T*1000)/10)+'%' : '—', n = d.iss.length, K = xfN;
+  const tile = function(v, l, s){ return '<div class="xf-k"><b>'+v+'</b><span>'+l+'</span><small>'+s+'</small></div>'; };
+  const cls = n ? 'bad' : d.all ? 'ok' : 'go', head = n ? K(n,'أمر واحد يحتاج متابعة','أمران يحتاجان متابعة','أمور تحتاج متابعة','أمرًا يحتاج متابعة') : !d.started ? 'لم يبدأ اختبار هذا اليوم' : d.all ? 'اكتملت أعمال اليوم' : 'لا ملاحظات حتى الآن';
+  const sub = !d.started ? (d.tms.length ? 'فتح المظاريف '+xcClock(new Date(2000,0,1,0,d.open)) : 'لم يُحدد وقت فتح المظاريف') : 'اكتمل '+d.nDone+' من '+reps.length+' تقارير يومية';
+  const sec = function(k, title, count, body, open){ const o = (XC.fwOpen||{})[k]; return '<details class="xc-card xf-d" data-fwd="'+k+'"'+((o==null?open:o)?' open':'')+'><summary>'+title+(count===''?'':' <span>('+count+')</span>')+ic('chevron-down')+'</summary>'+body+'</details>'; };
+  const notes = [].concat.apply([], reps.map(function(r){ return r.p ? [['أبرز الملاحظات',r.p.notes],['المطلوب قبل الاختبار القادم',r.p.next]].filter(function(x){ return String(x[1]||'').trim(); }).map(function(x){ return '<li><b>'+x[0]+'</b> <span class="xf-tag">'+esc(r.at)+'</span><p>'+esc(x[1])+'</p></li>'; }) : []; }));
+  const all = d.T ? xcDayAll(sel) : null;
+  const g = d.ap && d.ap.payload.sign, can = isPrincipal(State.user), miss = reps.filter(function(r){ return !r.done; });
+  let ap = '';
+  if (d.okAp){ const m = xcSignImg(g, 170, 52), at = new Date(g.at);
+    ap = '<div class="xf-ap ok"><div>'+ic('circle-check')+' <b>اعتمد '+(g.role==='vice_principal'?'الوكيل عن مدير المدرسة':'مدير المدرسة')+' تقارير اليوم</b><small>'+esc(g.name)+' · '+xcDay(dateToIso(at))+' '+xcHijri(dateToIso(at))+' '+xcClock(at)+'</small></div>'+(m?'<img src="'+m.src+'" width="'+m.w+'" height="'+m.h+'" alt="توقيع '+esc(g.name)+'">':'')+
+      (can ? '<div class="xc-btns">'+(role==='principal' && g.role==='vice_principal' ? '<button class="btn btn-ghost btn-sm" data-fw="approve">'+ic('pencil')+' اعتماد بتوقيعي</button>' : '')+(role==='principal' || g.by===State.user.id ? '<button class="btn btn-ghost btn-sm" data-fw="cancel">'+ic('x')+' إلغاء الاعتماد</button>' : '')+'</div>' : '')+'</div>';
+  } else if (d.started) ap = '<div class="xf-ap"><div><b>'+(role==='vice_principal'?'الاعتماد عن مدير المدرسة':'اعتماد المدير')+'</b><small>'+(d.full ? (d.oldAp ? 'تغيّر تقرير بعد الاعتماد السابق، ويلزم اعتماد جديد.' : 'توقيع واحد يظهر على تقارير اليوم كلها.') : 'يُتاح بعد اكتمال التقارير. ينقص: '+miss.map(function(r){ return esc(r.at); }).join('، ')+'.')+'</small></div>'+
+    (can ? '<button class="btn btn-primary" data-fw="approve"'+(d.full?'':' disabled')+'>'+ic('pencil')+' مراجعة واعتماد</button>' : '<small>يعتمده المدير أو الوكيل من حسابه.</small>')+'</div>';
+  return '<div class="xf"><div class="xf-days" role="tablist" aria-label="أيام الاختبارات">'+L.map(function(x){ const q = D[x], st = !q || !q.started ? '' : q.iss.length ? '<i class="bad">'+q.iss.length+' للمتابعة</i>' : q.all ? '<i class="ok">اكتمل</i>' : '<i>جارٍ</i>';
+      return '<button role="tab" aria-selected="'+(x===sel)+'" class="xf-day'+(x===sel?' on':'')+'" data-fw="day" data-d="'+x+'"><b>'+xcDay(x)+'</b><span>'+xcHijri(x).slice(5)+(x===t?' · اليوم':'')+'</span>'+(st||'<i>لم يبدأ</i>')+'</button>'; }).join('')+'</div>'+
+    '<div class="xf-st '+cls+'">'+ic(n?'triangle-alert':d.all?'circle-check':'clock')+'<div><b>'+head+'</b><span>'+xcDay(sel)+' '+xcHijri(sel)+' هـ · '+sub+'</span></div></div>'+
+    (d.started ? '<div class="xf-ks">'+tile(pct,'نسبة الحضور', d.T ? 'من '+reps.filter(function(r){ return r.p; }).length+' من '+reps.length+' تقارير' : 'لم يُسجَّل بعد')+tile(d.known?d.A:'—','غياب عن المواد', d.known ? 'يُحسب الطالب مرة لكل مادة' : 'لم يُسجَّل بعد')+tile(d.other.length,'حالات الطلاب', d.other.length ? 'غير الغياب' : 'لا حالات مسجلة')+tile(d.nDone+'<em> من '+reps.length+'</em>','تقارير مكتملة', d.full ? 'اكتملت كلها' : 'المتبقي '+(reps.length-d.nDone))+'</div>' : '')+
+    (n ? '<div class="xc-card xf-i"><h3>يحتاج متابعة</h3><ul>'+d.iss.map(function(x){ return '<li>'+ic('triangle-alert')+'<div><b>'+esc(x[0])+'</b>'+(x[1]?'<span>'+esc(x[1])+'</span>':'')+'</div></li>'; }).join('')+'</ul></div>' : '')+
+    (d.started ? '<div class="xc-card"><h3>مسار اليوم</h3><ol class="xf-p">'+d.steps.map(function(x){ return '<li class="'+x.s+'"><i>'+ic(x.s==='ok'?'check':x.i)+'</i><div><b>'+x.n+'</b><span>'+x.t+'</span></div></li>'; }).join('')+'</ol></div>'+
+      '<div class="xc-card"><h3>التقارير والاعتماد</h3>'+reps.map(function(r,i){ return '<div class="xf-r"><div><b>'+esc(r.at)+'</b><small>'+esc(r.name||'لم يُحدد المراقب')+'</small><small>'+(!r.p ? 'لم يصل التقرير بعد' : !r.done ? 'لم يكتمل: '+[r.blank?'غياب '+K(r.blank,'مادة','مادتين','مواد','مادة'):'', r.ck?K(r.ck,'بند واحد','بندان','بنود','بندًا')+' في سير العمل':''].filter(Boolean).join('، ') : 'توقيع المراقب: '+(r.sp?'تم':'لا يوجد')+' · التحكم والضبط: '+(r.sc?'تم':'لا يوجد'))+'</small></div>'+(r.p?'<button class="btn btn-ghost btn-sm" data-fw="rep" data-i="'+i+'">'+ic('file-text')+' عرض التقرير</button>':'')+'</div>'; }).join('')+
+        '<div class="xf-r"><div><b>محضر فتح المظاريف</b><small>'+d.steps[0].t+'</small></div><button class="btn btn-ghost btn-sm" data-fw="env">'+ic('file-text')+' عرض المحضر</button></div>'+ap+'</div>' : '')+
+    sec('subs','مواد اليوم', d.subs.length, '<div class="xc-scroll"><table class="xc-ed xf-t"><thead><tr><th>المادة</th><th>فتح المظروف</th>'+(d.started?'<th>المتقدمون</th><th>الغائبون</th>':'')+'</tr></thead><tbody>'+d.subs.map(function(r){ const x = all && all.rows.find(function(y){ return y.grade===r.grade && y.subject===r.subject && y.period===(r.period||XC_P1); });
+      return '<tr><td><b>'+esc(r.subject)+'</b><div class="xc-hint">'+esc(xcGrade(r.grade))+' · '+esc(r.period||XC_P1)+'</div></td><td>'+esc(r.time||'—')+'</td>'+(d.started?'<td>'+((x&&x.total)||'—')+'</td><td>'+(x && x.absent!=='' && x.absent!=null ? x.absent : '—')+'</td>':'')+'</tr>'; }).join('')+'</tbody></table></div>', !d.started)+
+    (d.started ? sec('abs','الغائبون', d.abs.length, (d.abs.length ? xfCaseList(d.abs, true) : '<p class="xc-hint">لا أسماء مسجلة.</p>')+(d.A>d.abs.length ? '<p class="xc-hint">سجّل المراقبون '+d.A+' غيابًا، وكُتب منها '+xfN(d.abs.length,'اسم واحد','اسمان','أسماء','اسمًا')+'.</p>' : ''))+
+      sec('oth','حالات الطلاب', d.other.length, d.other.length ? xfCaseList(d.other) : '<p class="xc-hint">لا حالات مسجلة.</p>', d.other.length>0)+
+      (notes.length ? sec('not','ملاحظات المراقبين', notes.length, '<ul class="xf-l">'+notes.join('')+'</ul>', true) : '') : '')+
+    '<p class="xc-hint" aria-live="polite">'+(XC.fwBad ? 'انقطع الاتصال. البيانات من ' : 'آخر تحديث ')+xcClock(new Date(XC.loadedAt))+(XC.fwBad ? '' : '، وتتحدث الصفحة تلقائيًا كل دقيقة.')+'</p></div>';
+}
+function xfDraw(){ const h = document.getElementById('xfRoot'); if (!h || !XC.base) return; const s = xcDigits(xfHtml()); if (h._s===s) return; const y = h.querySelector('.xf-days'), x = y ? y.scrollLeft : null; h.innerHTML = h._s = s; const z = h.querySelector('.xf-days'); if (z && x!=null) z.scrollLeft = x; }
+async function xfLoad(){
+  const X = XC; if (!isRemote()){ await xcLoad(); xcUse(); return; }
+  const got = await remoteFetch('rpc/exam_follow', { method:'POST', body:{ p_seats:!X.seatsIn } }) || []; if (XC!==X) return;
+  const base = got.find(function(r){ return r.kind==='base'; }), seats = got.find(function(r){ return r.kind==='seats'; });
+  if (!X.seatsIn){ X.seats = seats||null; X.seatsIn = true; }
+  X.base = base || { payload:{ settings:{}, days:[] } }; X.records = got.filter(function(r){ return r.kind!=='base' && r.kind!=='seats'; }); X.remote = true; X.loadedAt = Date.now(); X.fwBad = false; xcUse();
+}
+async function screenExamFollow(){
+  const top = '<h2 style="font-size:20px;margin-bottom:4px;">متابعة الاختبارات</h2><div style="color:var(--muted);font-size:13.5px;margin-bottom:20px;">'+esc(State.user.school)+'</div>'+dashTabsHtml();
+  if (XC.owner!==State.user.id || !XC.follow) XC = { owner:State.user.id, tab:'follow', follow:true, dirty:false, records:[], plat:[], users:[] };
+  try{ const X = XC; if (!X.users.length) X.users = await DB.listUsers({ school:State.user.school }); await xfLoad(); }
+  catch(e){ if (!XC.base) return top+'<div class="xc-card"><p class="xc-warn">'+(/\(404\)/.test(e.message||'') ? 'لوحة المتابعة لم تُفعَّل في قاعدة البيانات بعد. تواصل مع مدير النظام.' : 'تعذّر تحميل البيانات. '+esc(arabicError(e)))+'</p><button class="btn btn-primary btn-sm" data-fw="retry">'+ic('refresh-cw')+' إعادة المحاولة</button></div>'; XC.fwBad = true; }
+  return top+'<div id="xfRoot"></div>';
+}
+async function xfPull(){
+  const X = XC; if (document.hidden || !document.getElementById('xfRoot')) return;
+  if (!X.follow){ xcFresh(); return; }
+  if (X.fwBusy) return; X.fwBusy = true;
+  try{ await xfLoad(); }catch(e){ X.fwBad = true; }
+  X.fwBusy = false; if (XC===X) xfDraw();
+}
+setInterval(xfPull, 60000);
+document.addEventListener('visibilitychange', function(){ if (XC.follow && Date.now()-(XC.loadedAt||0)>15000) xfPull(); });
+/* عرض ورقة للاطلاع، مع حفظها PDF */
+function xfView(title, pages){
+  const el = document.createElement('div'); el.className = 'xf-v'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label',title);
+  el.innerHTML = '<div class="xf-vh"><b>'+esc(title)+'</b><button class="btn btn-ghost btn-sm" data-v="zoom">'+ic('search')+' <span>تكبير</span></button><button class="btn btn-ghost btn-sm" data-v="pdf">'+ic('download')+' PDF</button><button class="btn btn-primary btn-sm" data-v="x">إغلاق</button></div><div class="xf-vb" tabindex="0"><div></div></div>';
+  document.body.appendChild(el); document.documentElement.classList.add('xc-tv-on');
+  const box = el.querySelector('.xf-vb'), host = box.firstChild; let big = false;
+  const show = function(){ host.innerHTML = pages.join(''); xcFit(host); xcScale(host, function(p){ return big ? 1.1 : Math.min(1.1, (box.clientWidth-16)/p.offsetWidth); }); host.style.width = host.querySelector('.xc-w').offsetWidth+'px'; if (big) box.scrollLeft = -(box.scrollWidth-box.clientWidth)*.08; };
+  const close = function(){ window.removeEventListener('resize', show); document.removeEventListener('keydown', key); el.remove(); document.documentElement.classList.remove('xc-tv-on'); }, key = function(e){ if (e.key==='Escape') close(); };
+  el.addEventListener('click', function(e){ const b = e.target.closest('[data-v]'), a = b && b.getAttribute('data-v'); if (a==='x') close(); else if (a==='zoom'){ big = !big; b.querySelector('span').textContent = big?'تصغير':'تكبير'; show(); } else if (a==='pdf') xcPdf(pages, title, b); });
+  window.addEventListener('resize', show); document.addEventListener('keydown', key); show(); xcReady(host).then(function(){ if (el.isConnected) show(); }); el.querySelector('[data-v="x"]').focus({ preventScroll:true });
+}
+async function xfStore(date, strokes, keys){
+  let rec;
+  if (isRemote()) rec = await remoteFetch('rpc/exam_approve', { method:'POST', body:{ p_date:date, p_strokes:strokes, p_keys:keys } });
+  else { const l = xcLocal().filter(function(r){ return !(r.kind==='approval' && r.payload.date===date); }); rec = strokes ? { id:xcNewId(), school:State.user.school, kind:'approval', updated_at:nowIso(), payload:{ date:date, keys:keys, sign:{ s:strokes, name:State.user.full_name, role:State.user.role, by:State.user.id, at:nowIso() } } } : null; if (rec) l.push(rec); xcLocalSave(l); }
+  XC.records = XC.records.filter(function(r){ return !(r.kind==='approval' && r.payload.date===date); }).concat(rec && rec.id ? [rec] : []); xfDraw();
+}
+document.addEventListener('toggle', function(e){ const k = e.target.getAttribute && e.target.getAttribute('data-fwd'); if (k) (XC.fwOpen = XC.fwOpen||{})[k] = e.target.open; }, true);
+document.addEventListener('click', async function(e){
+  const el = e.target.closest && e.target.closest('[data-fw]'); if (!el || el.disabled) return; const a = el.getAttribute('data-fw');
+  if (a==='retry'){ go('dashboard'); return; }
+  if (a==='day'){ XC.fwDay = el.getAttribute('data-d'); XC.fwOpen = {}; xfDraw(); return; }
+  const date = xfPick(xfDates()), d = xfDay(date), when = xcDay(date)+' '+xcHijri(date).replace(/\//g,'-');
+  if (a==='rep'){ const r = d.reps[+el.getAttribute('data-i')]; if (r && r.p) xfView('التقرير اليومي — '+r.at+' — '+when, xcDailyPages(r.p)); }
+  else if (a==='env') xfView('محضر فتح المظاريف — '+when, [xcEnvelopePage(d.day)]);
+  else if (a==='approve' && d.full && isPrincipal(State.user)){
+    const keys = {}, reps = d.reps.map(function(r){ keys[r.w||'-'] = xcDayKey(r.p); return r.p; }), vice = State.user.role==='vice_principal', no = d.reps.filter(function(r){ return !r.sp || !r.sc; }).length;
+    xcSignPad({ who:vice?'الوكيل عن مدير المدرسة':'مدير المدرسة', name:State.user.full_name, view:'تقارير اليوم', hint:'راجع التقارير ('+reps.length+')، ثم وقّع. يظهر توقيعك عليها كلها.'+(no?' بعضها ينقصه توقيع المراقب أو لجنة التحكم والضبط.':''),
+      page:function(){ return reps.map(function(p){ return xcDailyPages(p).join(''); }).join(''); }, done:async function(L){ await xfStore(date, L, keys); toast('تم اعتماد تقارير اليوم ✓'); } });
+  }
+  else if (a==='cancel'){ if (!confirm('إلغاء اعتماد تقارير هذا اليوم؟ سيختفي التوقيع منها.')) return; el.disabled = true; try{ await xfStore(date, null, {}); toast('أُلغي الاعتماد.'); }catch(x){ el.disabled = false; toast(arabicError(x)); } }
+});
 /* جدول الاختبارات للاطلاع فقط */
 function xcScheduleView(){
   const days = XC.base.payload.days; if (!days.length) return '<div class="xc-card"><p class="xc-hint">لم يُدخل مدير النظام جدول الاختبارات بعد.</p></div>';
@@ -11454,7 +11625,7 @@ function xcHtml(){
   return (isRemote() && !XC.remote ? '<div class="xc-warn">يُحفظ الكنترول الورقي على هذا الجهاز فقط لأن جدول <b dir="ltr">exam_control</b> غير موجود في قاعدة البيانات. شغّل أوامر SQL من «إعدادات النظام» (البند 14)، وستُرفع البيانات المحفوظة هنا تلقائيًا.</div>' : '')+
     '<div class="xc-tabs" role="tablist">'+xcTabs().map(function(t){ return '<button class="xc-tab'+(XC.tab===t[0]?' active':'')+'" role="tab" aria-selected="'+(XC.tab===t[0])+'" data-xc="tab" data-tab="'+t[0]+'">'+ic(t[1])+'<span>'+t[2]+'</span></button>'; }).join('')+'</div>'+
     '<div class="xc-hint" id="xcSaved" aria-live="polite" style="min-height:22px">'+(XC.pending?esc(XC.note||''):'')+'</div>'+
-    (XC.tab==='access' ? xcAccessScreen() : XC.tab==='tv' ? xcTvScreen() : XC.tab==='setup' ? (xcLimited() ? xcScheduleView() : xcSetupScreen()) : XC.tab==='all' ? xcAllScreen() : XC.tab==='envelope' ? xcEnvelopeScreen() : (XC.tab==='receipt'||XC.tab==='track') ? xcSheetScreen() : xcRecordScreen());
+    (XC.tab==='follow' ? '<p class="xc-hint" style="margin-bottom:12px">هذا ما يراه المدير والوكيل من حسابيهما.</p><div id="xfRoot"></div>' : XC.tab==='access' ? xcAccessScreen() : XC.tab==='tv' ? xcTvScreen() : XC.tab==='setup' ? (xcLimited() ? xcScheduleView() : xcSetupScreen()) : XC.tab==='all' ? xcAllScreen() : XC.tab==='envelope' ? xcEnvelopeScreen() : (XC.tab==='receipt'||XC.tab==='track') ? xcSheetScreen() : xcRecordScreen());
 }
 async function screenAdminControl(){
   if (XC.owner !== State.user.id) XC = { owner:State.user.id, tab:'setup', day:0, dirty:false };
@@ -11476,7 +11647,7 @@ function xcRefresh(){
   xcDraw();
 }
 function xcDraw(){
-  xcDraftKeep();
+  xcDraftKeep(); xfDraw();
   const tv = document.getElementById('xcTvPrev'); if (tv){ xcTvDraw(tv, { rows:XC.base.payload, at:new Date(XC.loadedAt), ok:true }); return; }
   const host = document.getElementById('xcPrev'); if (!host) return;
   host.innerHTML = xcCurrentPages().join(''); xcFit(host);
@@ -11989,7 +12160,23 @@ async function screenAdminSettings(){
     "alter table exam_control_members drop constraint if exists exam_control_members_scope_check;",
     "alter table exam_control_members add constraint exam_control_members_scope_check check (scope in ('full','limited','screen'));",
     "drop policy if exists \"exam_control_screen_select\" on exam_control;",
-    "create policy \"exam_control_screen_select\" on exam_control for select using ( school = my_school() and my_control_scope() = 'screen' and kind = 'base' );"
+    "create policy \"exam_control_screen_select\" on exam_control for select using ( school = my_school() and my_control_scope() = 'screen' and kind = 'base' );",
+    "-- متابعة الاختبارات للمدير والوكيل: قراءة دون السجل المدني، واعتماد بالتوقيع لا يكتبه غيرهما",
+    "alter table exam_control drop constraint if exists exam_control_kind_check;",
+    "alter table exam_control add constraint exam_control_kind_check check (kind in ('base','pledge','sample','daily','seats','envelope','approval'));",
+    "create unique index if not exists exam_control_approval_day on exam_control (school, (payload->>'date')) where kind = 'approval';",
+    "drop policy if exists \"exam_control_approval_insert\" on exam_control;",
+    "create policy \"exam_control_approval_insert\" on exam_control as restrictive for insert with check ( kind <> 'approval' );",
+    "drop policy if exists \"exam_control_approval_update\" on exam_control;",
+    "create policy \"exam_control_approval_update\" on exam_control as restrictive for update using ( kind <> 'approval' ) with check ( kind <> 'approval' );",
+    "drop policy if exists \"exam_control_approval_delete\" on exam_control;",
+    "create policy \"exam_control_approval_delete\" on exam_control as restrictive for delete using ( kind <> 'approval' );",
+    "create or replace function public.exam_follow(p_seats boolean default false) returns jsonb language plpgsql stable security definer set search_path = public as $$ begin if coalesce(my_role(),'') not in ('principal','vice_principal') or my_school() is null then raise exception 'غير مصرح' using errcode = '42501'; end if; return coalesce((select jsonb_agg(jsonb_build_object('id', e.id, 'kind', e.kind, 'updated_at', e.updated_at, 'payload', case e.kind when 'pledge' then jsonb_build_object('type', e.payload->'type', 'student', e.payload->'student', 'seat', e.payload->'seat', 'grade', e.payload->'grade', 'section', e.payload->'section', 'subject', e.payload->'subject', 'date', e.payload->'date', 'period', e.payload->'period') when 'seats' then e.payload || jsonb_build_object('list', coalesce((select jsonb_agg(jsonb_build_array(x->0, '', x->2, x->3, '') order by n) from jsonb_array_elements(e.payload->'list') with ordinality t(x, n)), '[]'::jsonb)) else e.payload end) order by e.updated_at desc) from exam_control e where e.school = my_school() and (e.kind in ('base','daily','envelope','pledge','approval') or (p_seats and e.kind = 'seats'))), '[]'::jsonb); end $$;",
+    "create or replace function public.exam_approve(p_date text, p_strokes jsonb, p_keys jsonb) returns jsonb language plpgsql security definer set search_path = public as $$ declare me profiles; r exam_control; begin select * into me from profiles where id = auth.uid(); if me.id is null or me.role not in ('principal','vice_principal') or me.school is null then raise exception 'غير مصرح' using errcode = '42501'; end if; if p_date is null or p_date !~ '^\\d{4}-\\d{2}-\\d{2}$' then raise exception 'تاريخ غير صحيح'; end if; if p_strokes is null or jsonb_typeof(p_strokes) = 'null' then delete from exam_control where school = me.school and kind = 'approval' and payload->>'date' = p_date and (me.role = 'principal' or payload->'sign'->>'by' = me.id::text); if not found then raise exception 'لا يوجد اعتماد يمكنك إلغاؤه'; end if; return null; end if; if jsonb_typeof(p_strokes) <> 'array' or jsonb_array_length(p_strokes) = 0 or jsonb_typeof(p_keys) is distinct from 'object' or length(p_strokes::text) + length(p_keys::text) > 200000 then raise exception 'توقيع غير صحيح'; end if; insert into exam_control (id, school, kind, payload, updated_at) values (gen_random_uuid(), me.school, 'approval', jsonb_build_object('date', p_date, 'keys', p_keys, 'sign', jsonb_build_object('s', p_strokes, 'name', me.full_name, 'role', me.role, 'by', me.id, 'at', now())), now()) on conflict (school, (payload->>'date')) where kind = 'approval' do update set payload = excluded.payload, updated_at = now() returning * into r; return jsonb_build_object('id', r.id, 'kind', r.kind, 'updated_at', r.updated_at, 'payload', r.payload); end $$;",
+    "revoke all on function public.exam_follow(boolean) from public, anon;",
+    "revoke all on function public.exam_approve(text, jsonb, jsonb) from public, anon;",
+    "grant execute on function public.exam_follow(boolean) to authenticated;",
+    "grant execute on function public.exam_approve(text, jsonb, jsonb) to authenticated;"
   ].join('\n');
   return (
     '<div class="program-card">' +
@@ -13639,6 +13826,7 @@ const PR_SUB_STATUS = [['approved','معتمدة',CR_COLOR.teal],['pending','ب�
 const PR_LEVELS = [['مميز',3.5],['حقق الهدف',2.5],['فرصة تحسين',1.5],['لم يحقق',0]];
 
 function principalReportButton(){
+  if (State.dashTab==='examFollow') return '';
   if (!isPrincipal(State.user)) return '';
   return '<div class="no-print" style="text-align:left;margin-bottom:14px;"><button class="btn btn-ghost btn-sm" data-action="principalReport" data-kind="'+(PR_TAB_KIND[State.dashTab]||'pr_summary')+'">'+ic('printer')+' التقارير: طباعة / PDF</button></div>';
 }
@@ -15073,6 +15261,7 @@ async function screenDashboard(){
   if (State.dashTab==='overview' && isPrincipal(State.user)){
     return await screenPrincipalOverview();
   }
+  if (State.dashTab==='examFollow' && isPrincipal(State.user)) return await screenExamFollow();
   if (State.dashTab==='communitiesEval' && isPrincipal(State.user)){
     return await screenPrincipalCommunities();
   }
@@ -15349,6 +15538,7 @@ function bindDashboard(){
   else if (State.dashTab==='myTeam' && State.user.role==='coordinator') { bindCommunityMembers(); bindCoordinatorTeamStats(); }
   else if (State.dashTab==='tasks' && State.user.role==='coordinator') bindCoordinatorTasks();
   else if (State.dashTab==='overview' && isPrincipal(State.user)) { /* كل الأزرار مرتبطة عبر bindGlobalAction */ }
+  else if (State.dashTab==='examFollow' && isPrincipal(State.user)) xfDraw();
   else if (State.dashTab==='communitiesEval' && isPrincipal(State.user)) bindPrincipalCommunities();
   else if (State.dashTab==='goals' && State.user.role==='coordinator') bindCoordinatorGoals();
   else if (State.dashTab==='myStudents' && State.user.role==='coordinator') bindCoordinatorMyStudents();
