@@ -10870,8 +10870,8 @@ function xcReceiptPages(){
     const head = '<tr>'+xcTd('e c','اليوم / التاريخ','rowspan="3"')+xcTd('e c','المادة','rowspan="3"')+xcTd('e c','استلام وتسليم أوراق الإجابة','colspan="6"')+xcTd('e c','الأمانات','colspan="6"')+'</tr>'+
       '<tr>'+xcTd('e c','العدد','colspan="2"')+xcTd('e c','المعلم المستلم','colspan="2" rowspan="2"')+xcTd('e c','عضو التحكم والرصد','colspan="2" rowspan="2"')+xcTd('e c','العدد','colspan="2"')+['المعلم المستلم','عضو التحكم والرصد','اليوم / التاريخ','توقيع المستلم'].map(function(t){ return xcTd('e c',t,'rowspan="2"'); }).join('')+'</tr>'+
       '<tr>'+[1,2].map(function(){ return xcTd('g c','الحضور')+xcTd('g c','الغياب'); }).join('')+'</tr>';
-    const body = p.map(function(c){ return c.rows.map(function(r,i){ const y = c.di%2?' y':'';
-      return '<tr>'+(i?'':xcDayCell(c))+xcTd('v c'+y,esc(r.subject))+xcTd('v c'+y,esc(r.rPres))+xcTd('v c'+y,esc(r.rAbs))+xcTd(y,T(r.rTeacher))+xcTd(y,'التوقيع:')+xcTd(y,T(r.rMember||s.control))+xcTd(y,'التوقيع:')+
+    const body = p.map(function(c){ const A = xcRecAuto(c.day); return c.rows.map(function(r,i){ const y = c.di%2?' y':'', x = A[c.day.rows.indexOf(r)]||{};
+      return '<tr>'+(i?'':xcDayCell(c))+xcTd('v c'+y,esc(r.subject))+xcTd('v c'+y,esc(r.rPres||x.pres))+xcTd('v c'+y,esc(r.rAbs||x.abs))+xcTd(y,T(r.rTeacher))+xcTd(y,'التوقيع:')+xcTd(y,T(r.rMember||s.control))+xcTd(y,'التوقيع:')+
         xcTd('v c'+y,esc(r.aPres))+xcTd('v c'+y,esc(r.aAbs))+xcTd(y,esc(xcShort(r.aTeacher)))+xcTd(y,esc(xcShort(r.aMember)))+xcTd('c'+y,r.aDate?xcDay(r.aDate)+'<br>'+xcDate(r.aDate):'')+xcTd(y)+'</tr>'; }).join(''); }).join('');
     return xcPage({ land:true, sig:false, title:'كشف الاستلام والتسليم والأمانات', body:'<table class="xc-t sm xc-rec">'+xcCols([9.5,10,5,5,9.5,6.5,9.5,6.5,5,5,8.5,8.5,6.5,5])+'<tbody>'+head+body+'</tbody></table>' });
   });
@@ -11034,11 +11034,50 @@ function xcDayAll(date){
   const wings = xcWings(); if (!wings.length){ const r = xcDailyOf(date,''); return r ? xcDailyNorm(r.payload) : null; }
   const day = XC.base.payload.days.find(function(d){ return d.date===date; }), reps = wings.map(function(w){ return (xcDailyOf(date,w)||{}).payload; }); if (!day) return null;
   const rows = [].concat.apply([], xcPeriods(day).map(function(g){ return g.rows; })).filter(function(r){ return r.subject; }).map(function(r){
-    const per = r.period||XC_P1, all = xcHalls().filter(function(h){ return XC.students.some(function(x){ return x.section===h && x.grade===r.grade; }); }), need = crUnique(all.map(xcWing)); let total = 0, absent = 0, ok = need.every(Boolean);
+    const per = r.period||XC_P1, all = xcHalls().filter(function(h){ return XC.students.some(function(x){ return x.section===h && x.grade===r.grade; }); }), need = crUnique(all.map(xcWing)); let total = 0, absent = 0, ok = all.every(xcWing);
     need.forEach(function(w){ const p = reps[wings.indexOf(w)], x = p && p.rows.find(function(y){ return y.grade===r.grade && y.subject===r.subject && y.period===per; }); if (x && x.total!=='') total += +x.total; else total += XC.students.filter(function(z){ return z.grade===r.grade && xcWing(z.section)===w; }).length; if (x && x.absent!=='' && x.absent!=null) absent += +x.absent; else ok = false; });
     return { period:per, grade:r.grade, subject:r.subject, total:String(total), absent:ok?String(absent):'', present:ok?String(total-absent):'' }; });
   return { v:2, date:date, rows:rows, cases:[].concat.apply([], reps.map(function(p){ return p ? p.cases : []; })), checks:{}, monitors:{} };
 }
+/* حضور كل مادة وغيابها في كشف الاستلام من التقارير اليومية مباشرة؛ وما يُكتب باليد في الجدول (rPres وrAbs) يُقدَّم عليها */
+function xcRecAuto(d){
+  const none = d.rows.map(function(){ return { pres:'', abs:'', why:'' }; }); if (!d.date) return none;
+  const reps = XC.records.filter(function(r){ return r.kind==='daily' && r.payload.date===d.date; }), all = reps.length ? xcDayAll(d.date) : null, due = reps.length || d.date<=dateToIso(new Date());
+  return d.rows.map(function(r,i){
+    if (!r.subject) return none[i];
+    const same = function(y){ return y.grade===r.grade && y.subject===r.subject && y.period===(r.period||XC_P1); }, x = all && all.rows.find(same);
+    if (x && x.present!=='' && x.absent!=='' && x.present!=null && x.absent!=null) return { pres:String(x.present), abs:String(x.absent), why:'' };
+    if (!due) return none[i];
+    const halls = xcHalls().filter(function(h){ return XC.students.some(function(z){ return z.section===h && z.grade===r.grade; }); }), free = halls.filter(function(h){ return !xcWing(h); });
+    if (free.length) return { pres:'', abs:'', why:'حدّد مراقب '+free.join('، ')+' من الإعدادات' };
+    const late = crUnique(halls.map(xcWing)).filter(function(w){ const q = xcDailyOf(d.date, w), y = q && xcDailyNorm(q.payload).rows.find(same); return !y || y.absent==='' || y.absent==null; });
+    return { pres:'', abs:'', why: late.length ? 'بانتظار مراقب ممر '+late.map(xcGrade).join('، ') : 'بانتظار التقرير اليومي' };
+  });
+}
+function xcRecHint(r, x){
+  const own = [['rPres','pres'],['rAbs','abs']].some(function(k){ return r[k[0]] && xcDigits(String(r[k[0]])).trim()!==x[k[1]]; });
+  return x.why && !(r.rPres && r.rAbs) ? x.why : x.pres!=='' ? (own ? 'كُتب باليد. في التقرير: '+x.pres+' حاضر، '+x.abs+' غائب' : 'من التقرير اليومي') : '';
+}
+/* تحديث الخانات في مكانها دون المساس بالخانة التي يُكتب فيها */
+function xcRecDraw(){
+  const root = document.getElementById('xcRoot'); if (!root || XC.tab!=='receipt') return;
+  XC.base.payload.days.forEach(function(d,i){ const A = xcRecAuto(d); d.rows.forEach(function(r,j){
+    [['rPres','pres'],['rAbs','abs']].forEach(function(k){ const e = root.querySelector('[data-xb="days.'+i+'.rows.'+j+'.'+k[0]+'"]'); if (e && e!==document.activeElement) e.value = r[k[0]]||A[j][k[1]]; });
+    const h = root.querySelector('[data-xrec="'+i+'.'+j+'"]'); if (h) h.textContent = xcRecHint(r, A[j]); }); });
+}
+/* تقارير المراقبين من أجهزتهم */
+async function xcPullDaily(){
+  const X = XC; if (!X.remote || X.pulling || document.hidden) return; X.pulling = true;
+  try{
+    const got = await remoteFetch('exam_control?kind=eq.daily&school=eq.'+encodeURIComponent(State.user.school)+'&order=updated_at.desc', { range:'0-999' }) || [];
+    if (XC!==X || (X.tab!=='receipt' && X.tab!=='track')) return;
+    const S = function(l){ return l.map(function(r){ return r.id+r.updated_at; }).sort().join(); };
+    if (S(got)===S(X.records.filter(function(r){ return r.kind==='daily'; }))) return;
+    X.records = got.concat(X.records.filter(function(r){ return r.kind!=='daily'; }));
+    if (X.tab==='receipt'){ xcRecDraw(); xcDraw(); }
+  } catch(e){ console.warn(e.message); } finally { X.pulling = false; }
+}
+setInterval(function(){ if (XC.tab==='receipt' && document.getElementById('xcRoot')) xcPullDaily(); }, 30000);
 /* حالات اليوم من المحاضر والتعهدات المحفوظة بتاريخه، عدا ما أُدرج منها */
 function xcDayCases(p){
   const have = p.cases||[], out = [];
@@ -11189,9 +11228,9 @@ function xcEnvelopeScreen(){
 function xcSheetScreen(){
   const b = XC.base.payload, rec = XC.tab==='receipt'; if (!b.days.length) return xcNoDays();
   const heads = rec ? ['الحضور','الغياب','المعلم المستلم','عضو التحكم والرصد','أمانات: الحضور','أمانات: الغياب','أمانات: المعلم المستلم','أمانات: العضو','أمانات: التاريخ'] : ['عدد الأوراق','تصحيح','تدقيق','رصد في نور','طباعة الكشف','مطابقة الكشف'];
-  return '<div class="xc-card"><div class="xc-btns" style="margin:0 0 12px">'+xcOutBtns('<button class="btn btn-ghost btn-sm" data-xc="fill">'+ic('zap')+' تعبئة الخانات الفارغة تلقائيًا</button>'+(rec?'':'<button class="btn btn-ghost btn-sm" data-xc="tvOpen">'+ic('monitor')+' عرض على التلفزيون</button>'))+'<span class="xc-hint">'+(rec?'المستلم من معلم المادة، والأعداد من التقرير اليومي.':'أسماء اللجان من صفحة الإعدادات، والعدد من التقرير اليومي.')+'</span></div>'+
-    '<div class="xc-scroll"><table class="xc-ed"><thead><tr><th>اليوم</th><th>المادة</th>'+heads.map(function(h){ return '<th>'+h+'</th>'; }).join('')+'</tr></thead><tbody>'+b.days.map(function(d,i){ return d.rows.map(function(r,j){ const R = 'data-xb="days.'+i+'.rows.'+j+'.', num = function(k){ return '<td>'+xcInp(R+k+'"', r[k], 'inputmode="numeric"','n')+'</td>'; };
-      return '<tr><td>'+(j?'':'<b>'+xcDay(d.date)+'</b><div class="xc-hint">'+xcHijri(d.date)+'</div>')+'</td><td><b>'+esc(r.subject||'—')+'</b></td>'+(rec ? num('rPres')+num('rAbs')+'<td>'+xcSelStaff(R+'rTeacher"', r.rTeacher, r.subject)+'</td><td>'+xcSelStaff(R+'rMember"', r.rMember||b.settings.control)+'</td>'+num('aPres')+num('aAbs')+'<td>'+xcSelStaff(R+'aTeacher"', r.aTeacher, r.subject)+'</td><td>'+xcSelStaff(R+'aMember"', r.aMember)+'</td><td style="min-width:170px">'+xcDateInp(R+'aDate"', r.aDate)+'</td>'
+  return '<div class="xc-card"><div class="xc-btns" style="margin:0 0 12px">'+xcOutBtns('<button class="btn btn-ghost btn-sm" data-xc="fill">'+ic('zap')+' '+(rec?'تعبئة المعلم المستلم والعضو':'تعبئة عدد الأوراق من التقارير')+'</button>'+(rec?'':'<button class="btn btn-ghost btn-sm" data-xc="tvOpen">'+ic('monitor')+' عرض على التلفزيون</button>'))+'<span class="xc-hint">'+(rec?'الحضور والغياب يظهران من التقرير اليومي فور اكتماله، وما تكتبه بيدك يُقدَّم عليه، فإن مسحته عاد رقم التقرير.':'أسماء اللجان من صفحة الإعدادات، والعدد من التقرير اليومي.')+'</span></div>'+
+    '<div class="xc-scroll"><table class="xc-ed"><thead><tr><th>اليوم</th><th>المادة</th>'+heads.map(function(h){ return '<th>'+h+'</th>'; }).join('')+'</tr></thead><tbody>'+b.days.map(function(d,i){ const A = rec ? xcRecAuto(d) : []; return d.rows.map(function(r,j){ const R = 'data-xb="days.'+i+'.rows.'+j+'.', num = function(k){ return '<td>'+xcInp(R+k+'"', r[k], 'inputmode="numeric"','n')+'</td>'; };
+      return '<tr><td>'+(j?'':'<b>'+xcDay(d.date)+'</b><div class="xc-hint">'+xcHijri(d.date)+'</div>')+'</td><td'+(rec?' style="min-width:165px"':'')+'><b>'+esc(r.subject||'—')+'</b>'+(rec?'<div class="xc-hint" data-xrec="'+i+'.'+j+'">'+esc(xcRecHint(r, A[j]))+'</div>':'')+'</td>'+(rec ? '<td>'+xcInp(R+'rPres"', r.rPres||A[j].pres, 'inputmode="numeric"','n')+'</td><td>'+xcInp(R+'rAbs"', r.rAbs||A[j].abs, 'inputmode="numeric"','n')+'</td>'+'<td>'+xcSelStaff(R+'rTeacher"', r.rTeacher, r.subject)+'</td><td>'+xcSelStaff(R+'rMember"', r.rMember||b.settings.control)+'</td>'+num('aPres')+num('aAbs')+'<td>'+xcSelStaff(R+'aTeacher"', r.aTeacher, r.subject)+'</td><td>'+xcSelStaff(R+'aMember"', r.aMember)+'</td><td style="min-width:170px">'+xcDateInp(R+'aDate"', r.aDate)+'</td>'
         : num('tCount')+['c1','c2','c3','c4','c5'].map(function(k,n){ return '<td><input type="checkbox" '+R+'done.'+k+'" aria-label="'+heads[n+1]+' — '+esc(r.subject)+'"'+((r.done||{})[k]?' checked':'')+'></td>'; }).join(''))+'</tr>'; }).join(''); }).join('')+'</tbody></table></div></div>'+xcPreview();
 }
 function xcAllScreen(){
@@ -11419,6 +11458,8 @@ function bindAdminControl(){
     } else if (b){
       if (xcGet(XC.base.payload, b)===val) return;
       xcSet(XC.base.payload, b, val);
+      /* رقم مطابق للتقرير لا يُثبَّت، فيبقى متابعًا له إن تغيّر */
+      const rc = b.match(/^days\.(\d+)\.rows\.(\d+)\.(rPres|rAbs)$/); if (rc){ const dy = XC.base.payload.days[rc[1]]; if (xcDigits(val).trim()===xcRecAuto(dy)[rc[2]][rc[3]==='rPres'?'pres':'abs']) xcSet(XC.base.payload, b, ''); xcRecDraw(); if (ev==='change') setTimeout(xcRecDraw, 0); }
       /* وقت إنجاز كل خطوة، لشاشة المتابعة */
       const st = b.match(/^days\.(\d+)\.rows\.(\d+)\.(?:done\.(c\d)|tCount)$/); if (st){ const rw = XC.base.payload.days[st[1]].rows[st[2]]; (rw.doneAt = rw.doneAt||{})[st[3]||'c0'] = val ? nowIso() : ''; }
       xcSaveBase();
@@ -11429,12 +11470,13 @@ function bindAdminControl(){
   };
   root.addEventListener('keydown', function(e){ XC.kb = true; if (e.key==='Enter' && e.target.id==='xcSeatIn') root.querySelector('[data-xc="addSeats"]').click(); }, true);
   root.addEventListener('pointerdown', function(){ XC.kb = false; }, true);
+  root.addEventListener('focusout', function(e){ if (/\.(rPres|rAbs)$/.test(e.target.getAttribute('data-xb')||'')) setTimeout(xcRecDraw, 0); });
   root.addEventListener('input', onEdit); root.addEventListener('change', onEdit);
   root.addEventListener('click', async function(e){
     const el = e.target.closest('[data-xc]'); if (!el || el.disabled) return;
     const a = el.getAttribute('data-xc'), days = XC.base.payload.days, i = +el.getAttribute('data-i'), id = el.getAttribute('data-id');
     const touch = function(){ xcSaveBase(); xcRefresh(); };
-    if (a==='tab'){ const t = el.getAttribute('data-tab'); if (t===XC.tab || !xcLeave()) return; XC.dirty = false; XC.tab = t; XC.q = ''; if (['pledge','sample','daily'].indexOf(t)>-1) { if (t==='daily') xcOpenDaily(xcNearDay()); else xcOpenForm(xcBlank(t)); } xcRefresh(); }
+    if (a==='tab'){ const t = el.getAttribute('data-tab'); if (t===XC.tab || !xcLeave()) return; XC.dirty = false; XC.tab = t; XC.q = ''; if (['pledge','sample','daily'].indexOf(t)>-1) { if (t==='daily') xcOpenDaily(xcNearDay()); else xcOpenForm(xcBlank(t)); } xcRefresh(); if (t==='receipt') xcPullDaily(); }
     else if (a==='addDay'){ const last = days.length && isoToDate(days[days.length-1].date); let date = '';
       if (last){ last.setDate(last.getDate()+1); while (last.getDay()>4) last.setDate(last.getDate()+1); date = dateToIso(last); }
       const g = xcGrades(); days.push({ date:date, rows:(g.length?g:['']).map(function(x){ return { grade:x }; }) }); touch(); }
@@ -11473,10 +11515,10 @@ function bindAdminControl(){
     else if (a==='pdfHalls') xcPdf(xcHallPages(XC.form.payload), 'بيان اللجان '+xcHijri(XC.form.payload.date).replace(/\//g,'-')+' '+(XC.form.payload.preparer||''), el);
     else if (a==='pullCases'){ const p = XC.form.payload, was = p.rows.map(function(x){ return xcNamed(p,x); }); p.cases = p.cases.concat(xcDayCases(p)); xcSync(p, was); XC.dirty = true; xcRefresh(); }
     else if (a==='delCase'){ const c = XC.form.payload.cases[i]; if (!c.student || confirm('حذف حالة '+c.student+' من التقرير؟')){ const p = XC.form.payload, was = p.rows.map(function(x){ return xcNamed(p,x); }); p.cases.splice(i,1); xcSync(p, was); XC.dirty = true; xcRefresh(); } }
-    else if (a==='fill'){ const s = XC.base.payload.settings, set = function(r,k,v){ if (!r[k] && v) r[k] = v; };
+    else if (a==='fill'){ if (XC.tab==='track') await xcPullDaily(); const s = XC.base.payload.settings, set = function(r,k,v){ if (!r[k] && v) r[k] = v; };
       days.forEach(function(d){ d.rows.forEach(function(r){ const pr = r.period||XC_P1, all = d.date && xcDayAll(d.date), rep = all && all.rows.find(function(y){ return y.grade===r.grade && y.subject===r.subject && y.period===pr; });
           const g = rep;
-          if (XC.tab==='receipt'){ set(r,'rTeacher',r.teacher); set(r,'rMember',s.control); if (g){ set(r,'rPres',g.present); set(r,'rAbs',g.absent); } }
+          if (XC.tab==='receipt'){ set(r,'rTeacher',r.teacher); set(r,'rMember',s.control); }
           else { const had = r.tCount; set(r,'tCount',(g&&g.present)||r.rPres); if (!had && r.tCount) (r.doneAt = r.doneAt||{}).c0 = nowIso(); } }); });
       touch(); toast('تمت تعبئة الخانات الفارغة المتاحة.'); }
     else if (a==='new'){ if (!xcLeave()) return; if (XC.tab==='daily'){ const free = days.map(function(d){ return d.date; }).filter(function(d){ return d && !xcDailyOf(d); }).sort(), t = dateToIso(new Date()), nx = free.find(function(d){ return d>=t; }) || free[0]; if (!nx){ toast('كل أيام الاختبارات لها تقارير محفوظة.'); return; } xcOpenDaily(nx); xcRefresh(); return; } const o = XC.form.payload, n = xcBlank(XC.tab, o.type); ['monitor','subject','grade','section'].forEach(function(k){ if (o[k] && XC.tab==='pledge') n.payload[k] = o[k]; }); if (XC.tab==='pledge') n.payload.date = o.date; xcOpenForm(n); xcRefresh(); }
