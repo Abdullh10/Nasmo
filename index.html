@@ -1194,13 +1194,16 @@ html.cr-open, html.cr-open body{ overflow:hidden; }
 .lj-ti{ text-align:center; font-size:20px; font-weight:700; line-height:9mm; } .lj-su{ text-align:center; font-size:13px; line-height:6mm; margin-bottom:3mm; color:#333; } .lj-ft{ position:absolute; bottom:5mm; right:12mm; left:12mm; font-size:10.5px; color:#444; line-height:5mm; }
 .lj-t{ width:100%; border-collapse:separate; border-spacing:0; table-layout:fixed; border:solid #333; border-width:1px 1px 0 0; font-size:13px; } .lj-t td,.lj-t th{ border:solid #333; border-width:0 0 1px 1px; padding:0 2mm; height:var(--rh,8mm); font-weight:400; text-align:center; vertical-align:middle; line-height:1.2; } .lj-t th{ background:#E6ECF4; font-weight:700; } .lj-t .n{ text-align:right; white-space:nowrap; overflow:hidden; } .lj-t b{ font-weight:700; } .lj-t.i{ margin-bottom:3mm; }
 .lj-sg{ position:absolute; bottom:11mm; right:12mm; left:12mm; height:7mm; } .lj-sg div{ float:right; width:33.3%; font-size:13px; line-height:7mm; white-space:nowrap; }
-.lj-s{ position:absolute; overflow:hidden; } .lj-s .q{ position:absolute; top:calc(4.6mm*var(--s)); right:4mm; left:4mm; height:calc(4mm*var(--s)); line-height:calc(4mm*var(--s)); text-align:center; font-size:calc(2.7mm*var(--s)); color:#333; white-space:nowrap; } .lj-s .g{ position:absolute; top:calc(9.4mm*var(--s)); right:6mm; left:6mm; height:calc(1.6mm*var(--s)); }
-.lj-s .m{ position:absolute; top:calc(12.4mm*var(--s)); right:5mm; left:5mm; height:calc(8.4mm*var(--s)); line-height:calc(8.4mm*var(--s)); text-align:center; font-size:calc(5.1mm*var(--s)); font-weight:700; white-space:nowrap; }
-.lj-s .a{ position:absolute; top:calc(22mm*var(--s)); right:6mm; width:42%; text-align:center; font-size:calc(3mm*var(--s)); line-height:calc(4.6mm*var(--s)); } .lj-s .a b{ display:block; font-size:calc(11mm*var(--s)); line-height:calc(13mm*var(--s)); font-weight:700; }
-.lj-s .z{ position:absolute; top:calc(22mm*var(--s)); left:5mm; width:42%; font-size:calc(3.6mm*var(--s)); line-height:calc(6mm*var(--s)); white-space:nowrap; } .lj-s .z b{ font-weight:700; }
+/* الملصق: --s مقياس الرسم، وأبعاده على أساس 105×48 مم */
+.lj-s{ position:absolute; overflow:hidden; } .lj-s .k{ position:absolute; height:calc(40mm*var(--s)); right:calc(4mm*var(--s)); left:calc(4mm*var(--s)); }
+.lj-s .p{ position:absolute; top:0; right:0; width:calc(34mm*var(--s)); height:calc(40mm*var(--s)); color:#fff; text-align:center; } .lj-s .p img{ position:absolute; top:0; right:0; width:100%; height:100%; } .lj-s .p span{ position:absolute; top:calc(3.4mm*var(--s)); right:0; left:0; font-size:calc(3.1mm*var(--s)); line-height:calc(4.4mm*var(--s)); } .lj-s .p b{ position:absolute; top:calc(8mm*var(--s)); right:0; left:0; font-size:calc(12mm*var(--s)); line-height:calc(14mm*var(--s)); font-weight:700; }
+.lj-s .e{ position:absolute; top:0; right:calc(37mm*var(--s)); left:0; height:calc(40mm*var(--s)); } .lj-s .q{ position:absolute; top:calc(.6mm*var(--s)); right:0; left:0; height:calc(6mm*var(--s)); line-height:calc(6mm*var(--s)); font-size:calc(3.7mm*var(--s)); font-weight:700; white-space:nowrap; overflow:hidden; }
+.lj-s .m{ position:absolute; top:calc(7.4mm*var(--s)); right:0; left:0; height:calc(15mm*var(--s)); display:flex; align-items:center; font-size:calc(5.3mm*var(--s)); line-height:1.35; font-weight:700; } .lj-s .m>div{ width:100%; }
+.lj-s .z{ position:absolute; bottom:0; right:0; left:0; height:calc(14.5mm*var(--s)); border-radius:calc(2.4mm*var(--s)); } .lj-s .z div{ float:right; height:100%; padding-top:calc(1.9mm*var(--s)); text-align:center; font-size:calc(2.7mm*var(--s)); line-height:calc(4mm*var(--s)); color:#3A4656; white-space:nowrap; } .lj-s .z b{ display:block; font-size:calc(4.3mm*var(--s)); line-height:calc(6.6mm*var(--s)); font-weight:700; color:#111; }
 .lj-pv .lj-s{ outline:1px dashed #B8C2CE; outline-offset:-1px; }
-.lj-hd{ height:38mm; background:#0B2A4A; color:#fff; position:relative; margin-bottom:4mm; } .lj-hd .x{ position:absolute; right:8mm; top:6mm; font-size:34px; font-weight:700; line-height:15mm; } .lj-hd .y{ position:absolute; right:8mm; top:22mm; font-size:19px; line-height:9mm; } .lj-hd .z{ position:absolute; left:8mm; top:5mm; width:46mm; height:28mm; background:#fff; color:#0B2A4A; text-align:center; font-size:68px; font-weight:700; line-height:28mm; }
-.lj-bd{ height:8mm; line-height:8mm; text-align:center; font-size:13px; font-weight:700; background:#E6ECF4; border:1px solid #333; margin-bottom:3mm; } .lj-cl{ position:absolute; } .lj-cl .c{ height:9mm; line-height:9mm; text-align:center; font-size:12.5px; font-weight:700; color:#fff; margin-bottom:1.5mm; } .lj-cl .d{ border:1px solid #333; text-align:center; overflow:hidden; } .lj-cl .d b{ display:block; font-size:17px; line-height:7mm; } .lj-cl .d span{ display:block; font-size:10.5px; line-height:4.2mm; padding:0 1mm; }
+.lj-hd{ position:relative; height:52mm; margin-bottom:5mm; color:#fff; } .lj-hd img{ position:absolute; top:0; right:0; width:186mm; height:52mm; } .lj-hd .x{ position:absolute; right:9mm; top:7mm; font-size:21px; line-height:9mm; } .lj-hd .y{ position:absolute; right:9mm; top:17mm; font-size:27px; font-weight:700; line-height:12mm; } .lj-hd .v{ position:absolute; right:9mm; top:32mm; font-size:15px; line-height:7mm; } .lj-hd .z{ position:absolute; left:9mm; top:5mm; width:56mm; text-align:center; font-size:112px; font-weight:700; line-height:36mm; } .lj-hd .w{ position:absolute; left:9mm; top:4mm; width:56mm; text-align:center; font-size:15px; line-height:7mm; }
+.lj-gc{ position:absolute; top:0; } .lj-gc .c{ height:11mm; line-height:11mm; padding:0 3mm; border-radius:2.5mm; color:#fff; font-size:14px; font-weight:700; margin-bottom:2mm; } .lj-gc .c em{ float:left; font-style:normal; font-weight:400; font-size:12px; } .lj-gc .r{ border-radius:1.5mm; overflow:hidden; margin-bottom:.8mm; white-space:nowrap; } .lj-gc .r b{ float:right; width:14mm; text-align:center; font-size:14px; font-weight:700; } .lj-gc .r span{ display:block; margin-right:14mm; padding-left:1mm; font-size:12px; overflow:hidden; }
+.lj-bd{ width:120mm; height:9mm; line-height:9mm; text-align:center; font-size:14px; font-weight:700; color:#fff; background:#0B2A4A; border-radius:2mm; margin:0 auto 4mm; } .lj-cl{ position:absolute; } .lj-cl .c{ height:8mm; line-height:8mm; text-align:center; font-size:12.5px; font-weight:700; border-radius:2mm; color:#fff; margin-bottom:2mm; } .lj-cl .d{ position:relative; border-radius:2mm; text-align:center; overflow:hidden; } .lj-cl .d b{ display:block; font-size:18px; line-height:7mm; padding-top:.8mm; } .lj-cl .d span{ display:block; font-size:10.5px; line-height:4.4mm; padding:0 1mm; }
 @media print{ html.lj-print,html.lj-print body{ overflow:visible !important; height:auto !important; background:#fff !important; margin:0; padding:0; } html.lj-print body>*:not(#ljPrint){ display:none !important; } html.lj-print #ljPrint{ position:static; } html.lj-print .lj-pg{ break-after:page; page-break-after:always; -webkit-print-color-adjust:exact; print-color-adjust:exact; } html.lj-print .lj-pg:last-child{ break-after:auto; page-break-after:auto; } html.lj-print .lj-pg *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
 </style>
 </head>
@@ -11869,7 +11872,12 @@ function xcFileName(){
 const LS_LJ = 'dtd_exam_prep_v1';
 const LJ_SP = 'خاصة';
 const LJ_TABS = [['setup','settings','الطلاب والإعدادات'],['halls','users','اللجان'],['stickers','printer','ملصقات الطلاب'],['docs','file-text','الكشوف والطباعة']];
-const LJ_COLORS = ['#6D3FD1','#D9661F','#15803D','#1D4ED8','#B4236A','#475569'];
+/* هوية المراحل: رحلة صعود من ثلاث محطات. لكل مرحلة لون داكن للنص، وفاتح للتدرج، وخلفية هادئة، ورسائل تتنوع بين الطلاب */
+const LJ_STAGE = [
+  { c:'#08705A', l:'#17A97C', t:'#E3F5EE', m:['بداية واثقة تصنع الفرق','خطوتك الأولى نحو حلمك','اقرأ بهدوء، فأنت مستعد','كل إجابة تقرّبك من هدفك'] },
+  { c:'#1B47B8', l:'#3F86F0', t:'#E6EFFD', m:['تقدّمك واضح، واصل بثقة','جهدك اليوم نجاحك غدًا','ركّز، فأنت أقرب مما تظن','في منتصف الطريق وبكامل قوتك'] },
+  { c:'#5B2BAF', l:'#9560EA', t:'#EFE8FC', m:['القمة قريبة، أكمل بثقة','حان وقت حصاد جهدك','ثق بما تعلّمته','خطوة أخيرة وأجمل وصول'] },
+  { c:'#9A3412', l:'#E07A3A', t:'#FCEDE3', m:['أنت قادر على الإنجاز','ثق بنفسك وابدأ'] } ];
 /* عدد الملصقات في ورقة A4: أعمدة، صفوف، عرض وارتفاع الملصق بالملم */
 const LJ_SIZES = { 10:[2,5,105,57], 12:[2,6,105,48], 16:[2,8,105,37], 24:[3,8,70,37] };
 const LJ_DOCS = [['roster','كشف عام للجنة (للإدارة والمراقب)'],['attend','كشف مناداة وتوقيع الطلاب (للملاحظ)'],['door','لوحة باب اللجنة'],['plan','مخطط الجلوس'],['cls','كشف الفصل: رقم الجلوس واللجنة (باب الفصل)'],['counts','أعداد الطلاب في اللجان']];
@@ -11924,7 +11932,24 @@ function ljHalls(){ return crUnique(LJ.p.students.filter(function(s){ return s.h
 function ljIn(h){ return LJ.p.students.filter(function(s){ return s.hall===h && !s.out; }).sort(function(a,b){ return a.seat-b.seat; }); }
 function ljLive(){ return LJ.p.students.filter(function(s){ return !s.out; }); }
 function ljPlace(h){ return LJ.p.places[h]||''; }
-function ljColor(g){ const i = ljGradesOf(LJ.p.students).indexOf(g); return LJ_COLORS[(i<0?0:i)%LJ_COLORS.length]; }
+function ljStageNo(g){ return Math.max(0, ljGradesOf(LJ.p.students).indexOf(g))%LJ_STAGE.length; }
+function ljStage(g){ return LJ_STAGE[ljStageNo(g)]; }
+function ljNo(s){ return '<b style="color:'+ljStage(s.grade).c+'">'+esc(s.seat)+'</b>'; }
+/* رسوم متجهة داخل صورة حتى تبقى حادة في الطباعة وPDF */
+const LJ_ART = {};
+function ljSvg(w, h, body){ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w*12+'" height="'+h*12+'" viewBox="0 0 '+w+' '+h+'">'+body+'</svg>'); }
+function ljStar(x, y, r, f){ const p = []; for (let i=0;i<10;i++){ const a = Math.PI*(i/5-.5), q = i%2 ? r*.45 : r; p.push((x+q*Math.cos(a)).toFixed(2)+','+(y+q*Math.sin(a)).toFixed(2)); } return '<polygon points="'+p.join(' ')+'" fill="'+f+'"/>'; }
+/* لوحة الرقم: طريق صاعد من اليمين إلى اليسار، والنجمة عند محطة الطالب، والعلم عند القمة */
+function ljPanel(i){
+  if (LJ_ART[i]) return LJ_ART[i]; const s = LJ_STAGE[i], N = [[28.5,36],[17.5,32.4],[6.5,28.4]], at = Math.min(i,2);
+  return LJ_ART[i] = ljSvg(34, 40, '<defs><linearGradient id="g" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+s.c+'"/><stop offset=".55" stop-color="'+s.c+'"/><stop offset="1" stop-color="'+s.l+'"/></linearGradient><clipPath id="k"><rect width="34" height="40" rx="3.4"/></clipPath></defs><g clip-path="url(#k)"><rect width="34" height="40" fill="url(#g)"/><polygon points="0,0 13,0 0,15" fill="#fff" opacity=".09"/><polygon points="0,0 7,0 0,24" fill="#fff" opacity=".07"/><polygon points="34,40 34,33 24,28.5 13,34 5,24.5 0,28 0,40" fill="#fff" opacity=".13"/><polygon points="34,40 34,37 22,33.5 10,36.5 0,32 0,40" fill="#fff" opacity=".13"/>'+
+    '<path d="M'+N.map(function(p){ return p.join(' '); }).join('L')+'" stroke="#fff" stroke-width=".55" stroke-dasharray="1 .9" fill="none" opacity=".85"/>'+(at?'<path d="M'+N.slice(0,at+1).map(function(p){ return p.join(' '); }).join('L')+'" stroke="#fff" stroke-width=".8" fill="none"/>':'')+
+    (at<2?'<path d="M6.5 27.4V23.6l3 1.1-3 1.1" stroke="#fff" stroke-width=".5" fill="#fff" stroke-linejoin="round"/>':'')+
+    N.map(function(p, n){ return n===at ? '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="2.7" fill="#fff"/>'+ljStar(p[0],p[1],1.9,s.c) : '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.15" fill="'+(n<at?'#fff':s.c)+'" stroke="#fff" stroke-width=".5"/>'; }).join('')+'</g>');
+}
+function ljHero(){
+  const S = LJ_STAGE; return LJ_ART.hero = LJ_ART.hero || ljSvg(186, 52, '<defs><clipPath id="k"><rect width="186" height="52" rx="5"/></clipPath></defs><g clip-path="url(#k)"><rect width="186" height="52" fill="#0B2A4A"/><polygon points="0,0 74,0 52,52 0,52" fill="#123B66"/><polygon points="186,52 186,46 170,46.5 150,43 128,47.5 112,52" fill="'+S[0].l+'" opacity=".9"/><polygon points="146,52 130,46.5 113,39.5 98,46 84,52" fill="'+S[1].l+'" opacity=".9"/><polygon points="104,52 92,45 76,34 60,43 46,47 24,43 0,47 0,52" fill="'+S[2].l+'" opacity=".95"/><path d="M150 43L113 39.5L76 34" stroke="#fff" stroke-width=".7" stroke-dasharray="1.6 1.3" fill="none"/><path d="M76 34V25l6.5 2.4-6.5 2.4" stroke="#fff" stroke-width=".7" fill="#fff" stroke-linejoin="round"/><circle cx="150" cy="43" r="1.4" fill="#fff"/><circle cx="113" cy="39.5" r="1.4" fill="#fff"/></g>');
+}
 function ljIssues(){
   const l = ljLive(), nid = {}, nm = {}, bad = [], warn = [];
   l.forEach(function(s){ if (s.nid) (nid[s.nid] = nid[s.nid]||[]).push(s); const k = s.grade+'|'+ljKey(s.name); (nm[k] = nm[k]||[]).push(s); });
@@ -11933,7 +11958,7 @@ function ljIssues(){
   const dm = Object.keys(nm).filter(function(k){ return nm[k].length>1; }); if (dm.length) warn.push('اسم مكرر في الصف نفسه، تأكد أنه ليس الطالب ذاته: '+dm.slice(0,5).map(function(k){ return nm[k][0].name; }).join('، '));
   return { bad:bad, warn:warn };
 }
-function ljBlank(){ return { settings:{ mode:'cap', cap:22, count:34, cols:6, title:'الاختبارات النهائية', semester:'', year:'', size:12, dua:'اللهم لا سهل إلا ما جعلته سهلًا', showId:false, dx:0, dy:0 }, students:[], places:{}, locked:false, version:0, stale:false }; }
+function ljBlank(){ return { settings:{ mode:'cap', cap:22, count:34, cols:6, title:'الاختبارات النهائية', semester:'', year:'', size:12, dua:'', showId:false, dx:0, dy:0 }, students:[], places:{}, locked:false, version:0, stale:false }; }
 function ljId(){ return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 function ljGradeFix(g){ return String(g||'').replace(/\s+/g,' ').trim().replace(/^(الأول|الثاني|الثالث) (?:ال)?ثانوي$/, '$1 ثانوي'); }
 
@@ -12022,7 +12047,7 @@ function ljRh(rows, mm, max){ return Math.min(max, mm/rows); }
 function ljSigns(l){ return '<div class="lj-sg">'+l.map(function(x){ return '<div>'+x+': ....................</div>'; }).join('')+'</div>'; }
 function ljInfo(h, n){ return ljTable([34,33,33],['اللجنة','المكان','عدد الطلاب'],[['<b>'+esc(ljHallName(h))+'</b>', esc(ljPlace(h)||'—'), n]],'i'); }
 function ljRoster(h){
-  const all = ljIn(h); return ljChunks(all, 42).map(function(l, pi){ const body = ljInfo(h, all.length)+ljTable([7,14,45,18,16],['م','رقم الجلوس','اسم الطالب','الصف','ملاحظات'], l.map(function(s,i){ return [pi*42+i+1, '<b>'+esc(s.seat)+'</b>', [esc(s.name)], esc(xcGrade(s.grade)), '']; }));
+  const all = ljIn(h); return ljChunks(all, 42).map(function(l, pi){ const body = ljInfo(h, all.length)+ljTable([7,14,45,18,16],['م','رقم الجلوس','اسم الطالب','الصف','ملاحظات'], l.map(function(s,i){ return [pi*42+i+1, ljNo(s), [esc(s.name)], esc(xcGrade(s.grade)), '']; }));
     return ljPage('كشف عام للجنة', body, { rh:ljRh(l.length+3, 214, 8), sign:ljSigns(['مراقب اللجنة','التوقيع','التاريخ']) }); });
 }
 function ljAttend(h){
@@ -12030,23 +12055,24 @@ function ljAttend(h){
   const all = ljIn(h).filter(function(s){ return !sl || sub[s.grade]; }), dots = '................';
   return ljChunks(all, 40).map(function(l, pi){
     const body = ljTable([22,20,30,28],['اللجنة','المكان','اليوم والتاريخ','الفترة'],[['<b>'+esc(ljHallName(h))+'</b>', esc(ljPlace(h)||'—'), sl?esc(sl.day):dots, sl?esc(sl.period):dots]],'i')+
-      ljTable([6,12,36,24,8,14],['م','رقم الجلوس','اسم الطالب',sl?'المادة':'الصف','غائب','التوقيع'], l.map(function(s,i){ return [pi*40+i+1, '<b>'+esc(s.seat)+'</b>', [esc(s.name)], esc(sl ? sub[s.grade].join('، ') : xcGrade(s.grade)), '', '']; }));
+      ljTable([6,12,36,24,8,14],['م','رقم الجلوس','اسم الطالب',sl?'المادة':'الصف','غائب','التوقيع'], l.map(function(s,i){ return [pi*40+i+1, ljNo(s), [esc(s.name)], esc(sl ? sub[s.grade].join('، ') : xcGrade(s.grade)), '', '']; }));
     return ljPage('كشف مناداة الطلاب', body, { rh:ljRh(l.length+3, 206, 8), sign:ljSigns(['الحاضرون','الغائبون','الملاحظ وتوقيعه']) }); });
 }
+/* لوحة الباب: لكل مرحلة عمود بلونها، فيجد الطالب اسمه بنظرة */
 function ljDoor(h){
-  const all = ljIn(h), two = all.length>24, half = two ? Math.ceil(all.length/2) : all.length, row = function(s){ return ['<b>'+esc(s.seat)+'</b>', [esc(s.name)], esc(xcGrade(s.grade))]; }, rh = ljRh(half+1, 188, 9);
-  const T = function(l, w){ return '<div style="float:right;width:'+w+'%;'+(two?'margin-left:'+(100-2*w)+'%;':'')+'--rh:'+rh.toFixed(2)+'mm'+(two?';font-size:11px':'')+'" class="lj-dr">'+ljTable(two?[17,58,25]:[18,57,25],['الجلوس','اسم الطالب','الصف'], l.map(row))+'</div>'; };
-  return ['<div class="lj-pg"><img class="lj-bg" src="control-letterhead-wide.png" alt=""><div class="lj-in"><div class="lj-hd"><div class="x">'+esc(ljHallName(h))+'</div><div class="y">'+(ljPlace(h)?'المكان: '+esc(ljPlace(h)):esc(LJ.p.settings.title))+'</div><div class="z"'+(+h?'':' style="font-size:44px"')+'>'+esc(h)+'</div></div><div class="lj-su">'+esc(ljTerm())+' - عدد الطلاب '+all.length+'</div>'+(two ? T(all.slice(0,half),49.5)+T(all.slice(half),49.5).replace(/margin-left:[^;]+;/,'') : T(all,100))+'</div><div class="lj-ft">'+esc(State.user.school)+' - نسخة التوزيع '+LJ.p.version+'</div></div>'];
+  const all = ljIn(h), gr = ljGradesOf(all), n = gr.length||1, gap = 4, w = (186-gap*(n-1))/n, L = gr.map(function(g){ return all.filter(function(s){ return s.grade===g; }); }), top = Math.max.apply(null, L.map(function(l){ return l.length; }).concat([1])), rh = Math.min(9.5, 166/top-.8);
+  return ['<div class="lj-pg"><img class="lj-bg" src="control-letterhead-wide.png" alt=""><div class="lj-in"><div class="lj-hd"><img src="'+ljHero()+'" alt=""><div class="x">أهلًا بكم في</div><div class="y">'+esc(ljHallName(h))+(ljPlace(h)?' - المكان '+esc(ljPlace(h)):'')+'</div><div class="v">نثق بكم، وبالتوفيق للجميع</div><div class="z"'+(+h?'':' style="font-size:60px"')+'>'+esc(h)+'</div></div><div class="lj-su">'+esc(ljTerm())+'</div><div style="position:relative">'+
+    gr.map(function(g, i){ const s = ljStage(g); return '<div class="lj-gc" style="right:'+(i*(w+gap)).toFixed(2)+'mm;width:'+w.toFixed(2)+'mm"><div class="c" style="background:'+s.c+'"><em>'+crStudents(L[i].length)+'</em>'+esc(xcGrade(g))+'</div>'+L[i].map(function(x){ return '<div class="r" style="height:'+rh.toFixed(2)+'mm;line-height:'+rh.toFixed(2)+'mm;background:'+s.t+'"><b style="color:'+s.c+'">'+esc(x.seat)+'</b><span>'+esc(x.name)+'</span></div>'; }).join('')+'</div>'; }).join('')+'</div></div><div class="lj-ft">'+esc(State.user.school)+' - نسخة التوزيع '+LJ.p.version+'</div></div>'];
 }
 function ljPlanPage(h){
   const l = ljIn(h), r = ljColumns(l, +LJ.p.settings.cols||6), n = r.cols.length, W = 273, gap = 3, w = (W-gap*(n-1))/n, dh = Math.min(17, 122/r.rows-1.5);
-  const body = '<div class="lj-bd">السبورة (مقدمة القاعة)</div><div style="position:relative">'+r.cols.map(function(c, i){ return c ? '<div class="lj-cl" style="right:'+(i*(w+gap)).toFixed(2)+'mm;width:'+w.toFixed(2)+'mm"><div class="c" style="background:'+ljColor(c.g)+'">'+esc(xcGrade(c.g))+'</div>'+c.l.map(function(s){ return '<div class="d" style="height:'+dh.toFixed(2)+'mm;margin-bottom:1.5mm"><b>'+esc(s.seat)+'</b><span>'+esc(s.name)+'</span></div>'; }).join('')+'</div>' : ''; }).join('')+'</div>';
+  const body = '<div class="lj-bd">السبورة (مقدمة القاعة)</div><div style="position:relative">'+r.cols.map(function(c, i){ return c ? '<div class="lj-cl" style="right:'+(i*(w+gap)).toFixed(2)+'mm;width:'+w.toFixed(2)+'mm"><div class="c" style="background:'+ljStage(c.g).c+'">'+esc(xcGrade(c.g))+'</div>'+c.l.map(function(s){ return '<div class="d" style="height:'+dh.toFixed(2)+'mm;margin-bottom:1.5mm;background:'+ljStage(c.g).t+'"><b style="color:'+ljStage(c.g).c+'">'+esc(s.seat)+'</b><span>'+esc(s.name)+'</span></div>'; }).join('')+'</div>' : ''; }).join('')+'</div>';
   return [ljPage('مخطط الجلوس - '+esc(ljHallName(h))+(ljPlace(h)?' - المكان '+esc(ljPlace(h)):''), body, { land:true })];
 }
 function ljClass(){
   const l = ljLive().filter(function(s){ return s.hall; }), out = [];
   ljGradesOf(l).forEach(function(g){ crUnique(l.filter(function(s){ return s.grade===g; }).map(function(s){ return s.cls||'-'; })).sort(function(a,b){ return a.localeCompare(b,'ar',{numeric:true}); }).forEach(function(c){
-    ljChunks(l.filter(function(s){ return s.grade===g && (s.cls||'-')===c; }).sort(ljSort), 42).forEach(function(q, pi){ out.push(ljPage('أرقام الجلوس واللجان - '+esc(xcGrade(g))+(c==='-'?' (بلا فصل مسجل)':' - فصل '+esc(c)), ljTable([7,46,16,16,15],['م','اسم الطالب','رقم الجلوس','اللجنة','المكان'], q.map(function(s,i){ return [pi*42+i+1, [esc(s.name)], '<b>'+esc(s.seat)+'</b>', esc(s.hall), esc(ljPlace(s.hall)||'—')]; })), { rh:ljRh(q.length+1, 226, 8.5) })); }); }); });
+    ljChunks(l.filter(function(s){ return s.grade===g && (s.cls||'-')===c; }).sort(ljSort), 42).forEach(function(q, pi){ out.push(ljPage('أرقام الجلوس واللجان - '+esc(xcGrade(g))+(c==='-'?' (بلا فصل مسجل)':' - فصل '+esc(c)), ljTable([7,46,16,16,15],['م','اسم الطالب','رقم الجلوس','اللجنة','المكان'], q.map(function(s,i){ return [pi*42+i+1, [esc(s.name)], ljNo(s), esc(s.hall), esc(ljPlace(s.hall)||'—')]; })), { rh:ljRh(q.length+1, 226, 8.5) })); }); }); });
   return out;
 }
 function ljCounts(){
@@ -12059,9 +12085,9 @@ function ljDocPages(){
   return LJ.doc==='cls' ? ljClass() : LJ.doc==='counts' ? ljCounts() : [].concat.apply([], hs.map(F));
 }
 function ljSticker(s, x, y, z){
-  const st = LJ.p.settings, k = Math.min(z[2]/105, z[3]/48);
-  return '<div class="lj-s" style="left:'+x+'mm;top:'+y+'mm;width:'+z[2]+'mm;height:'+z[3]+'mm;--s:'+k.toFixed(3)+'"><div class="q">'+esc(st.dua||State.user.school)+'</div><div class="g" style="background:'+ljColor(s.grade)+'"></div><div class="m">'+esc(s.name)+'</div><div class="a">رقم الجلوس<b>'+esc(s.seat)+'</b></div>'+
-    '<div class="z">الصف: <b>'+esc(xcGrade(s.grade))+'</b><br>اللجنة: <b>'+esc(s.hall)+'</b>'+(ljPlace(s.hall)?'<br>المكان: <b>'+esc(ljPlace(s.hall))+'</b>':'')+(st.showId && s.nid?'<br>الهوية: '+esc(s.nid):'')+'</div></div>';
+  const st = LJ.p.settings, k = Math.min(z[2]/105, z[3]/48), n = ljStageNo(s.grade), g = LJ_STAGE[n], cell = [['الصف',xcGrade(s.grade),ljPlace(s.hall)?46:56],['اللجنة',s.hall,ljPlace(s.hall)?26:44]].concat(ljPlace(s.hall)?[['المكان',ljPlace(s.hall),28]]:[]), sum = st.showId && s.nid ? 145 : 100; if (sum>100) cell.push(['الهوية',s.nid,45]);
+  return '<div class="lj-s" style="left:'+x+'mm;top:'+y+'mm;width:'+z[2]+'mm;height:'+z[3]+'mm;--s:'+k.toFixed(3)+'"><div class="k" style="top:'+((z[3]-40*k)/2).toFixed(2)+'mm"><div class="p"><img src="'+ljPanel(n)+'" alt=""><span>رقم الجلوس</span><b>'+esc(s.seat)+'</b></div>'+
+    '<div class="e"><div class="q" style="color:'+g.c+'">'+esc(st.dua || g.m[(+s.seat||0)%g.m.length])+'</div><div class="m"><div>'+esc(s.name)+'</div></div><div class="z" style="background:'+g.t+'">'+cell.map(function(c){ return '<div style="width:'+(c[2]*100/sum).toFixed(2)+'%">'+c[0]+'<b>'+esc(c[1])+'</b></div>'; }).join('')+'</div></div></div></div>';
 }
 /* كل لجنة تبدأ بورقة جديدة حتى تُسلَّم ملصقاتها مجتمعة، وLJ.from لاستعمال ورقة ناقصة */
 function ljStickerPages(){
@@ -12074,7 +12100,10 @@ function ljStickerPages(){
 
 /* ---------- المعاينة والإخراج ---------- */
 function ljPages(){ return !LJ.p.distributed ? [] : LJ.tab==='stickers' ? ljStickerPages() : LJ.tab==='docs' ? ljDocPages() : []; }
-function ljFit(host){ host.querySelectorAll('.lj-s .m, .lj-t .n, .lj-cl span').forEach(function(e){ if (e.tagName==='SPAN') e.style.whiteSpace = 'nowrap'; let f = parseFloat(getComputedStyle(e).fontSize); while (e.scrollWidth>e.clientWidth+1 && f>6){ f *= .95; e.style.fontSize = f+'px'; } }); }
+function ljFit(host){
+  host.querySelectorAll('.lj-s .q, .lj-s .m, .lj-s .z b, .lj-s .p b, .lj-t .n, .lj-cl span, .lj-gc .r span').forEach(function(e){ if (e.parentNode.className==='d') e.style.whiteSpace = 'nowrap'; const m = e.className==='m' && e.firstElementChild; let f = parseFloat(getComputedStyle(e).fontSize);
+    while (f>5 && (e.scrollWidth>e.clientWidth+1 || (m && m.offsetHeight>e.clientHeight))){ f *= .95; e.style.fontSize = f+'px'; } });
+}
 function ljDraw(){
   const host = document.getElementById('ljPrev'); if (!host) return; const all = ljPages(), c = document.getElementById('ljPgs');
   if (c) c.textContent = all.length ? 'عدد الأوراق: '+all.length+(all.length>3?' (المعاينة لأول 3)':'') : 'لا توجد صفحات.';
@@ -12158,7 +12187,7 @@ function ljOpen(){ return LJ.p.locked ? '' : '<div class="xc-warn">اللجان 
 function ljStickersScreen(){
   if (!LJ.p.distributed) return ljNone(); const s = LJ.p.settings, one = LJ.one && LJ.p.students.find(function(x){ return x.id===LJ.one; }), I = function(k, e){ return xcInp('data-ljs="'+k+'"', s[k], e||''); };
   return ljOpen()+'<div class="xc-cols"><div class="xc-card">'+(one?'<p class="lj-sum" style="margin:0 0 12px">ملصق واحد: '+esc(one.name)+' <button class="btn btn-ghost btn-sm" data-lj="allst">عرض الكل</button></p>':'')+'<div class="xc-grid">'+(one?'':xcField('اللجنة','<select class="input" id="ljSh">'+ljHallOpt(LJ.sh)+'</select>'))+
-      xcField('مقاس ورق الملصقات','<select class="input" data-ljs="size">'+ljOpt(s.size, Object.keys(LJ_SIZES).map(function(k){ const z = LJ_SIZES[k]; return [k, k+' ملصقًا في الورقة ('+z[2]+'×'+z[3]+' مم)']; }))+'</select>')+xcField('البدء من الملصق رقم','<input class="input" id="ljFrom" inputmode="numeric" value="'+esc(LJ.from||1)+'">')+xcField('العبارة أعلى الملصق', I('dua'),'wide')+
+      xcField('مقاس ورق الملصقات','<select class="input" data-ljs="size">'+ljOpt(s.size, Object.keys(LJ_SIZES).map(function(k){ const z = LJ_SIZES[k]; return [k, k+' ملصقًا في الورقة ('+z[2]+'×'+z[3]+' مم)']; }))+'</select>')+xcField('البدء من الملصق رقم','<input class="input" id="ljFrom" inputmode="numeric" value="'+esc(LJ.from||1)+'">')+xcField('رسالة الملصق', I('dua','placeholder="فارغ: رسائل إيجابية متنوعة حسب المرحلة"'),'wide')+
       xcField('إزاحة يمين (+) أو يسار (-) بالملم', I('dx','dir="ltr"'))+xcField('إزاحة أسفل (+) أو أعلى (-) بالملم', I('dy','dir="ltr"'))+'</div><label class="lj-ck"><input type="checkbox" data-ljs="showId"'+(s.showId?' checked':'')+'> إظهار رقم الهوية (الملصق مكشوف على الطاولة، والأفضل تركه)</label>'+
       '<p class="xc-hint">اطبع ورقة عادية أولًا وطابقها مع ورقة الملصقات. اختر في الطابعة «الحجم الفعلي 100%» لا «ملاءمة الصفحة». كل لجنة تبدأ بورقة جديدة.</p>'+ljOutBtns()+'</div>'+ljPrevBox('lj-pv')+'</div>';
 }
