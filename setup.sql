@@ -522,3 +522,19 @@ revoke all on function public.exam_follow(boolean) from public, anon;
 revoke all on function public.exam_approve(text, jsonb, jsonb) from public, anon;
 grant execute on function public.exam_follow(boolean) to authenticated;
 grant execute on function public.exam_approve(text, jsonb, jsonb) to authenticated;
+
+-- 15) تجهيز لجان الاختبارات: جدول مستقل عن الكنترول الورقي، لمدير النظام في مدرسته فقط
+create table if not exists exam_prep (
+  school text primary key,
+  payload jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table exam_prep enable row level security;
+revoke all on exam_prep from anon;
+grant select, insert, update, delete on exam_prep to authenticated;
+drop policy if exists "exam_prep_admin" on exam_prep;
+create policy "exam_prep_admin" on exam_prep for all to authenticated using ( my_role() = 'admin' and school = my_school() ) with check ( my_role() = 'admin' and school = my_school() );
+drop policy if exists "exam_prep_super" on exam_prep;
+create policy "exam_prep_super" on exam_prep for update to authenticated using ( my_role() = 'super_admin' ) with check ( my_role() = 'super_admin' );
+drop policy if exists "exam_prep_super_select" on exam_prep;
+create policy "exam_prep_super_select" on exam_prep for select to authenticated using ( my_role() = 'super_admin' );
