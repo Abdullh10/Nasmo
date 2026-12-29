@@ -11523,6 +11523,33 @@ function xfDay(date){
     { n:'الاعتماد', i:'circle-check', s:okAp?'ok':'wait', t:okAp ? (ap.payload.sign.role==='vice_principal'?'الوكيل عن المدير':'مدير المدرسة') : oldAp ? 'يلزم اعتماد جديد' : 'بانتظار الاعتماد' }];
   return { date:date, day:day, subs:subs, open:open, tms:tms, started:started, due:due, reps:reps, T:T, A:A, known:known, abs:abs, other:other, iss:iss, steps:steps, nDone:nDone, full:full, ap:ap, okAp:okAp, oldAp:oldAp, env:env, all:steps.every(function(x){ return x.s==='ok'; }) };
 }
+/* الملخص اليومي للمدير: ورقة واحدة تجمع تقارير اليوم. ما زاد من الأسماء والحالات يُنقل إلى كشف مرفق */
+function xfSummary(date){
+  const d = xfDay(date), all = xcDayAll(date), H = function(l){ return l.map(function(t){ return xcTd('h c',t); }).join(''); }, sec = function(t, n){ return '<tr>'+xcTd('xc-sec', t, 'colspan="'+n+'"')+'</tr>'; };
+  const T = function(w, body){ return '<table class="xc-t s xc-dly">'+xcCols(w)+'<tbody>'+body+'</tbody></table>'; }, pct = function(a, t){ return t ? (Math.floor(a/t*1000)/10)+'%' : ''; }, dash = function(v){ return v==='' || v==null ? '—' : v; };
+  const rows = all ? all.rows : d.subs.map(function(r){ return { period:r.period||XC_P1, grade:r.grade, subject:r.subject, total:'', present:'', absent:'' }; }), full = rows.length && rows.every(function(x){ return x.absent!=='' && x.absent!=null; }), sum = function(k){ return rows.reduce(function(a,x){ return a+(+x[k]||0); }, 0); };
+  const nx = xfDates().find(function(x){ return x>date; }), nd = nx && XC.base.payload.days.find(function(x){ return x.date===nx; }), nt = nd ? nd.rows.map(function(r){ return r.subject ? xcMin(r.time) : null; }).filter(function(x){ return x!=null; }) : [];
+  const person = function(c, i, abs){ return '<tr>'+xcTd('c',i+1)+xcTd('v c',esc(c.seat))+xcTd('v',esc(c.student))+xcTd('c',esc(xcGrade(c.grade)))+xcTd('c',esc(xcHallNo(c.section)))+xcTd('c',esc(c.subject))+xcTd('c'+(abs?'':' v'),esc(c.type))+xcTd('',esc(c.action))+'</tr>'; };
+  const CW = [6,8,28,12,7,15,9,15], CH = '<tr>'+H(['م','الجلوس','اسم الطالب','الصف','اللجنة','المادة','الحالة','الإجراء المتخذ'])+'</tr>';
+  const people = d.other.concat(d.abs), many = people.length>8, kinds = crUnique(d.other.map(function(c){ return c.type||'أخرى'; })).map(function(t){ return esc(t)+' ('+d.other.filter(function(c){ return (c.type||'أخرى')===t; }).length+')'; }).join('، ');
+  const miss = d.A>d.abs.length ? 'سجّل المراقبون '+d.A+' غيابًا، والأسماء المكتوبة '+d.abs.length+'.' : '';
+  /* النص الطويل يُختصر في الملخص، وكامله في التقارير اليومية */
+  const cut = function(t){ t = String(t||'').replace(/\s+/g,' ').trim(); return t.length>170 ? t.slice(0,170).replace(/\s\S*$/,'')+'… (بقيته في التقرير)' : t; };
+  const say = function(k){ return d.reps.filter(function(r){ return r.p && String(r.p[k]||'').trim(); }).map(function(r){ return '• '+(r.w?'<b>'+esc(xcGrade(r.w))+':</b> ':'')+esc(cut(r.p[k])); }).join('<br>') || 'لا يوجد'; };
+  const iss = d.iss.slice(0,6).map(function(x){ return '• <b>'+esc(x[0])+'</b>'+(x[1]?' — '+esc(cut(x[1])):''); }).concat(d.iss.length>6 ? ['• و'+(d.iss.length-6)+' غيرها في لوحة المتابعة'] : []).join('<br>');
+  const head = T([12,21,12,21,13,21], '<tr>'+xcTd('h c','اليوم')+xcTd('v c',xcDay(date))+xcTd('h c','التاريخ')+xcTd('v c',xcDate(date))+xcTd('h c','التقارير')+xcTd('v c',d.nDone+' من '+d.reps.length+(d.full?' مكتملة':''))+'</tr>');
+  const out = [xcPage({ tall:true, cls:'dly', title:'الملخص اليومي لسير الاختبارات'+(d.full?'':' (مبدئي)'), sub:'اختبار نهاية '+xcTerm(), body: head+
+    T([18,20,26,12,12,12], sec('أولًا: الحضور والغياب',6)+'<tr>'+H(['الفترة','الصف','المادة','المتقدمون','الحاضرون','الغائبون'])+'</tr>'+rows.map(function(x){ return '<tr>'+xcTd('c',esc(x.period))+xcTd('c',esc(xcGrade(x.grade)))+xcTd('v c',esc(x.subject))+xcTd('v c',dash(x.total))+xcTd('v c',dash(x.present))+xcTd('v c',dash(x.absent))+'</tr>'; }).join('')+
+      '<tr>'+xcTd('h c','<b>الإجمالي</b>'+(full?' (نسبة الحضور '+pct(sum('present'),sum('total'))+')':''),'colspan="3"')+xcTd('h v c',sum('total')||'—')+xcTd('h v c',full?sum('present'):'—')+xcTd('h v c',full?sum('absent'):'—')+'</tr>')+
+    T([20,20,20,20,20], sec('ثانيًا: إنجاز أعمال اليوم',5)+'<tr>'+H(d.steps.map(function(x){ return x.n; }))+'</tr><tr>'+d.steps.map(function(x){ return xcTd('v c',x.t); }).join('')+'</tr>')+
+    T(CW, sec('ثالثًا: حالات الطلاب والغياب',8)+(many ? '<tr>'+xcTd('c','الغائبون: <b>'+d.abs.length+'</b> &nbsp;—&nbsp; حالات أخرى: <b>'+d.other.length+'</b>'+(kinds?' &nbsp;—&nbsp; '+kinds:'')+'<br>الأسماء والإجراءات في الكشف المرفق.','colspan="8" style="height:calc(52px*var(--k))"')+'</tr>' : people.length ? CH+people.map(function(c,i){ return person(c, i, c.type==='غياب'); }).join('') : '<tr>'+xcTd('c','لا توجد حالات مسجلة','colspan="8"')+'</tr>')+(miss?'<tr>'+xcTd('c',miss,'colspan="8"')+'</tr>':''))+
+    T([100], '<tr>'+xcTd('xc-sec','رابعًا: ما يحتاج متابعة')+'</tr><tr>'+xcTd('top',iss||'لا يوجد','style="height:calc(44px*var(--k))"')+'</tr>')+
+    T([50,50], '<tr>'+xcTd('xc-sec','خامسًا: أبرز ملاحظات المراقبين')+xcTd('xc-sec','سادسًا: المطلوب قبل الاختبار القادم')+'</tr><tr>'+['notes','next'].map(function(k){ return xcTd('top',say(k),'style="height:calc(64px*var(--k))"'); }).join('')+'</tr>')+
+    (nd ? T([18,82], '<tr>'+xcTd('h c','الاختبار القادم')+xcTd('c','<b>'+xcDay(nx)+' '+xcDate(nx)+'</b>'+(nt.length?' &nbsp;—&nbsp; فتح المظاريف '+xcClock(new Date(2000,0,1,0,Math.min.apply(null,nt))):'')+'<br>'+crUnique(nd.rows.map(function(r){ return r.subject; })).map(esc).join('، '))+'</tr>') : ''),
+    extra:d.okAp ? xfStamp(d.reps[0].p) : '' })];
+  if (many) for (let i=0;i<people.length;i+=16) out.push(xcPage({ tall:true, title:'كشف الحالات والغياب المرفق بالملخص اليومي', sub:'اختبار نهاية '+xcTerm(), body:head+T(CW, CH+people.slice(i,i+16).map(function(c,k){ return person(c, i+k, c.type==='غياب'); }).join('')) }));
+  return out;
+}
 function xfDates(){ return XC.base.payload.days.filter(function(d){ return d.date && d.rows.some(function(r){ return r.subject; }); }).map(function(d){ return d.date; }).sort(); }
 /* اليوم إن كان فيه اختبار، وإلا آخر يوم مضى، وإلا القادم */
 function xfPick(l){ const t = dateToIso(new Date()); return l.indexOf(XC.fwDay)>-1 ? XC.fwDay : l.indexOf(t)>-1 ? t : l.filter(function(d){ return d<t; }).pop() || l[0]; }
@@ -11553,7 +11580,8 @@ function xfHtml(){
     (n ? '<div class="xc-card xf-i"><h3>يحتاج متابعة</h3><ul>'+d.iss.map(function(x){ return '<li>'+ic('triangle-alert')+'<div><b>'+esc(x[0])+'</b>'+(x[1]?'<span>'+esc(x[1])+'</span>':'')+'</div></li>'; }).join('')+'</ul></div>' : '')+
     (d.started ? '<div class="xc-card"><h3>مسار اليوم</h3><ol class="xf-p">'+d.steps.map(function(x){ return '<li class="'+x.s+'"><i>'+ic(x.s==='ok'?'check':x.i)+'</i><div><b>'+x.n+'</b><span>'+x.t+'</span></div></li>'; }).join('')+'</ol></div>'+
       '<div class="xc-card"><h3>التقارير والاعتماد</h3>'+reps.map(function(r,i){ return '<div class="xf-r"><div><b>'+esc(r.at)+'</b><small>'+esc(r.name||'لم يُحدد المراقب')+'</small><small>'+(!r.p ? 'لم يصل التقرير بعد' : !r.done ? 'لم يكتمل: '+[r.blank?'غياب '+K(r.blank,'مادة','مادتين','مواد','مادة'):'', r.ck?K(r.ck,'بند واحد','بندان','بنود','بندًا')+' في سير العمل':''].filter(Boolean).join('، ') : 'توقيع المراقب: '+(r.sp?'تم':'لا يوجد')+' · التحكم والضبط: '+(r.sc?'تم':'لا يوجد'))+'</small></div>'+(r.p?'<button class="btn btn-ghost btn-sm" data-fw="rep" data-i="'+i+'">'+ic('file-text')+' عرض التقرير</button>':'')+'</div>'; }).join('')+
-        '<div class="xf-r"><div><b>محضر فتح المظاريف</b><small>'+d.steps[0].t+'</small></div><button class="btn btn-ghost btn-sm" data-fw="env">'+ic('file-text')+' عرض المحضر</button></div>'+ap+'</div>' : '')+
+        '<div class="xf-r"><div><b>محضر فتح المظاريف</b><small>'+d.steps[0].t+'</small></div><button class="btn btn-ghost btn-sm" data-fw="env">'+ic('file-text')+' عرض المحضر</button></div>'+
+        '<div class="xf-r"><div><b>الملخص اليومي</b><small>'+(d.full ? 'ورقة واحدة تجمع تقارير اليوم، جاهزة للحفظ والإرسال' : 'مبدئي حتى تكتمل التقارير')+'</small></div><button class="btn btn-ghost btn-sm" data-fw="sum">'+ic('file-text')+' عرض الملخص</button></div>'+ap+'</div>' : '')+
     sec('subs','مواد اليوم', d.subs.length, '<div class="xc-scroll"><table class="xc-ed xf-t"><thead><tr><th>المادة</th><th>فتح المظروف</th>'+(d.started?'<th>المتقدمون</th><th>الغائبون</th>':'')+'</tr></thead><tbody>'+d.subs.map(function(r){ const x = all && all.rows.find(function(y){ return y.grade===r.grade && y.subject===r.subject && y.period===(r.period||XC_P1); });
       return '<tr><td><b>'+esc(r.subject)+'</b><div class="xc-hint">'+esc(xcGrade(r.grade))+' · '+esc(r.period||XC_P1)+'</div></td><td>'+esc(r.time||'—')+'</td>'+(d.started?'<td>'+((x&&x.total)||'—')+'</td><td>'+(x && x.absent!=='' && x.absent!=null ? x.absent : '—')+'</td>':'')+'</tr>'; }).join('')+'</tbody></table></div>', !d.started)+
     (d.started ? sec('abs','الغائبون', d.abs.length, (d.abs.length ? xfCaseList(d.abs, true) : '<p class="xc-hint">لا أسماء مسجلة.</p>')+(d.A>d.abs.length ? '<p class="xc-hint">سجّل المراقبون '+d.A+' غيابًا، وكُتب منها '+xfN(d.abs.length,'اسم واحد','اسمان','أسماء','اسمًا')+'.</p>' : ''))+
@@ -11588,12 +11616,12 @@ document.addEventListener('visibilitychange', function(){ if (XC.follow && Date.
 /* عرض ورقة للاطلاع، مع حفظها PDF */
 function xfView(title, pages){
   const el = document.createElement('div'); el.className = 'xf-v'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label',title);
-  el.innerHTML = '<div class="xf-vh"><b>'+esc(title)+'</b><button class="btn btn-ghost btn-sm" data-v="zoom">'+ic('search')+' <span>تكبير</span></button><button class="btn btn-ghost btn-sm" data-v="pdf">'+ic('download')+' PDF</button><button class="btn btn-primary btn-sm" data-v="x">إغلاق</button></div><div class="xf-vb" tabindex="0"><div></div></div>';
+  el.innerHTML = '<div class="xf-vh"><b>'+esc(title)+'</b><button class="btn btn-ghost btn-sm" data-v="zoom">'+ic('search')+' <span>تكبير</span></button><button class="btn btn-ghost btn-sm" data-v="pdf">'+ic('download')+' PDF</button><button class="btn btn-ghost btn-sm" data-v="print">'+ic('printer')+' طباعة</button><button class="btn btn-primary btn-sm" data-v="x">إغلاق</button></div><div class="xf-vb" tabindex="0"><div></div></div>';
   document.body.appendChild(el); document.documentElement.classList.add('xc-tv-on');
   const box = el.querySelector('.xf-vb'), host = box.firstChild; let big = false;
   const show = function(){ host.innerHTML = pages.join(''); xcFit(host); xcScale(host, function(p){ return big ? 1.1 : Math.min(1.1, (box.clientWidth-16)/p.offsetWidth); }); host.style.width = host.querySelector('.xc-w').offsetWidth+'px'; if (big) box.scrollLeft = -(box.scrollWidth-box.clientWidth)*.08; };
   const close = function(){ window.removeEventListener('resize', show); document.removeEventListener('keydown', key); el.remove(); document.documentElement.classList.remove('xc-tv-on'); }, key = function(e){ if (e.key==='Escape') close(); };
-  el.addEventListener('click', function(e){ const b = e.target.closest('[data-v]'), a = b && b.getAttribute('data-v'); if (a==='x') close(); else if (a==='zoom'){ big = !big; b.querySelector('span').textContent = big?'تصغير':'تكبير'; show(); } else if (a==='pdf') xcPdf(pages, title, b); });
+  el.addEventListener('click', function(e){ const b = e.target.closest('[data-v]'), a = b && b.getAttribute('data-v'); if (a==='x') close(); else if (a==='zoom'){ big = !big; b.querySelector('span').textContent = big?'تصغير':'تكبير'; show(); } else if (a==='pdf') xcPdf(pages, title, b); else if (a==='print') xcPrint(pages, title, b); });
   window.addEventListener('resize', show); document.addEventListener('keydown', key); show(); xcReady(host).then(function(){ if (el.isConnected) show(); }); el.querySelector('[data-v="x"]').focus({ preventScroll:true });
 }
 async function xfStore(date, strokes, keys){
@@ -11609,6 +11637,7 @@ document.addEventListener('click', async function(e){
   if (a==='day'){ XC.fwDay = el.getAttribute('data-d'); XC.fwOpen = {}; xfDraw(); return; }
   const date = xfPick(xfDates()), d = xfDay(date), when = xcDay(date)+' '+xcHijri(date).replace(/\//g,'-');
   if (a==='rep'){ const r = d.reps[+el.getAttribute('data-i')]; if (r && r.p) xfView('التقرير اليومي — '+r.at+' — '+when, xcDailyPages(r.p)); }
+  else if (a==='sum') xfView('الملخص اليومي — '+when, xfSummary(date));
   else if (a==='env') xfView('محضر فتح المظاريف — '+when, [xcEnvelopePage(d.day)]);
   else if (a==='approve' && d.full && isPrincipal(State.user)){
     const keys = {}, reps = d.reps.map(function(r){ keys[r.w||'-'] = xcDayKey(r.p); return r.p; }), vice = State.user.role==='vice_principal', no = d.reps.filter(function(r){ return !r.sp || !r.sc; }).length;
