@@ -522,3 +522,24 @@ revoke all on function public.exam_follow(boolean) from public, anon;
 revoke all on function public.exam_approve(text, jsonb, jsonb) from public, anon;
 grant execute on function public.exam_follow(boolean) to authenticated;
 grant execute on function public.exam_approve(text, jsonb, jsonb) to authenticated;
+
+-- صور توثيق حالات الغش في الكنترول الورقي: يراها من له الكنترول الورقي فقط، وتُحذف مع حذف التعهد، وما لم يُحفظ في تعهد يُحذف بعد 7 أيام
+create table if not exists exam_photos ( id uuid primary key, pledge_id uuid not null, school text not null, img text not null check (img like 'data:image/jpeg;base64,%' and length(img) < 3000000), created_at timestamptz not null default now(), created_by uuid default auth.uid() );
+create index if not exists exam_photos_pledge_idx on exam_photos (pledge_id);
+create index if not exists exam_photos_created_idx on exam_photos (created_at);
+alter table exam_photos enable row level security;
+revoke all on exam_photos from anon;
+drop policy if exists "exam_photos_admin" on exam_photos;
+create policy "exam_photos_admin" on exam_photos for all using ( my_role() = 'admin' and school = my_school() ) with check ( my_role() = 'admin' and school = my_school() );
+drop policy if exists "exam_photos_member_select" on exam_photos;
+create policy "exam_photos_member_select" on exam_photos for select using ( school = my_school() and my_control_scope() in ('full','limited') );
+drop policy if exists "exam_photos_member_insert" on exam_photos;
+create policy "exam_photos_member_insert" on exam_photos for insert with check ( school = my_school() and my_control_scope() in ('full','limited') and created_by = auth.uid() );
+create or replace function public.exam_photos_drop() returns trigger language plpgsql security definer set search_path = public as $$ begin delete from exam_photos where pledge_id = old.id; return null; end $$;
+drop trigger if exists exam_photos_drop on exam_control;
+create trigger exam_photos_drop after delete on exam_control for each row when (old.kind = 'pledge') execute function public.exam_photos_drop();
+create or replace function public.exam_photos_sweep() returns trigger language plpgsql security definer set search_path = public as $$ begin delete from exam_photos p where p.created_at < now() - interval '7 days' and not exists (select 1 from exam_control e where e.id = p.pledge_id and e.payload->'photos' ? p.id::text); return null; end $$;
+drop trigger if exists exam_photos_sweep on exam_photos;
+create trigger exam_photos_sweep after insert on exam_photos for each statement execute function public.exam_photos_sweep();
+revoke all on function public.exam_photos_drop() from public, anon, authenticated;
+revoke all on function public.exam_photos_sweep() from public, anon, authenticated;
