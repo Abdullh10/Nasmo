@@ -1173,6 +1173,9 @@ html.cr-open, html.cr-open body{ overflow:hidden; }
 .xc-t.hd td{ font-size:calc(13.8px*var(--k)); padding:2px 5px; } .xc-t.hd .h,.xc-t.hd .b,.xc-t.hd .c:not(.v){ white-space:nowrap; } .xc-t.xc-dly td{ height:calc(26px*var(--k)); padding:1px 6px; font-size:calc(13px*max(var(--k),.95)); line-height:1.3; } .xc-page.dly .xc-in{ top:122px; height:842px; } .xc-page.dly .xc-title{ margin-bottom:2px; } .xc-page.dly .xc-sub{ font-size:14.5px; margin-bottom:8px; } .xc-page.dly .xc-sig{ bottom:76px; line-height:1.5; font-size:15px; } .xc-t.xc-dly{ margin-bottom:calc(9px*var(--k)); } .xc-t td.xc-sec{ background:#1f3864; color:#fff; font-weight:700; } .xc-dly .xc-bx{ margin:0; }
 .xc-h4{ font-size:14px; margin:20px 0 6px; padding-top:14px; border-top:1px solid var(--border); } .xc-ck{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 12px; align-items:center; padding:7px 0; border-bottom:1px solid var(--border); font-size:13.5px; } .xc-ck .input{ grid-column:1/-1; } .xc-case{ grid-template-columns:repeat(6,minmax(0,1fr)); } .xc-case .field{ grid-column:span 2; } .xc-case .field.st{ grid-column:span 4; } @media(max-width:560px){ .xc-case .field,.xc-case .field.st{ grid-column:1/-1; } }
 .xc-yn{ min-width:52px; min-height:40px; border:1px solid var(--border); background:var(--surface); color:var(--text); font:inherit; font-weight:700; cursor:pointer; border-radius:8px; margin-inline-start:6px; } .xc-yn.on.yes{ background:#166534; border-color:#166534; color:#fff; } .xc-yn.on.no{ background:#b91c1c; border-color:#b91c1c; color:#fff; }
+.xc-pic{ height:calc(505px*var(--k)); text-align:center; margin:12px 0; font-size:16px; } .xc-pic img{ max-width:100%; max-height:calc(505px*var(--k)); border:1px solid #1f3864; }
+.xc-pics{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin:10px 0; } .xc-pics figure{ margin:0; border:1px solid var(--border,#ddd); border-radius:10px; padding:8px; }
+.xc-pics img, .xc-pic0{ width:100%; height:130px; object-fit:cover; border-radius:6px; display:block; } .xc-pic0{ display:flex; align-items:center; justify-content:center; text-align:center; font-size:13px; } .xc-pics figcaption{ font-size:13px; margin-top:6px; } .xc-pics .xc-btns{ margin-top:6px; } .xc-bad{ color:var(--danger); }
 .xc-t.dec .h{ font-size:calc(14.2px*var(--k)); padding:2px; }
 @media print{
   html.xc-print, html.xc-print body{ overflow:visible !important; height:auto !important; background:#fff !important; margin:0; padding:0; }
@@ -2641,6 +2644,7 @@ const DB = {
       }));
       /* قد لا يكون جدول الكنترول منشأً بعد */
       await remoteFetch('exam_control?school=eq.'+encodeURIComponent(oldName), { method:'PATCH', body:{ school:newName } }).catch(function(e){ console.warn(e.message); });
+      await remoteFetch('exam_photos?school=eq.'+encodeURIComponent(oldName), { method:'PATCH', body:{ school:newName } }).catch(function(e){ console.warn(e.message); });
       try {
         const schools = (SiteSettings.schools||[]).slice();
         const idx = schools.indexOf(oldName);
@@ -10586,7 +10590,7 @@ async function xcStoreRec(rec, isNew){
 }
 async function xcRemove(id){
   if (XC.remote) await remoteFetch('exam_control?id=eq.'+encodeURIComponent(id), { method:'DELETE' });
-  else xcLocalSave(xcLocal().filter(function(r){ return r.id!==id; }));
+  else { const l = xcPicLocal(), g = xcLocal().find(function(r){ return r.id===id; }); if (g && xcPicIds(g.payload).length){ g.payload.photos.forEach(function(i){ delete l[i]; }); localStorage.setItem(LS_XCP, JSON.stringify(l)); } xcLocalSave(xcLocal().filter(function(r){ return r.id!==id; })); }
 }
 function xcNetErr(e){ return /Load failed|Failed to fetch|NetworkError|network|بالشبكة|مهلة الاتصال|\((408|429|5\d\d)\)/i.test((e&&e.message)||''); }
 function xcSaveBase(){ XC.pending = true; XC.failed = false; xcSaveNote('جارٍ الحفظ...'); xcSaveSoon(XC, 700); }
@@ -10625,6 +10629,85 @@ function xcPage(o){
   return xcDigits('<div class="xc-page'+(o.land?' land':'')+(o.tall?' tall':'')+(o.cls?' '+o.cls:'')+'"><img class="xc-bg" alt="" src="control-letterhead'+(o.land?'-wide.png?v=2':'.png')+'">'+
     '<div class="xc-in"><div class="xc-flow">'+(o.title?'<div class="xc-title">'+o.title+'</div>':'')+(o.sub?'<div class="xc-sub">'+o.sub+'</div>':'')+o.body+'</div></div>'+
     (o.sig===false?'':xcSig())+(o.foot?'<div class="xc-foot">'+o.foot.map(function(t){ return '• '+t; }).join('<br>')+'</div>':'')+(o.extra||'')+'</div>');
+}
+
+/* ---------- صور توثيق حالة الغش ----------
+   تُرفع الصورة فور التقاطها إلى جدول مستقل، ويحمل السجل معرّفاتها فقط حتى لا يثقل تحميل القسم على الجوالات */
+const LS_XCP = 'dtd_xc_pics', XC_PIC_MAX = 10;
+const XC_PIC_NOTE = '<b>ملاحظة للمراقب:</b> تُرفق وسيلة الغش المضبوطة مع هذا التعهد بعد طباعته.';
+function xcPicOk(v){ return typeof v==='string' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v); }
+function xcPicIds(p){ return p && p.type==='cheat' && Array.isArray(p.photos) ? p.photos : []; }
+function xcPicX(X){ if (!X.pics){ X.pics = {}; X.picBad = {}; X.picUp = {}; } return X; }
+function xcPicLocal(){ try{ return JSON.parse(localStorage.getItem(LS_XCP)||'{}'); }catch(e){ return {}; } }
+/* تصغير الصورة إلى 1600 نقطة: واضحة على ورقة A4 وخفيفة على شبكة الجوال */
+async function xcPicShrink(file){
+  const url = URL.createObjectURL(file), im = new Image();
+  try{ im.src = url; await im.decode(); const k = Math.min(1, 1600/Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth*k); c.height = Math.round(im.naturalHeight*k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); const out = c.toDataURL('image/jpeg', .82); c.width = c.height = 0; if (!xcPicOk(out)) throw new Error(); return out; }
+  catch(e){ throw new Error('تعذّرت قراءة الصورة. اختر صورة أخرى أو التقطها من جديد.'); }
+  finally{ URL.revokeObjectURL(url); }
+}
+/* رفع صورة: إعادة المحاولة آمنة لأن المعرّف ثابت */
+function xcPicSend(X, form, id){
+  const up = X.picUp[id] = X.picUp[id]||{}; if (up.run) return up.run;
+  up.bad = false;
+  up.run = (X.remote ? remoteFetch('exam_photos?on_conflict=id', { method:'POST', prefer:'resolution=ignore-duplicates,return=minimal', timeout:60000, body:{ id:id, pledge_id:form.id, school:form.school, img:X.pics[id] } })
+    : Promise.resolve().then(function(){ const l = xcPicLocal(); l[id] = X.pics[id]; localStorage.setItem(LS_XCP, JSON.stringify(l)); }))
+    .then(function(){ delete X.picUp[id]; }, function(e){ up.run = null; up.bad = true; throw e; });
+  return up.run;
+}
+/* قبل حفظ السجل: لا يُحفظ معرّف صورة لم تصل */
+async function xcPicFlush(X, rec){ xcPicX(X); for (const id of xcPicIds(rec.payload)) if (X.picUp[id]) try{ await xcPicSend(X, rec, id); }catch(e){ if (XC===X) xcPicDraw(); throw e; } }
+async function xcPicAdd(files){
+  const X = xcPicX(XC), form = X.form, p = form.payload, show = function(){ if (XC===X && X.form===form){ xcPicDraw(); xcDraw(); } };
+  for (const f of files){
+    if (xcPicIds(p).length>=XC_PIC_MAX){ toast('الحد الأعلى '+XC_PIC_MAX+' صور لكل حالة.'); break; }
+    let img; try{ img = await xcPicShrink(f); }catch(e){ toast(e.message); continue; }
+    const id = xcNewId(); X.pics[id] = img; p.photos = (p.photos||[]).concat(id); if (X.form===form) X.dirty = true;
+    const run = xcPicSend(X, form, id); show(); run.then(show, function(e){ show(); toast(arabicError(e)+' اضغط «إعادة الرفع» عند الصورة.'); });
+  }
+}
+/* جلب الصور الناقصة؛ تعيد true إن اكتملت */
+async function xcPicGet(X, ids){
+  xcPicX(X); const need = ids.filter(function(i){ return !X.pics[i]; }); if (!need.length) return true;
+  if (!X.remote){ const l = xcPicLocal(); need.forEach(function(i){ if (xcPicOk(l[i])) X.pics[i] = l[i]; else X.picBad[i] = 'gone'; }); }
+  else for (let k=0;k<need.length;k+=4){ const part = need.slice(k,k+4); part.forEach(function(i){ X.picBad[i] = 'wait'; });
+    try{ const got = await remoteFetch('exam_photos?select=id,img&id=in.('+part.map(encodeURIComponent).join(',')+')', { range:'0-9', timeout:60000 }) || [];
+      got.forEach(function(g){ if (xcPicOk(g.img)) X.pics[g.id] = g.img; }); part.forEach(function(i){ if (X.pics[i]) delete X.picBad[i]; else X.picBad[i] = 'gone'; }); }
+    catch(e){ console.warn(e.message); part.forEach(function(i){ X.picBad[i] = 'net'; }); } }
+  return ids.every(function(i){ return X.pics[i]; });
+}
+function xcPicPull(){
+  const X = xcPicX(XC), f = X.form; if (X.tab!=='pledge' || !f) return;
+  const need = xcPicIds(f.payload).filter(function(i){ return !X.pics[i] && !X.picBad[i]; }); if (!need.length) return;
+  xcPicGet(X, need).then(function(){ if (XC===X && X.form===f && X.tab==='pledge'){ xcPicDraw(); xcDraw(); } });
+}
+/* قبل الطباعة: تُجلب صور كل السجلات المطلوبة */
+async function xcPicReady(recs, btn){
+  const ids = [].concat.apply([], recs.map(function(r){ return r && r.kind==='pledge' ? xcPicIds(r.payload) : []; })), X = xcPicX(XC); if (ids.every(function(i){ return X.pics[i]; })) return true;
+  btn.disabled = true; toast('يجري تحميل صور التوثيق...'); const ok = await xcPicGet(X, ids); btn.disabled = false; if (XC!==X) return false; if (X.tab==='pledge'){ xcPicDraw(); xcDraw(); }
+  return ok || confirm('تعذّر تحميل بعض صور التوثيق. هل تريد المتابعة دونها؟');
+}
+function xcPicBox(p){
+  const X = xcPicX(XC), l = xcPicIds(p);
+  return '<h4 class="xc-h4">توثيق الحالة</h4><p class="xc-hint">صوّر وسيلة الغش، وأضف ما تحتاجه من صور. تُطبع كل صورة في صفحة مرفقة بالتعهد.</p>'+
+    (l.length ? '<div class="xc-pics">'+l.map(function(id,i){ const up = X.picUp[id], bad = X.picBad[id], v = X.pics[id];
+      return '<figure>'+(v ? '<img src="'+v+'" alt="صورة التوثيق '+(i+1)+'">' : '<div class="xc-pic0">'+(bad==='gone' ? 'لم تصل هذه الصورة. احذفها والتقطها من جديد.' : bad==='net' ? 'تعذّر التحميل' : 'جارٍ التحميل...')+'</div>')+
+        '<figcaption>صورة '+(i+1)+(up ? (up.bad ? ' — <b class="xc-bad">لم تُرفع</b>' : ' — جارٍ الرفع...') : '')+'</figcaption><div class="xc-btns">'+
+        (up && up.bad ? '<button class="btn btn-primary btn-sm" data-xc="picUp" data-id="'+esc(id)+'">إعادة الرفع</button>' : '')+(!v && bad==='net' ? '<button class="btn btn-primary btn-sm" data-xc="picGet" data-id="'+esc(id)+'">إعادة التحميل</button>' : '')+
+        '<button class="btn btn-ghost btn-sm" data-xc="picDel" data-id="'+esc(id)+'">'+ic('x')+' حذف</button></div></figure>'; }).join('')+'</div>' : '')+
+    '<div class="xc-btns"><button class="btn btn-primary btn-sm" data-xc="cam">'+ic('camera')+(l.length?' تصوير صورة أخرى':' فتح الكاميرا')+'</button><button class="btn btn-ghost btn-sm" data-xc="pic">'+ic('plus')+' رفع من الجهاز</button></div>'+
+    '<input type="file" id="xcCam" data-xpic accept="image/*" capture="environment" hidden><input type="file" id="xcPic" data-xpic accept="image/*" multiple hidden>'+
+    (l.length ? '<p class="xc-hint">بعد إضافة الصور اضغط «حفظ» لتثبيتها في التعهد.</p>' : '');
+}
+function xcPicDraw(){ const b = document.getElementById('xcPics'); if (b && XC.form) b.innerHTML = xcPicBox(XC.form.payload); }
+/* صفحة لكل صورة حتى تبقى واضحة */
+function xcPicPages(p){
+  const l = xcPicIds(p);
+  return l.map(function(id,i){ const v = xcPicX(XC).pics[id];
+    return xcPage({ tall:true, title:'توثيق حالة الغش', sub:'مرفق تعهد بعدم الغش — صورة '+(i+1)+' من '+l.length, body:
+      xcTable('s hd', [15,39,16,30], [xcTd('h','اسم الطالب')+xcTd('v',esc(p.student))+xcTd('h','رقم الجلوس')+xcTd('v',esc(p.seat)), xcTd('h','الصف')+xcTd('v',esc(xcGrade(p.grade))+(p.section?' — '+esc(p.section):''))+xcTd('h','المادة')+xcTd('v',esc(p.subject)), xcTd('h','مراقب اللجنة')+xcTd('v',esc(p.monitor))+xcTd('h','التاريخ')+xcTd('v',p.date?xcDay(p.date)+' '+xcDate(p.date):'')])+
+      '<div class="xc-pic">'+(v ? '<img src="'+v+'" alt="">' : 'الصورة غير محمّلة')+'</div>'+xcTable('s', [100], [xcTd('c',XC_PIC_NOTE)]) }); });
 }
 
 /* توحيد أرقام الورقة بصيغة 123 حتى لو كُتبت بلوحة مفاتيح عربية */
@@ -10856,7 +10939,7 @@ function xcPledgePage(type, d){
       xcTable('', [17,44,10,29], [xcTd('h','الاسم')+xcTd('v',esc(d.control))+xcTd('h','التوقيع')+xcTd('')]) });
     case 'pen': return xcPage({ title:'تعهد بعدم التظليل بالقلم الجاف أو الحبر في ورقة الإجابة', sub:sub, body: head('أقر أنا الطالب','رقم الجلوس',d.seat)+body('بأني قد استخدمت القلم الجاف أو الحبر في اختبار مادة '+dots(d.subject,28)+' في تظليل الإجابة.<br>'+right)+signer()+mon });
     case 'rules': return xcPage({ title:'تعهد بالالتزام بالنظام العام للاختبارات', body: head('أتعهد أنا الطالب','رقم الجلوس',d.seat)+body('بالالتزام بالنظام العام للاختبارات، نتيجة ما حدث مني'+xcLines(4,d.text)+'<div style="height:24px"></div>','s')+signer()+mon });
-    case 'cheat': return xcPage({ title:'تعهد بعدم الغش', sub:sub, body: head('أتعهد أنا الطالب','رقم الجلوس',d.seat,true)+body('بعدم الغش مرة أخرى، وإنني أعلم جيدًا أنه في حالة صدر مني ذلك مرة أخرى فسوف أكون عرضة لتطبيق ما ورد في دليل نظام وإجراءات الاختبارات. وعلى ذلك أوقع.')+signer()+mon });
+    case 'cheat': return xcPage({ title:'تعهد بعدم الغش', sub:sub, body: head('أتعهد أنا الطالب','رقم الجلوس',d.seat,true)+body('بعدم الغش مرة أخرى، وإنني أعلم جيدًا أنه في حالة صدر مني ذلك مرة أخرى فسوف أكون عرضة لتطبيق ما ورد في دليل نظام وإجراءات الاختبارات. وعلى ذلك أوقع.')+signer()+mon+xcTable('s', [100], [xcTd('c',XC_PIC_NOTE)]) });
     case 'cheatMark': return xcPage({ title:'محضر تصحيح ورقة الطالب الغاش', body:
       body('<div style="padding:16px 0">بعد الاطلاع على ورقة الطالب: '+dots(d.student,44)+(d.seat?' رقم الجلوس: <b>'+esc(d.seat)+'</b>':'')+' في مادة: '+dots(d.subject,20)+' الصف: '+(d.grade?'<b>'+gs+'</b>':'..........')+'<br>والمرفقات التي ضبطت معه، تبين أثناء التصحيح أن الطالب استفاد من الأوراق في حل الفقرات التالية:<br>( '+(d.text?'<b>'+esc(d.text)+'</b>':'<br><span style="display:inline-block;width:78%"></span>')+' ) فقط.<br>وعليه فقد تم خصم الدرجات من هذه الفقرات، وهي ( '+(d.marks?'<b>'+A(d.marks)+'</b>':'&emsp;&emsp;&emsp;&emsp;')+' ) درجة.</div>')+
       xcTable('', [100], [xcTd('','معلم المادة : <b>'+esc(d.teacher)+'</b>'), xcTd('','التوقيع :'), xcTd('',dateRow)])+person('منسق لجنة التحكم والضبط', d.control) });
@@ -10990,7 +11073,7 @@ function xcTrackPages(){
       foot: pi===pages.length-1 ? ['يحفظ بملف أعمال الاختبارات'] : null, extra:'<div class="xc-tri"></div><div class="xc-num">'+(pi+1)+'</div>' });
   });
 }
-function xcRecPages(r){ const p = r.payload; return r.kind==='daily' ? xcDailyPages(p) : [r.kind==='pledge' ? xcPledgePage(p.type, p) : xcSamplePage(p)]; }
+function xcRecPages(r){ const p = r.payload; return r.kind==='daily' ? xcDailyPages(p) : r.kind==='pledge' ? [xcPledgePage(p.type, p)].concat(xcPicPages(p)) : [xcSamplePage(p)]; }
 function xcListPages(list){ return [].concat.apply([], list.map(xcRecPages)); }
 /* الملف الكامل بترتيب نماذج الكنترول: فارغة للتعبئة اليدوية، وما يخص الجدول واللجان معبأ */
 const XC_ALL = [
@@ -11232,7 +11315,7 @@ function xcPledgeForm(){
     control: function(){ return xcField(p.type==='absence'?'المسؤول عن لجنة التحكم والضبط':'منسق لجنة التحكم والضبط', xcSelStaff(F('control'), p.control)); }
   };
   return xcField('النموذج', '<select class="input" data-xtype>'+XC_PLEDGES.map(function(t,i){ return '<option value="'+t.id+'"'+(t.id===p.type?' selected':'')+'>'+(i+1)+'. '+t.name+'</option>'; }).join('')+'</select>')+
-    '<div class="xc-grid">'+T.f.map(function(k){ return W[k](); }).join('')+'</div><div id="xcSigns">'+xcSignBox(p)+'</div>';
+    '<div class="xc-grid">'+T.f.map(function(k){ return W[k](); }).join('')+'</div>'+(p.type==='cheat'?'<div id="xcPics">'+xcPicBox(p)+'</div>':'')+'<div id="xcSigns">'+xcSignBox(p)+'</div>';
 }
 function xcSampleForm(){
   const p = XC.form.payload, list = XC.students.filter(function(s){ return p.grade && s.grade===p.grade && (!p.section||s.section===p.section); });
@@ -11281,7 +11364,7 @@ function xcList(){
     (all.length ? '<div class="xc-btns" style="margin:0 0 10px"><input class="input" id="xcQ" style="max-width:260px" placeholder="بحث بالاسم أو المادة أو التاريخ" value="'+esc(XC.q||'')+'">'+
       '<button class="btn btn-ghost btn-sm" data-xc="printList">'+ic('printer')+' طباعة المعروض</button><button class="btn btn-ghost btn-sm" data-xc="pdfList">'+ic('download')+' PDF للمعروض</button></div>' : '')+
     '<div class="xc-scroll"><table class="xc-ed"><tbody>'+(list.length ? list.slice(0,200).map(function(r){ const p = r.payload;
-      return '<tr><td><b>'+esc(p.student || p.subject || xcDay(p.date))+(p.wing?' — '+esc(p.preparer||'مراقب ممر '+xcGrade(p.wing)):'')+'</b><div class="xc-hint">'+esc(xcRecordName(r))+(r.kind==='sample'?' · '+esc(xcGrade(p.grade)):' · '+xcDay(p.date)+' '+xcHijri(p.date))+(r.kind==='pledge' || r.kind==='daily' ? (r.kind==='daily' ? XC_DAYSIGN : xcSignRoles(p.type)).map(function(k){ return xcSignState(p,k)==='ok' ? ' · '+ic('check')+' توقيع '+xcSignName(k, p.type) : ''; }).join('') : '')+'</div></td><td style="text-align:left;white-space:nowrap">'+
+      return '<tr><td><b>'+esc(p.student || p.subject || xcDay(p.date))+(p.wing?' — '+esc(p.preparer||'مراقب ممر '+xcGrade(p.wing)):'')+'</b><div class="xc-hint">'+esc(xcRecordName(r))+(r.kind==='sample'?' · '+esc(xcGrade(p.grade)):' · '+xcDay(p.date)+' '+xcHijri(p.date))+(r.kind==='pledge' || r.kind==='daily' ? (r.kind==='daily' ? XC_DAYSIGN : xcSignRoles(p.type)).map(function(k){ return xcSignState(p,k)==='ok' ? ' · '+ic('check')+' توقيع '+xcSignName(k, p.type) : ''; }).join('') : '')+(xcPicIds(p).length ? ' · '+ic('camera')+' صور التوثيق: '+p.photos.length : '')+'</div></td><td style="text-align:left;white-space:nowrap">'+
         '<button class="btn btn-ghost btn-sm" data-xc="edit" data-id="'+r.id+'">فتح</button> '+(xcLimited() && r.created_by!==State.user.id ? '' : '<button class="btn btn-danger btn-sm" data-xc="del" data-id="'+r.id+'">حذف</button>')+'</td></tr>'; }).join('') : '<tr><td class="xc-hint">لا توجد سجلات.</td></tr>')+'</tbody></table></div>';
 }
 function xcRecordScreen(){
@@ -11694,7 +11777,7 @@ function xcRefresh(){
   xcDraw();
 }
 function xcDraw(){
-  xcDraftKeep(); xfDraw();
+  xcDraftKeep(); xfDraw(); xcPicPull();
   const tv = document.getElementById('xcTvPrev'); if (tv){ xcTvDraw(tv, { rows:XC.base.payload, at:new Date(XC.loadedAt), ok:true }); return; }
   const host = document.getElementById('xcPrev'); if (!host) return;
   host.innerHTML = xcCurrentPages().join(''); xcFit(host);
@@ -11714,7 +11797,9 @@ function bindAdminControl(){
     const el = e.target, ev = e.type;
     if (el.id==='xcQ'){ if (ev!=='input') return; XC.q = el.value; const box = document.getElementById('xcList'); box.innerHTML = xcList(); const q = document.getElementById('xcQ'); if (q){ q.focus(); q.setSelectionRange(q.value.length, q.value.length); } return; }
     if (el.tagName==='SELECT' && ev==='input') return; /* تُعالج عند change */
+    if (el.hasAttribute('data-xpic')){ if (ev!=='change') return; const fs = Array.from(el.files); el.value = ''; if (fs.length) xcPicAdd(fs); return; }
     if (el.hasAttribute('data-xtype')){
+      if (xcPicIds(XC.form.payload).length && !confirm('صور التوثيق خاصة بتعهد عدم الغش، ولن تنتقل إلى النموذج الجديد. هل تريد المتابعة؟')){ el.value = 'cheat'; return; }
       const p = XC.form.payload, keep = {}; ['date','student','studentId','grade','section','nid','seat','subject','monitor','control'].forEach(function(k){ keep[k] = p[k]; });
       XC.form = xcBlank('pledge', el.value); Object.assign(XC.form.payload, keep); XC.dirty = !!keep.student; xcRefresh(); return;
     }
@@ -11844,7 +11929,7 @@ function bindAdminControl(){
       if (old.length){ if (!confirm('تغيّرت البيانات بعد توقيع '+old.map(function(k){ return xcSignName(k, p.type); }).join(' و')+'. سيُحفظ دون هذا التوقيع. هل تريد المتابعة؟')) return; old.forEach(function(k){ delete p.sign[k]; }); }
       X.recSaving = true; X.saveAgain = false;
       const sent = JSON.stringify(form), rec = JSON.parse(sent), isNew = !!rec.isNew; delete rec.isNew; el.disabled = true;
-      try{ await xcStoreRec(rec, isNew);
+      try{ if (rec.kind==='pledge') await xcPicFlush(X, rec); await xcStoreRec(rec, isNew);
         /* ما كُتب أثناء الحفظ، أو نموذج آخر فُتح خلاله، يبقى كما هو */
         const same = JSON.stringify(form)===sent; form.updated_at = rec.updated_at; if (rec.created_by) form.created_by = rec.created_by; delete form.isNew;
         const k = X.records.findIndex(function(x){ return x.id===rec.id; }); if (k>-1) X.records[k] = rec; else X.records.unshift(rec);
@@ -11853,13 +11938,17 @@ function bindAdminControl(){
           toast(X.form===form && !same ? 'تم الحفظ. اضغط «حفظ» مرة أخرى لما كتبته بعده.' : 'تم الحفظ ✓'); } }
       catch(err){ X.recSaving = false; const bt = document.querySelector('#xcRoot [data-xc="save"]'); if (bt) bt.disabled = false; const bx = document.getElementById('xcList'); if (bx) bx.innerHTML = xcList(); toast(arabicError(err)+(xcNetErr(err)?' ما كتبته باقٍ في النموذج، فأعد الحفظ.':'')); return; }
       if (X.saveAgain && XC===X && X.form===form && X.dirty){ const bt = document.querySelector('#xcRoot [data-xc="save"]'); if (bt) bt.click(); } }
-    else if (a==='print') xcPrint(xcCurrentPages(), xcFileName(), el);
-    else if (a==='pdf') xcPdf(xcCurrentPages(), xcFileName(), el);
+    else if (a==='cam' || a==='pic') document.getElementById(a==='cam'?'xcCam':'xcPic').click();
+    else if (a==='picDel'){ if (!confirm('حذف هذه الصورة من التعهد؟')) return; const p = XC.form.payload; p.photos = xcPicIds(p).filter(function(x){ return x!==id; }); XC.dirty = true; xcPicDraw(); xcDraw(); }
+    else if (a==='picUp'){ const X = XC, run = xcPicSend(X, X.form, id); xcPicDraw(); run.catch(function(err){ toast(arabicError(err)); }).then(function(){ if (XC===X) xcPicDraw(); }); }
+    else if (a==='picGet'){ delete XC.picBad[id]; xcPicDraw(); xcPicPull(); }
+    else if (a==='print'){ if (await xcPicReady([XC.tab==='pledge' && XC.form], el)) xcPrint(xcCurrentPages(), xcFileName(), el); }
+    else if (a==='pdf'){ if (await xcPicReady([XC.tab==='pledge' && XC.form], el)) xcPdf(xcCurrentPages(), xcFileName(), el); }
     else if (a==='blank') xcPrint(xcRecPages({ kind:XC.tab, payload:xcEmptyPayload(XC.tab, XC.form.payload) }));
     else if (a==='printDays') xcPrint(days.map(xcEnvelopePage));
     else if (a==='pdfDays') xcPdf(days.map(xcEnvelopePage), 'محاضر فتح مظاريف الأسئلة', el);
-    else if (a==='printList') xcPrint(xcListPages(XC.shown));
-    else if (a==='pdfList') xcPdf(xcListPages(XC.shown), XC_TABS.find(function(t){ return t[0]===XC.tab; })[2], el);
+    else if (a==='printList'){ const l = XC.shown; if (await xcPicReady(l, el)) xcPrint(xcListPages(l)); }
+    else if (a==='pdfList'){ const l = XC.shown; if (await xcPicReady(l, el)) xcPdf(xcListPages(l), XC_TABS.find(function(t){ return t[0]===XC.tab; })[2], el); }
   });
 }
 function xcFileName(){
@@ -12223,7 +12312,28 @@ async function screenAdminSettings(){
     "revoke all on function public.exam_follow(boolean) from public, anon;",
     "revoke all on function public.exam_approve(text, jsonb, jsonb) from public, anon;",
     "grant execute on function public.exam_follow(boolean) to authenticated;",
-    "grant execute on function public.exam_approve(text, jsonb, jsonb) to authenticated;"
+    "grant execute on function public.exam_approve(text, jsonb, jsonb) to authenticated;",
+    "",
+    "-- صور توثيق حالات الغش في الكنترول الورقي: يراها من له الكنترول الورقي فقط، وتُحذف مع حذف التعهد، وما لم يُحفظ في تعهد يُحذف بعد 7 أيام",
+    "create table if not exists exam_photos ( id uuid primary key, pledge_id uuid not null, school text not null, img text not null check (img like 'data:image/jpeg;base64,%' and length(img) < 3000000), created_at timestamptz not null default now(), created_by uuid default auth.uid() );",
+    "create index if not exists exam_photos_pledge_idx on exam_photos (pledge_id);",
+    "create index if not exists exam_photos_created_idx on exam_photos (created_at);",
+    "alter table exam_photos enable row level security;",
+    "revoke all on exam_photos from anon;",
+    "drop policy if exists \"exam_photos_admin\" on exam_photos;",
+    "create policy \"exam_photos_admin\" on exam_photos for all using ( my_role() = 'admin' and school = my_school() ) with check ( my_role() = 'admin' and school = my_school() );",
+    "drop policy if exists \"exam_photos_member_select\" on exam_photos;",
+    "create policy \"exam_photos_member_select\" on exam_photos for select using ( school = my_school() and my_control_scope() in ('full','limited') );",
+    "drop policy if exists \"exam_photos_member_insert\" on exam_photos;",
+    "create policy \"exam_photos_member_insert\" on exam_photos for insert with check ( school = my_school() and my_control_scope() in ('full','limited') and created_by = auth.uid() );",
+    "create or replace function public.exam_photos_drop() returns trigger language plpgsql security definer set search_path = public as $$ begin delete from exam_photos where pledge_id = old.id; return null; end $$;",
+    "drop trigger if exists exam_photos_drop on exam_control;",
+    "create trigger exam_photos_drop after delete on exam_control for each row when (old.kind = 'pledge') execute function public.exam_photos_drop();",
+    "create or replace function public.exam_photos_sweep() returns trigger language plpgsql security definer set search_path = public as $$ begin delete from exam_photos p where p.created_at < now() - interval '7 days' and not exists (select 1 from exam_control e where e.id = p.pledge_id and e.payload->'photos' ? p.id::text); return null; end $$;",
+    "drop trigger if exists exam_photos_sweep on exam_photos;",
+    "create trigger exam_photos_sweep after insert on exam_photos for each statement execute function public.exam_photos_sweep();",
+    "revoke all on function public.exam_photos_drop() from public, anon, authenticated;",
+    "revoke all on function public.exam_photos_sweep() from public, anon, authenticated;"
   ].join('\n');
   return (
     '<div class="program-card">' +
