@@ -10648,7 +10648,7 @@ function xcPrCard(){
   const g = XC.base.payload.settings.principalSign, v = xcPrSign(), nm = xcPrName();
   return '<div class="xc-card"><h3>توقيع مدير المدرسة</h3>'+(v ? '<div class="xc-psv"><img src="'+v+'" alt="توقيع مدير المدرسة"></div>' : '')+
     (g && !v ? '<p class="xc-warn">التوقيع المرفوع باسم '+esc(g.name||'—')+'، واسم المدير الآن '+esc(nm||'غير مكتوب')+'، لذلك لا يظهر على النماذج. ارفع توقيع المدير الحالي.</p>' : '')+
-    '<p class="xc-hint">يظهر على التعهدات والمحاضر والعينة العشوائية ومحضر فتح المظاريف والتقرير اليومي بعد تعبئتها، ولا يظهر على النسخ الفارغة. وإذا اعتُمد التقرير اليومي من «متابعة الاختبارات» يظهر عليه توقيع من اعتمده بدلًا منه.</p>'+
+    '<p class="xc-hint">يظهر على التعهدات والمحاضر والعينة العشوائية ومحضر فتح المظاريف والتقرير اليومي بعد تعبئتها، ولا يظهر على النسخ الفارغة. وإذا اعتمد الوكيل التقرير اليومي من «متابعة الاختبارات» يظهر عليه توقيع الوكيل بدلًا منه.</p>'+
     '<div class="xc-btns"><button class="btn btn-'+(v?'ghost':'primary')+' btn-sm" data-xc="prSign">'+ic('plus')+(g?' استبدال التوقيع':' رفع صورة التوقيع')+'</button>'+(g?'<button class="btn btn-ghost btn-sm" data-xc="prSignX">'+ic('x')+' إزالة</button>':'')+'<input type="file" id="xcPrFile" accept="image/*" hidden></div></div>';
 }
 function xcSig(){
@@ -11114,9 +11114,11 @@ function xcTrackPages(){
       foot: pi===pages.length-1 ? ['يحفظ بملف أعمال الاختبارات'] : null, extra:'<div class="xc-tri"></div><div class="xc-num">'+(pi+1)+'</div>' });
   });
 }
-/* التقرير اليومي: توقيع المدير بعد اكتمال التقرير، ما لم يُعتمد من لوحة المتابعة فيظهر توقيع من اعتمده وحده */
+/* التقرير اليومي: توقيع المدير فوق اسمه بعد اكتمال التقرير، سواء اعتمده بنفسه أو لم يُعتمد بعد؛ فإن اعتمده الوكيل يظهر توقيع الوكيل وحده */
 function xcDailyDone(d0){ const d = xcDailyNorm(d0); return !!d.rows.length && d.rows.every(function(x){ return x.absent!=='' && x.absent!=null; }) && XC_CHECKS.every(function(c){ return !!((d.checks||{})[c[0]]||{}).v; }); }
-function xcRecPages(r){ const p = r.payload; return r.kind==='daily' ? xcDailyPages(p).map(function(h,i){ return xcPs(h, !i && xcDailyDone(p) && !(p.date && xfStamp(xcDailyNorm(p)))); }) : r.kind==='pledge' ? [xcPledgePage(p.type, p)].concat(xcPicPages(p)).map(function(h){ return xcPs(h, !xcLack(p).length); }) : [xcPs(xcSamplePage(p), !!(p.subject && p.grade))]; }
+function xcPrTop(pages, stamp, ok){ if (!ok || !xcPrSign() || stamp.indexOf('عن مدير المدرسة')>=0) return pages; return [xcPs(stamp ? pages[0].replace(stamp, '') : pages[0], true)].concat(pages.slice(1)); }
+function xcDayOut(p){ return xcPrTop(xcDailyPages(p), p.date ? xfStamp(xcDailyNorm(p)) : '', xcDailyDone(p)); }
+function xcRecPages(r){ const p = r.payload; return r.kind==='daily' ? xcDayOut(p) : r.kind==='pledge' ? [xcPledgePage(p.type, p)].concat(xcPicPages(p)).map(function(h){ return xcPs(h, !xcLack(p).length); }) : [xcPs(xcSamplePage(p), !!(p.subject && p.grade))]; }
 function xcListPages(list){ return [].concat.apply([], list.map(xcRecPages)); }
 /* الملف الكامل بترتيب نماذج الكنترول: فارغة للتعبئة اليدوية، وما يخص الجدول واللجان معبأ */
 const XC_ALL = [
@@ -11770,8 +11772,8 @@ document.addEventListener('click', async function(e){
   if (a==='retry'){ go('dashboard'); return; }
   if (a==='day'){ XC.fwDay = el.getAttribute('data-d'); XC.fwOpen = {}; xfDraw(); return; }
   const date = xfPick(xfDates()), d = xfDay(date), when = xcDay(date)+' '+xcHijri(date).replace(/\//g,'-');
-  if (a==='rep'){ const r = d.reps[+el.getAttribute('data-i')]; if (r && r.p) xfView('التقرير اليومي — '+r.at+' — '+when, xcDailyPages(r.p)); }
-  else if (a==='sum') xfView('الملخص اليومي — '+when, xfSummary(date));
+  if (a==='rep'){ const r = d.reps[+el.getAttribute('data-i')]; if (r && r.p) xfView('التقرير اليومي — '+r.at+' — '+when, xcDayOut(r.p)); }
+  else if (a==='sum') xfView('الملخص اليومي — '+when, xcPrTop(xfSummary(date), d.okAp ? xfStamp(d.reps[0].p) : '', d.okAp));
   else if (a==='env') xfView('محضر فتح المظاريف — '+when, [xcEnvelopePage(d.day)]);
   else if (a==='approve' && d.full && isPrincipal(State.user)){
     const keys = {}, reps = d.reps.map(function(r){ keys[r.w||'-'] = xcDayKey(r.p); return r.p; }), vice = State.user.role==='vice_principal', no = d.reps.filter(function(r){ return !r.sp || !r.sc; }).length;
