@@ -12978,7 +12978,7 @@ function bindAdminSettings(){
     try{
       const backup = await DB.exportFullBackup();
       const stamp = new Date().toISOString().slice(0,10);
-      downloadTextFile('نسخة_احتياطية_نسمو_'+stamp+'.json', JSON.stringify(backup, null, 2), 'application/json');
+      downloadTextFile('نسخة_احتياطية_رافد_'+stamp+'.json', JSON.stringify(backup, null, 2), 'application/json');
       toast('تم تنزيل النسخة الاحتياطية بنجاح.');
     }catch(e){ toast('تعذّر تجهيز النسخة الاحتياطية: ' + e.message); }
     exportBtn.disabled = false; exportBtn.textContent = prevText;
@@ -17690,7 +17690,7 @@ async function screenTeacherTasks(){
   var isNewTeacher = !sessTasks.length && !_teacherAllStudentsCache.length;
   var onboardingBanner = isNewTeacher ? (
     '<div style="background:color-mix(in srgb,var(--teal) 10%,var(--surface));border:1.5px solid var(--teal);border-radius:12px;padding:16px 20px;margin-bottom:16px;">' +
-      '<div style="font-weight:700;font-size:14px;color:var(--teal);margin-bottom:8px;">👋 مرحباً بك في نسمو!</div>' +
+      '<div style="font-weight:700;font-size:14px;color:var(--teal);margin-bottom:8px;">👋 مرحباً بك في رافد!</div>' +
       '<div style="font-size:13px;color:var(--text);line-height:1.7;">' +
         'للبدء: <strong>١)</strong> اطلب من المنسق إضافتك لمجتمعك المهني · <strong>٢)</strong> انتظر وصول مهامك الأولى · <strong>٣)</strong> ابدأ بملء الخطة الجماعية ثم الخطط الفردية للطلاب المتعثرين.' +
       '</div>' +
@@ -18819,7 +18819,7 @@ function bindTeacherTasks(){
       '<table><thead><tr><th>الطالب</th><th>التاريخ</th><th>المادة</th><th>الحالة</th></tr></thead><tbody>' +
       sessTasks2.map(function(t){ return '<tr><td>'+esc(t.sub.payload.studentName||'—')+'</td><td>'+esc(t.sess.date||'—')+'</td><td>'+esc(t.sess.subject||'—')+'</td><td>'+(t.sess.sig?'مكتملة':'بانتظار التعبئة')+'</td></tr>'; }).join('') +
       '</tbody></table>' : '') +
-      '<p style="margin-top:40px;font-size:11px;color:#999;">تم إنشاء هذا التقرير بواسطة نظام نسمو</p>' +
+      '<p style="margin-top:40px;font-size:11px;color:#999;">تم إنشاء هذا التقرير بواسطة منصة رافد</p>' +
       '</body></html>');
     win.document.close(); win.print();
   });
