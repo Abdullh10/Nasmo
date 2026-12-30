@@ -1073,6 +1073,8 @@ html.cr-open, html.cr-open body{ overflow:hidden; }
 /* ---------- الكنترول الورقي (نماذج الاختبارات على الكليشة الرسمية) ---------- */
 /* التوقيع الإلكتروني */
 .xc-sg{ display:inline-block; vertical-align:middle; margin:-6px 12px -6px 0; } .xc-sgl .xc-sg{ margin-top:-1px; margin-bottom:0; } .xc-t td.c .xc-sg{ margin-right:0; }
+/* توقيع الكشفين فوق الخلية لا داخل سطرها، فلا يتغير ارتفاع السطر ولا عرض العمود */
+.xc-ss{ position:relative; height:0; } .xc-ssg{ position:absolute; left:calc(-2px*var(--k)); bottom:calc(-3px*var(--k)); } .xc-trk .xc-ss{ height:calc(50px*var(--k)); display:flex; align-items:center; } .xc-trk .xc-ssg{ bottom:calc(-1px*var(--k)); } .xc-rec .xc-ssg{ left:50%; top:0; bottom:auto; transform:translate(-50%,-50%); }
 .xc-sgr{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:10px 0; border-bottom:1px solid var(--border); } .xc-sgr>div{ flex:1 1 180px; min-width:0; } .xc-sgr>img{ background:#fff; border:1px solid var(--border); border-radius:8px; padding:3px 8px; box-sizing:content-box; }
 .xc-sgm{ position:fixed; inset:0; z-index:99999; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); background:var(--bg); padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 .xc-sgv{ overflow:auto; -webkit-overflow-scrolling:touch; background:#6B7785; padding:8px; } .xc-sgv .xc-w{ margin:0 auto; } .xc-sgp{ display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; gap:10px; padding:18px; min-height:0; } .xc-sgp b{ font-size:18px; } .xc-sgp p{ margin:4px 0 0; font-size:14px; color:var(--muted); } .xc-sgp .xc-sge{ color:var(--danger); font-weight:700; min-height:1.5em; margin:0; }
@@ -10839,6 +10841,59 @@ function xcEnvBox(day){
     '<p class="xc-hint">أكمل الأوقات والملاحظات قبل التوقيع. مدير المدرسة: التوقيع بعد الطباعة.</p>';
 }
 /* يُعاد مرة واحدة على أحدث نسخة إن حفظ مستخدم آخر توقيعًا في اللحظة نفسها، فلا يضيع أي منهما */
+/* ---------- تواقيع كشف الاستلام ومتابعة سير الأوراق ----------
+   تُحفظ في سجل اليوم المستقل (مع تواقيع المظاريف) لا في الجدول والأعداد. المعلم يوقّع على سطر مادته،
+   وعضو اللجنة مرة لليوم في كل مرحلة، ولا يظهر توقيعه إلا على مادة اكتملت خطوتها وبقيت بياناتها كما وقّع عليها */
+const XC_SHT = [
+  { who:'لجنة التصحيح والمراجعة', what:'الاستلام من لجنة التحكم والضبط', by:'correction', need:['c0'], why:'بعد تأشير «استلام الأوراق»' },
+  { who:'لجنة التحكم والضبط', what:'الاستلام من لجنة التصحيح والمراجعة', by:'control', need:['c1','c2'], why:'بعد تأشير «تصحيح» و«تدقيق»' },
+  { who:'لجنة الرصد وإخراج النتائج', what:'الاستلام من لجنة التحكم والضبط', by:'recording', need:['c1','c2'], why:'بعد تأشير «تصحيح» و«تدقيق»' },
+  { who:'لجنة التحكم والضبط', what:'الاستلام من لجنة الرصد وإخراج النتائج', by:'control', need:['c3','c4'], why:'بعد تأشير «رصد في نور» و«طباعة الكشف»' },
+  { who:'لجنة التصحيح والمراجعة', what:'الاستلام من لجنة التحكم والضبط لمطابقة الكشف', by:'correction', need:['c3','c4'], why:'بعد تأشير «رصد في نور» و«طباعة الكشف»' },
+  { who:'لجنة التحكم والضبط', what:'الاستلام النهائي والحفظ', by:'control', need:['c5'], why:'بعد تأشير «مطابقة الكشف»' } ];
+function xcShKey(r){ return xcEnvRole(r).slice(2); }
+/* الموقّعون في اليوم: لكل منهم مواده، وبصمة ما اكتمل منها (h) */
+function xcShParts(day, rec){
+  const b = XC.base.payload, s = b.settings, rows = day.rows.filter(function(r){ return r.subject; }), T = function(v){ return xcDigits(String(v==null?'':v)).trim(); }, out = [];
+  const add = function(k, title, name, L, ready, data, why){ const h = {}; if (name) L.forEach(function(r){ if (ready(r)) h[xcShKey(r)] = xcSignHash([day.date, k.split('|')[0], xcShKey(r), name].concat(data(r))); }); out.push({ k:k, title:title, name:name||'', L:L, h:h, why:name ? why : 'اكتب الاسم أولًا' }); };
+  if (!rec){ XC_SHT.forEach(function(x,i){ add('x:t'+i, x.who+' — '+x.what, s[x.by], rows, function(r){ return T(r.tCount)!=='' && x.need.every(function(c){ return c==='c0' ? xcGot(r) : (r.done||{})[c]; }); }, function(r){ return [T(r.tCount)]; }, x.why+' وكتابة عدد الأوراق'); }); return out; }
+  const A = xcRecAuto(day), N = function(r){ const x = A[day.rows.indexOf(r)]; return [T(r.rPres||x.pres), T(r.rAbs||x.abs)]; }, full = function(r){ return xcOver(b, day, r) && N(r).every(function(v){ return v!==''; }); }, why = 'بعد انتهاء الاختبار واكتمال الحضور والغياب', M = {};
+  rows.forEach(function(r){ add('x:r|'+xcShKey(r), 'المعلم المستلم — '+r.subject, r.rTeacher, [r], full, N, why); const m = r.rMember||s.control||''; (M[m] = M[m]||[]).push(r); });
+  Object.keys(M).forEach(function(m){ add('x:m|'+m, 'عضو التحكم والرصد', m, M[m], full, N, why); });
+  rows.filter(function(r){ return T(r.aPres) || T(r.aAbs); }).forEach(function(r){ add('x:a|'+xcShKey(r), 'مستلم الأمانات — '+r.subject, r.aTeacher, [r], function(){ return !!r.aDate; }, function(){ return [T(r.aPres), T(r.aAbs), r.aMember||'', r.aDate]; }, 'بعد كتابة تاريخ استلام الأمانات'); });
+  return out;
+}
+function xcShSign(date, k){ const e = xcEnvRec(date), g = e && (e.payload.sign||{})[k]; return g && g.rows && Array.isArray(g.s) && g.s.length ? g : null; }
+/* دالة ترسم توقيع خلية: بداية مفتاح الموقّع، والمادة، وأكبر عرض وارتفاع */
+function xcShCells(day, rec){
+  const P = xcShParts(day, rec);
+  return function(k, r, w, h, text){ const q = xcShKey(r), x = P.find(function(p){ return p.k.split('|')[0]===k && p.L.indexOf(r)>-1; }), g = x && x.h[q] ? xcShSign(day.date, x.k) : null;
+    const m = g && g.rows[q]===x.h[q] ? xcSignImg(g, w, h) : null; return m ? '<div class="xc-ss">'+xcSignTag(m, x.title).replace('class="xc-sg"','class="xc-ssg"')+(text ? '<div>'+text+'</div>' : '')+'</div>' : text||''; };
+}
+function xcShDay(){ const l = xfDates(); return l.indexOf(XC.shDay)>-1 ? XC.shDay : xcPastDay(); }
+function xcShBox(){
+  const l = xfDates(), date = xcShDay(), rec = XC.tab==='receipt', day = XC.base.payload.days.find(function(d){ return d.date===date; }); if (!day) return '';
+  const S = function(q){ return day.rows.filter(function(r){ return q.indexOf(xcShKey(r))>-1; }).map(function(r){ return r.subject; }).join('، '); };
+  const off = rec ? [] : day.rows.filter(function(r){ const c = r.subject && xcRepCount(day, r), n = xcDigits(String(r.tCount||'')).trim(); return c && n && c!==n; });
+  return '<h3>التواقيع الإلكترونية <small>اختيارية، ومن لم يوقّع هنا يوقّع على الورقة بعد الطباعة</small></h3>'+
+    '<div class="xf-days" role="tablist" aria-label="يوم التوقيع">'+l.map(function(x){ return '<button role="tab" aria-selected="'+(x===date)+'" class="xf-day'+(x===date?' on':'')+'" data-xc="shDay" data-d="'+x+'"><b>'+xcDay(x)+'</b><span>'+xcHijri(x).slice(5)+'</span></button>'; }).join('')+'</div>'+
+    off.map(function(r){ return '<div class="xc-warn" style="margin-top:10px">'+esc(r.subject)+': العدد المسجل '+esc(xcDigits(String(r.tCount)).trim())+'، والحاضرون في التقرير اليومي '+esc(xcRepCount(day, r))+'. راجعه قبل التوقيع.</div>'; }).join('')+
+    xcShParts(day, rec).map(function(x){
+      const g = xcShSign(date, x.k), can = Object.keys(x.h), on = g ? can.filter(function(q){ return g.rows[q]===x.h[q]; }) : [], all = can.length>0 && on.length===can.length, m = on.length ? xcSignImg(g) : null, d = g && new Date(g.at), D = ' data-role="'+esc(x.k)+'"', many = x.L.length>1;
+      const left = can.filter(function(q){ return on.indexOf(q)<0; }), wait = x.L.length-can.length;
+      return '<div class="xc-sgr"><div><b>'+esc(x.title)+'</b><div class="xc-hint">'+esc(x.name)+(on.length ? ' · '+xcDay(dateToIso(d))+' '+xcHijri(dateToIso(d))+' '+xcClock(d) : '')+(on.length && many ? '<br>وقّع على: '+esc(S(on)) : '')+(wait ? '<br>'+esc(many && can.length ? 'المتبقي ('+wait+') ' : '')+esc(x.why) : '')+'</div>'+
+        (g && left.length ? '<div class="xc-warn">'+(left.some(function(q){ return g.rows[q]; }) ? 'تغيّرت البيانات بعد التوقيع' : 'اكتملت مواد بعد التوقيع')+(many ? ': '+esc(S(left)) : '')+'. يلزم توقيع جديد.</div>' : '')+'</div>'+
+        (m ? '<img src="'+m.src+'" alt="توقيع '+esc(x.title)+'" height="'+m.h+'">' : '')+
+        (can.length ? '<button class="btn btn-'+(all?'ghost':'primary')+' btn-sm" data-xc="sign"'+D+'>'+ic('pencil')+(all ? ' إعادة التوقيع' : ' توقيع'+(many ? ' '+can.length+' من '+x.L.length+' مواد' : ''))+'</button>' : '')+
+        (g ? '<button class="btn btn-ghost btn-sm" data-xc="unsign"'+D+'>'+ic('x')+' إزالة</button>' : '')+'</div>'; }).join('');
+}
+function xcShDraw(){ const e = document.getElementById('xcSigns'); if (e && (XC.tab==='receipt' || XC.tab==='track')) e.innerHTML = xcShBox(); }
+function xcShOpen(k){
+  const date = xcShDay(), rec = XC.tab==='receipt', day = XC.base.payload.days.find(function(d){ return d.date===date; }), x = day && xcShParts(day, rec).find(function(p){ return p.k===k; }); if (!x || !Object.keys(x.h).length) return;
+  const subs = x.L.filter(function(r){ return x.h[xcShKey(r)]; }).map(function(r){ return r.subject; }).join('، ');
+  xcSignPad({ who:x.title, name:x.name, view:rec?'كشف الاستلام والتسليم':'متابعة سير أوراق الإجابة', hint:'يظهر توقيعك على: '+esc(subs)+' — '+xcDay(date)+'. راجع البيانات، ثم وقّع داخل المربع.', page:function(){ return (rec ? xcReceiptPages : xcTrackPages)(date).join(''); },
+    done:async function(L){ await xcEnvStore(date, k, { s:L, rows:x.h, name:x.name, at:nowIso(), by:State.user.id }); xcShDraw(); xcDraw(); toast('تم حفظ التوقيع ✓'); } });
+}
 async function xcEnvStore(date, role, sig){
   for (let n=0;;n++){
     let cur = xcEnvRec(date);
@@ -11115,9 +11170,9 @@ function xcReceiptPages(only){
     const head = '<tr>'+xcTd('e c','اليوم / التاريخ','rowspan="3"')+xcTd('e c','المادة','rowspan="3"')+xcTd('e c','استلام وتسليم أوراق الإجابة','colspan="6"')+xcTd('e c','الأمانات','colspan="6"')+'</tr>'+
       '<tr>'+xcTd('e c','العدد','colspan="2"')+xcTd('e c','المعلم المستلم','colspan="2" rowspan="2"')+xcTd('e c','عضو التحكم والرصد','colspan="2" rowspan="2"')+xcTd('e c','العدد','colspan="2"')+['المعلم المستلم','عضو التحكم والرصد','اليوم / التاريخ','توقيع المستلم'].map(function(t){ return xcTd('e c',t,'rowspan="2"'); }).join('')+'</tr>'+
       '<tr>'+[1,2].map(function(){ return xcTd('g c','الحضور')+xcTd('g c','الغياب'); }).join('')+'</tr>';
-    const body = p.map(function(c){ const A = xcRecAuto(c.day); return c.rows.map(function(r,i){ const y = c.di%2?' y':'', x = A[c.day.rows.indexOf(r)]||{};
-      return '<tr>'+(i?'':xcDayCell(c))+xcTd('v c'+y,esc(r.subject))+xcTd('v c'+y,esc(r.rPres||x.pres))+xcTd('v c'+y,esc(r.rAbs||x.abs))+xcTd(y,T(r.rTeacher))+xcTd(y,'التوقيع:')+xcTd(y,T(r.rMember||s.control))+xcTd(y,'التوقيع:')+
-        xcTd('v c'+y,esc(r.aPres))+xcTd('v c'+y,esc(r.aAbs))+xcTd(y,esc(xcShort(r.aTeacher)))+xcTd(y,esc(xcShort(r.aMember)))+xcTd('c'+y,r.aDate?xcDay(r.aDate)+'<br>'+xcDate(r.aDate):'')+xcTd(y)+'</tr>'; }).join(''); }).join('');
+    const body = p.map(function(c){ const A = xcRecAuto(c.day), G = xcShCells(c.day, true); return c.rows.map(function(r,i){ const y = c.di%2?' y':'', x = A[c.day.rows.indexOf(r)]||{};
+      return '<tr>'+(i?'':xcDayCell(c))+xcTd('v c'+y,esc(r.subject))+xcTd('v c'+y,esc(r.rPres||x.pres))+xcTd('v c'+y,esc(r.rAbs||x.abs))+xcTd(y,T(r.rTeacher))+xcTd(y,G('x:r',r,62,22)||'التوقيع:')+xcTd(y,T(r.rMember||s.control))+xcTd(y,G('x:m',r,62,22)||'التوقيع:')+
+        xcTd('v c'+y,esc(r.aPres))+xcTd('v c'+y,esc(r.aAbs))+xcTd(y,esc(xcShort(r.aTeacher)))+xcTd(y,esc(xcShort(r.aMember)))+xcTd('c'+y,r.aDate?xcDay(r.aDate)+'<br>'+xcDate(r.aDate):'')+xcTd(y,G('x:a',r,46,22))+'</tr>'; }).join(''); }).join('');
     return xcPage({ land:true, sig:false, title:'كشف الاستلام والتسليم والأمانات', body:'<table class="xc-t sm xc-rec">'+xcCols([9.5,10,5,5,9.5,6.5,9.5,6.5,5,5,8.5,8.5,6.5,5])+'<tbody>'+head+body+'</tbody></table>' });
   });
 }
@@ -11127,8 +11182,8 @@ function xcTrackPages(only){
   return pages.map(function(p, pi){
     const head = '<tr>'+xcTd('g c','اليوم','rowspan="2"')+xcTd('g c','المادة','rowspan="2"')+xcTd('g','<div class="xc-rot"><span>عدد أوراق الإجابة</span></div>','rowspan="2"')+xcTd('g c','لجنة التصحيح والمراجعة','colspan="3"')+xcTd('g c','لجنة التحكم والضبط')+xcTd('g c','لجنة الرصد وإخراج النتائج','colspan="3"')+xcTd('g c','لجنة التحكم والضبط')+xcTd('g c','لجنة التصحيح والمراجعة','colspan="2"')+xcTd('g c','لجنة التحكم والضبط')+'</tr>'+
       '<tr style="height:calc(96px*var(--k))">'+xcTd('g c','الاستلام من لجنة التحكم والضبط')+rot('تصحيح')+rot('تدقيق')+xcTd('g c','الاستلام من لجنة التصحيح والمراجعة')+xcTd('g c','الاستلام من لجنة التحكم والضبط')+rot('رصد في نظام نور')+rot('طباعة الكشف')+xcTd('g c','الاستلام من لجنة الرصد وإخراج النتائج')+xcTd('g c','الاستلام من لجنة التحكم والضبط')+xcTd('g c','مطابقة الكشف مع أوراق الإجابة')+xcTd('g c','الاستلام النهائي والحفظ')+'</tr>';
-    const body = p.map(function(c){ return c.rows.map(function(r,i){ const y = c.di%2?' y':'', B = function(k){ return xcTd('c'+y, xcBox((r.done||{})[k],'')); };
-      return '<tr>'+(i?'':xcDayCell(c))+xcTd('v c'+y,esc(r.subject))+xcTd('v c'+y,esc(r.tCount))+xcTd(y,N(s.correction))+B('c1')+B('c2')+xcTd(y,N(s.control))+xcTd(y,N(s.recording))+B('c3')+B('c4')+xcTd(y,N(s.control))+xcTd(y,N(s.correction))+B('c5')+xcTd(y,N(s.control))+'</tr>'; }).join(''); }).join('');
+    const body = p.map(function(c){ const G = xcShCells(c.day, false); return c.rows.map(function(r,i){ const y = c.di%2?' y':'', C = function(n, i, w){ return xcTd(y, G('x:t'+i, r, w, 20, N(n))); }, B = function(k){ return xcTd('c'+y, xcBox((r.done||{})[k],'')); };
+      return '<tr>'+(i?'':xcDayCell(c))+xcTd('v c'+y,esc(r.subject))+xcTd('v c'+y,esc(r.tCount))+C(s.correction,0,72)+B('c1')+B('c2')+C(s.control,1,62)+C(s.recording,2,40)+B('c3')+B('c4')+C(s.control,3,62)+C(s.correction,4,40)+B('c5')+C(s.control,5,45)+'</tr>'; }).join(''); }).join('');
     return xcPage({ land:true, sig:false, title:'متابعة سير أوراق الإجابة', body:'<table class="xc-t sm xc-trk">'+xcCols([8.5,10,4,11.5,3,3,10.5,8.5,3.5,3.5,10.5,8.5,6,9])+'<tbody>'+head+body+'</tbody></table>',
       foot: pi===pages.length-1 ? ['يحفظ بملف أعمال الاختبارات'] : null, extra:'<div class="xc-tri"></div><div class="xc-num">'+(pi+1)+'</div>' });
   });
@@ -11155,7 +11210,8 @@ const XC_ALL = [
 ];
 function xcAllPages(){ return [].concat.apply([], XC_ALL.map(function(g){ return (XC.skip||{})[g[0]] ? [] : g[3](); })); }
 /* ---------- حفظ أعمال الاختبار: ملف واحد لكل ما أُنجز في يوم. للقراءة فقط، ولا يكتب في السجلات شيئًا ---------- */
-function xcFileDay(){ const l = xfDates(), t = dateToIso(new Date()); return l.indexOf(XC.fileDay)>-1 ? XC.fileDay : l.indexOf(t)>-1 ? t : l.filter(function(d){ return d<t; }).pop() || l[0] || ''; }
+function xcPastDay(){ const l = xfDates(), t = dateToIso(new Date()); return l.indexOf(t)>-1 ? t : l.filter(function(d){ return d<t; }).pop() || l[0] || ''; }
+function xcFileDay(){ return xfDates().indexOf(XC.fileDay)>-1 ? XC.fileDay : xcPastDay(); }
 function xcFilePledges(date){ const o = XC_PLEDGES.map(function(p){ return p.id; }); return XC.records.filter(function(r){ return r.kind==='pledge' && r.payload.date===date; }).sort(function(a,b){ return o.indexOf(a.payload.type)-o.indexOf(b.payload.type) || String(a.payload.seat||'').localeCompare(String(b.payload.seat||''),'en',{ numeric:true }); }); }
 /* العينة تتبع يوم اختبار مادتها ولو عُبئت في يوم آخر، وما لا مادة له في الجدول يتبع تاريخه */
 function xcFileSamples(date){
@@ -11395,7 +11451,7 @@ async function xcPullDaily(){
     const S = function(l){ return l.map(function(r){ return r.id+r.updated_at; }).sort().join(); };
     if (S(got)===S(X.records.filter(function(r){ return r.kind==='daily'; }))) return;
     X.records = got.concat(X.records.filter(function(r){ return r.kind!=='daily'; }));
-    if (X.tab==='receipt'){ xcRecDraw(); xcDraw(); }
+    if (X.tab==='receipt'){ xcRecDraw(); xcDraw(); } xcShDraw();
   } catch(e){ console.warn(e.message); } finally { X.pulling = false; }
 }
 setInterval(function(){ if (XC.tab==='receipt' && document.getElementById('xcRoot')) xcPullDaily(); }, 30000);
@@ -11554,7 +11610,7 @@ function xcSheetScreen(){
   return '<div class="xc-card"><div class="xc-btns" style="margin:0 0 12px">'+xcOutBtns('<button class="btn btn-ghost btn-sm" data-xc="fill">'+ic('zap')+' '+(rec?'تعبئة المعلم المستلم والعضو':'تعبئة عدد الأوراق من التقارير')+'</button>'+(rec?'':'<button class="btn btn-ghost btn-sm" data-xc="tvOpen">'+ic('monitor')+' عرض على التلفزيون</button>'))+'<span class="xc-hint">'+(rec?'الحضور والغياب يظهران من التقرير اليومي فور اكتماله، وما تكتبه بيدك يُقدَّم عليه، فإن مسحته عاد رقم التقرير.':'أسماء اللجان من صفحة الإعدادات، والعدد من التقرير اليومي. أشّر «استلام الأوراق» عند استلامها بعد انتهاء الاختبار.')+'</span></div>'+
     '<div class="xc-scroll"><table class="xc-ed"><thead><tr><th>اليوم</th><th>المادة</th>'+heads.map(function(h){ return '<th>'+h+'</th>'; }).join('')+'</tr></thead><tbody>'+b.days.map(function(d,i){ const A = rec ? xcRecAuto(d) : []; return d.rows.map(function(r,j){ const R = 'data-xb="days.'+i+'.rows.'+j+'.', num = function(k){ return '<td>'+xcInp(R+k+'"', r[k], 'inputmode="numeric"','n')+'</td>'; };
       return '<tr><td>'+(j?'':'<b>'+xcDay(d.date)+'</b><div class="xc-hint">'+xcHijri(d.date)+'</div>')+'</td><td'+(rec?' style="min-width:165px"':'')+'><b>'+esc(r.subject||'—')+'</b>'+(rec?'<div class="xc-hint" data-xrec="'+i+'.'+j+'">'+esc(xcRecHint(r, A[j]))+'</div>' : r.subject && !xcGot(r) && !xcOver(b, d, r) ? '<div class="xc-hint">'+(xcEndOf(b, r)!=null ? 'الاستلام بعد '+xcHm(xcEndOf(b, r)) : 'الاستلام بعد انتهاء الاختبار')+'</div>' : '')+'</td>'+(rec ? '<td>'+xcInp(R+'rPres"', r.rPres||A[j].pres, 'inputmode="numeric"','n')+'</td><td>'+xcInp(R+'rAbs"', r.rAbs||A[j].abs, 'inputmode="numeric"','n')+'</td>'+'<td>'+xcSelStaff(R+'rTeacher"', r.rTeacher, r.subject)+'</td><td>'+xcSelStaff(R+'rMember"', r.rMember||b.settings.control)+'</td>'+num('aPres')+num('aAbs')+'<td>'+xcSelStaff(R+'aTeacher"', r.aTeacher, r.subject)+'</td><td>'+xcSelStaff(R+'aMember"', r.aMember)+'</td><td style="min-width:170px">'+xcDateInp(R+'aDate"', r.aDate)+'</td>'
-        : num('tCount')+['c0','c1','c2','c3','c4','c5'].map(function(k,n){ return '<td><input type="checkbox" '+R+'done.'+k+'" aria-label="'+heads[n+1]+' — '+esc(r.subject)+'"'+((k==='c0' ? xcGot(r) : (r.done||{})[k])?' checked':'')+'></td>'; }).join(''))+'</tr>'; }).join(''); }).join('')+'</tbody></table></div></div>'+xcPreview();
+        : num('tCount')+['c0','c1','c2','c3','c4','c5'].map(function(k,n){ return '<td><input type="checkbox" '+R+'done.'+k+'" aria-label="'+heads[n+1]+' — '+esc(r.subject)+'"'+((k==='c0' ? xcGot(r) : (r.done||{})[k])?' checked':'')+'></td>'; }).join(''))+'</tr>'; }).join(''); }).join('')+'</tbody></table></div></div><div class="xc-card" id="xcSigns">'+xcShBox()+'</div>'+xcPreview();
 }
 function xcAllScreen(){
   const no = !XC.base.payload.days.length, n = xcAllPages().length;
@@ -12036,7 +12092,7 @@ function bindAdminControl(){
       const st = b.match(/^days\.(\d+)\.rows\.(\d+)\.done\.(c\d)$/); if (st){ const rw = XC.base.payload.days[st[1]].rows[st[2]]; (rw.doneAt = rw.doneAt||{})[st[3]] = val ? nowIso() : ''; }
       xcSaveBase();
     } else return;
-    const sb = document.getElementById('xcSigns'); if (sb) sb.innerHTML = XC.tab==='envelope' ? xcEnvBox(XC.base.payload.days[XC.day]) : XC.tab==='daily' ? xcDayBox(XC.form.payload) : xcSignBox(XC.form.payload);
+    const sb = document.getElementById('xcSigns'); if (XC.tab==='receipt' || XC.tab==='track') xcShDraw(); else if (sb) sb.innerHTML = XC.tab==='envelope' ? xcEnvBox(XC.base.payload.days[XC.day]) : XC.tab==='daily' ? xcDayBox(XC.form.payload) : xcSignBox(XC.form.payload);
     if (apart || (el.hasAttribute('data-re') && ev==='change')) xcRefresh();
     else { clearTimeout(XC.dt); XC.dt = setTimeout(xcDraw, 150); }
   };
@@ -12096,6 +12152,9 @@ function bindAdminControl(){
     else if (a==='edit'){ if (!xcLeave()) return; const r = XC.records.find(function(x){ return x.id===id; }); xcOpenRec(r); xcRefresh(); root.scrollIntoView({ behavior:'smooth' }); }
     else if (a==='del'){ if (!confirm('حذف هذا السجل نهائيًا؟')) return; el.disabled = true;
       try{ await xcRemove(id); XC.records = XC.records.filter(function(x){ return x.id!==id; }); if (XC.form.id===id) xcOpenForm(xcBlank(XC.tab, XC.tab==='daily' ? xcNearDay() : XC.form.payload.type)); xcRefresh(); toast('تم حذف السجل.'); }catch(err){ el.disabled = false; toast(arabicError(err)); } }
+    else if (a==='shDay'){ XC.shDay = el.getAttribute('data-d'); xcShDraw(); }
+    else if (a==='sign' && (XC.tab==='receipt' || XC.tab==='track')) xcShOpen(el.getAttribute('data-role'));
+    else if (a==='unsign' && (XC.tab==='receipt' || XC.tab==='track')){ if (!confirm('إزالة هذا التوقيع من مواد اليوم؟')) return; el.disabled = true; try{ await xcEnvStore(xcShDay(), el.getAttribute('data-role'), null); xcShDraw(); xcDraw(); toast('أُزيل التوقيع.'); }catch(err){ el.disabled = false; toast(arabicError(err)); } }
     else if (a==='sign' && XC.tab==='envelope') xcEnvSign(el.getAttribute('data-role'));
     else if (a==='unsign' && XC.tab==='envelope'){ if (!confirm('إزالة هذا التوقيع؟')) return; el.disabled = true; try{ await xcEnvStore(days[XC.day].date, el.getAttribute('data-role'), null); xcRefresh(); toast('أُزيل التوقيع.'); }catch(err){ el.disabled = false; toast(arabicError(err)); } }
     else if (a==='sign'){ if (XC.recSaving){ toast('لحظة، يجري الحفظ.'); return; } const k = el.getAttribute('data-role'); if (XC.tab==='daily') xcDaySign(k); else xcSignOpen(k); }
