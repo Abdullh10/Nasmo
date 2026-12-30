@@ -1165,6 +1165,8 @@ html.cr-open, html.cr-open body{ overflow:hidden; }
 .xc-lines > div > span{ background:#fff; }
 .xc-p{ line-height:2; } .xc-bx{ display:inline-block; position:relative; width:15px; height:15px; border:1.4px solid #000; vertical-align:-2px; margin-left:5px; } .xc-bx.on::after{ content:""; position:absolute; top:2px; left:2px; width:8.5px; height:8.5px; background:#000; }
 .xc-sig{ position:absolute; left:96px; bottom:148px; line-height:2; font-size:15.8px; text-align:right; } .xc-page.tall .xc-sig{ bottom:92px; line-height:1.7; }
+.xc-psg{ position:absolute; left:262px; bottom:190px; width:112px; height:66px; display:flex; align-items:center; justify-content:center; } .xc-psg img{ max-width:112px; max-height:66px; } .xc-page.tall .xc-psg{ bottom:98px; }
+.xc-psv{ background:#fff; border:1px solid var(--border,#ddd); border-radius:10px; padding:12px; width:max-content; max-width:100%; margin-bottom:8px; } .xc-psv img{ display:block; max-width:190px; max-height:90px; }
 .xc-foot{ position:absolute; right:84px; bottom:128px; font-size:11.9px; line-height:1.7; } .xc-page.tall .xc-foot{ bottom:98px; }
 .land .xc-foot{ right:80px; bottom:36px; font-size:12.6px; }
 .xc-rot{ position:relative; height:calc(92px*var(--k)); } .xc-rot > span{ position:absolute; top:50%; left:50%; width:110px; margin:-11px 0 0 -55px; line-height:22px; text-align:center; transform:rotate(-90deg); }
@@ -10620,6 +10622,34 @@ function xcLines(n, text, prefix){
   const rows = Math.max(n, text ? Math.ceil(((prefix||'').length+text.length)/88) + (text.match(/\n/g)||[]).length : 0);
   return '<div class="xc-lines">'+'<i></i>'.repeat(rows)+'<div>'+(prefix?'<span>'+prefix+' </span>':'')+(text?'<b>'+esc(text)+'</b>':'')+'</div></div>';
 }
+function xcPrName(){ const pr = XC.users.find(function(u){ return u.role==='principal'; }); return String(XC.base.payload.settings.principal || (pr&&pr.full_name) || '').trim(); }
+/* توقيع مدير المدرسة المرفوع من الإعدادات: يظهر على النموذج المعبأ وحده، لا على الفارغ. والتقارير اليومية يظهر عليها اعتماده من لوحة المتابعة.
+   يرتبط باسم المدير، فإن تغيّر الاسم لا يظهر */
+function xcPrSign(){ const g = XC.base.payload.settings.principalSign; return g && typeof g.img==='string' && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(g.img) && g.name===xcPrName() ? g.img : ''; }
+function xcPs(html, ok){ const v = ok && xcPrSign(); return v ? html.replace('<div class="xc-sig">', '<div class="xc-psg"><img alt="توقيع مدير المدرسة" src="'+v+'"></div><div class="xc-sig">') : html; }
+/* تحسين الجودة دون تغيير الشكل: تُكبَّر الصورة بتنعيم، ويُزال البياض، ويُستعاد لون الحبر عند الحواف، ثم تُقص الأطراف الفارغة */
+async function xcPrShrink(file){
+  const url = URL.createObjectURL(file), im = new Image();
+  try{ im.src = url; await im.decode(); const k = 1200/Math.max(im.naturalWidth, im.naturalHeight), c = document.createElement('canvas'), w = c.width = Math.round(im.naturalWidth*k), h = c.height = Math.round(im.naturalHeight*k), g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0,0,w,h); g.imageSmoothingQuality = 'high'; g.drawImage(im,0,0,w,h); const d = g.getImageData(0,0,w,h), a = d.data; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let i=0;i<a.length;i+=4){ const t = Math.min(1, Math.max(0, (228-(a[i]*.3+a[i+1]*.59+a[i+2]*.11))/62)), l = t*t*(3-2*t);
+      if (l>0) for (let n=0;n<3;n++) a[i+n] = Math.max(0, Math.min(255, Math.round((a[i+n]-255*(1-l))/l)));
+      a[i+3] = Math.round(l*255); if (l>.25){ const x = (i/4)%w, y = Math.floor(i/4/w); x0 = Math.min(x0,x); x1 = Math.max(x1,x); y0 = Math.min(y0,y); y1 = Math.max(y1,y); } }
+    if (x1-x0<60 || y1-y0<20) throw new Error(); g.putImageData(d,0,0); x0 = Math.max(0,x0-4); y0 = Math.max(0,y0-4); x1 = Math.min(w-1,x1+4); y1 = Math.min(h-1,y1+4);
+    const q = Math.min(1, 420/(x1-x0+1)), o = document.createElement('canvas'); o.width = Math.round((x1-x0+1)*q); o.height = Math.round((y1-y0+1)*q); const og = o.getContext('2d'); og.imageSmoothingQuality = 'high'; og.drawImage(c, x0, y0, x1-x0+1, y1-y0+1, 0, 0, o.width, o.height);
+    /* درجات أقل للون تُصغّر الملف دون فرق ظاهر، فلا يثقل الجدول على الجوالات */
+    const od = og.getImageData(0,0,o.width,o.height), b = od.data; for (let i=0;i<b.length;i+=4){ if (b[i+3]<10){ b[i] = b[i+1] = b[i+2] = b[i+3] = 0; continue; } for (let n=0;n<4;n++) b[i+n] = Math.min(255, Math.round(b[i+n]/(n<3?32:16))*(n<3?32:16)); } og.putImageData(od,0,0);
+    const out = o.toDataURL('image/png'); if (out.length>200000) throw new Error(); return out; }
+  catch(e){ throw new Error('تعذّرت قراءة التوقيع. ارفع صورة واضحة لتوقيع على ورقة بيضاء.'); }
+  finally{ URL.revokeObjectURL(url); }
+}
+function xcPrCard(){
+  const g = XC.base.payload.settings.principalSign, v = xcPrSign(), nm = xcPrName();
+  return '<div class="xc-card"><h3>توقيع مدير المدرسة</h3>'+(v ? '<div class="xc-psv"><img src="'+v+'" alt="توقيع مدير المدرسة"></div>' : '')+
+    (g && !v ? '<p class="xc-warn">التوقيع المرفوع باسم '+esc(g.name||'—')+'، واسم المدير الآن '+esc(nm||'غير مكتوب')+'، لذلك لا يظهر على النماذج. ارفع توقيع المدير الحالي.</p>' : '')+
+    '<p class="xc-hint">يظهر على التعهدات والمحاضر والعينة العشوائية ومحضر فتح المظاريف بعد تعبئتها، ولا يظهر على النسخ الفارغة. أما التقارير اليومية والملخص فيظهر عليها توقيع المدير أو الوكيل بعد الاعتماد من «متابعة الاختبارات».</p>'+
+    '<div class="xc-btns"><button class="btn btn-'+(v?'ghost':'primary')+' btn-sm" data-xc="prSign">'+ic('plus')+(g?' استبدال التوقيع':' رفع صورة التوقيع')+'</button>'+(g?'<button class="btn btn-ghost btn-sm" data-xc="prSignX">'+ic('x')+' إزالة</button>':'')+'<input type="file" id="xcPrFile" accept="image/*" hidden></div></div>';
+}
 function xcSig(){
   const s = XC.base.payload.settings, pr = XC.users.find(function(u){ return u.role==='principal'; });
   return '<div class="xc-sig">مدير '+esc(State.user.school)+'<br>ورئيس لجنة الاختبارات<br>'+esc(s.principal || (pr&&pr.full_name) || '')+'</div>';
@@ -11035,13 +11065,13 @@ function xcDailyNorm(p){
 function xcEnvelopePage(day){
   const s = XC.base.payload.settings, w = [5,19,8,13,27,17,11], groups = day.rows.length ? xcPeriods(day) : [{ t:XC_P1, rows:[{},{},{}] }]; let no = 0;
   const com = xcCommittee(day).filter(function(n,i){ return n || i<2; });
-  return xcPage({ title:'<span class="g">محضر فتح مظاريف الأسئلة</span>', sub:'اختبار نهاية '+xcTerm(), foot:['تفتح مظاريف الأسئلة قبل بدء الاختبار بـ ( 15 ) دقيقة'], body:
+  return xcPs(xcPage({ title:'<span class="g">محضر فتح مظاريف الأسئلة</span>', sub:'اختبار نهاية '+xcTerm(), foot:['تفتح مظاريف الأسئلة قبل بدء الاختبار بـ ( 15 ) دقيقة'], body:
     '<table class="xc-t thick hd">'+xcCols(w)+'<tbody><tr>'+xcTd('xc-p','إنه في يوم '+(xcDay(day.date)||'..............')+' الموافق : <b>'+xcDate(day.date)+'</b>، تم فتح مظاريف المواد المسجلة أدناه وقد وجدت المظاريف سليمة ومغلقة ومختومة بختم المدرسة.','colspan="7"')+'</tr>'+
       groups.map(function(g){ return '<tr>'+xcTd('b c',g.t,'colspan="7"')+'</tr>'+
         '<tr>'+['م','المادة','الوقت','الصف','اسم المعلم','التوقيع','ملاحظات'].map(function(t){ return xcTd('b c',t); }).join('')+'</tr>'+
         g.rows.map(function(r){ return '<tr>'+xcTd('b c','<b>'+(++no)+'</b>')+xcTd('v c',esc(r.subject))+xcTd('y c',esc(r.time)||':')+xcTd('c',esc(xcGrade(r.grade)))+xcTd('c',esc(r.teacher))+xcTd('c',r.subject?xcEnvHtml(day, xcEnvRole(r), 98):'')+xcTd('c',esc(r.note))+'</tr>'; }).join(''); }).join('')+'</tbody></table>'+
     xcTable('thick', [6,51,43], [xcTd('g c','م')+xcTd('g c','أعضاء اللجنة')+xcTd('g c','التوقيع')].concat(com.map(function(n,i){ return xcTd('g c','<b>'+(i+1)+'</b>')+xcTd('c',esc(n))+xcTd('c',xcEnvHtml(day,'m'+i)); })))+
-    '<div style="text-align:center">والله الموفق ،،،</div>' });
+    '<div style="text-align:center">والله الموفق ،،،</div>' }), !!day.date && day.rows.some(function(r){ return r.subject; }));
 }
 /* يجمع أيام الجدول في صفحات دون تقسيم اليوم الواحد ما أمكن */
 function xcChunkDays(max){
@@ -11083,7 +11113,7 @@ function xcTrackPages(){
       foot: pi===pages.length-1 ? ['يحفظ بملف أعمال الاختبارات'] : null, extra:'<div class="xc-tri"></div><div class="xc-num">'+(pi+1)+'</div>' });
   });
 }
-function xcRecPages(r){ const p = r.payload; return r.kind==='daily' ? xcDailyPages(p) : r.kind==='pledge' ? [xcPledgePage(p.type, p)].concat(xcPicPages(p)) : [xcSamplePage(p)]; }
+function xcRecPages(r){ const p = r.payload; return r.kind==='daily' ? xcDailyPages(p) : r.kind==='pledge' ? [xcPledgePage(p.type, p)].concat(xcPicPages(p)).map(function(h){ return xcPs(h, !xcLack(p).length); }) : [xcPs(xcSamplePage(p), !!(p.subject && p.grade))]; }
 function xcListPages(list){ return [].concat.apply([], list.map(xcRecPages)); }
 /* الملف الكامل بترتيب نماذج الكنترول: فارغة للتعبئة اليدوية، وما يخص الجدول واللجان معبأ */
 const XC_ALL = [
@@ -11402,7 +11432,7 @@ function xcSetupScreen(){
       (XC.seats ? '' : xcField('رئيس لجنة الإشراف والملاحظة (معد التقرير اليومي)', xcSelStaff(S('supervisor'), s.supervisor)))+xcField('عضو لجنة فتح المظاريف 1', xcSelStaff(S('committee1'), s.committee1))+xcField('عضو لجنة فتح المظاريف 2', xcSelStaff(S('committee2'), s.committee2))+xcField('عضو لجنة فتح المظاريف 3 (اختياري)', xcSelStaff(S('committee3'), s.committee3))+
       xcGrades().map(function(g){ return xcField((XC.seats?'مراقب ممر ':'مراقب لجان ')+xcGrade(g), xcSelStaff(S('monitors.'+g), (s.monitors||{})[g])); }).join('')+
     '</div></div>'+
-    xcSeatsCard()+
+    (State.user.role==='admin' ? xcPrCard() : '')+xcSeatsCard()+
     '<div class="xc-card"><h3>جدول الاختبارات <small>يُدخل مرة واحدة، ويُستخدم في فتح المظاريف والاستلام والمتابعة والتقرير اليومي</small></h3>'+
       b.days.map(function(d,i){ const K = 'data-xb="days.'+i+'.';
         return '<div class="xc-day"><div class="xc-day-h"><b>'+(xcDay(d.date)||'يوم '+(i+1))+'</b><div style="min-width:190px">'+xcDateInp(K+'date" data-re', d.date)+'</div><button class="btn btn-danger btn-sm" data-xc="delDay" data-i="'+i+'">حذف اليوم</button></div>'+
@@ -11838,6 +11868,8 @@ function bindAdminControl(){
     if (el.id==='xcAccUser' || el.id==='xcAccScope') return;
     if (el.id==='xcSeatsFile'){ const fl = el.files[0]; if (ev!=='change' || !fl) return; el.value = '';
       xcImportSeats(fl).then(function(ok){ if (ok){ xcRefresh(); toast('تم اعتماد كشف أرقام الجلوس ✓'); } }).catch(function(e2){ toast(arabicError(e2)); }); return; }
+    if (el.id==='xcPrFile'){ const fl = el.files[0]; if (ev!=='change' || !fl) return; el.value = ''; const X = XC, nm = xcPrName(); if (!nm){ toast('اكتب اسم مدير المدرسة أولاً.'); return; }
+      xcPrShrink(fl).then(function(v){ if (XC!==X) return; X.base.payload.settings.principalSign = { img:v, name:nm }; xcSaveBase(); xcRefresh(); toast('أُضيف توقيع مدير المدرسة إلى النماذج المعبأة.'); }).catch(function(e2){ toast(e2.message); }); return; }
     if (el.hasAttribute('data-xwingof')){ if (ev!=='change') return; const h = el.getAttribute('data-xwingof'), w = XC.seats.payload.wings = XC.seats.payload.wings||{}; if (el.value) w[h] = el.value; else delete w[h]; XC.hallsOpen = true; xcRefresh(); xcSaveNote('جارٍ الحفظ...');
       xcStore(XC.seats).then(function(){ xcSaveNote('تم الحفظ ✓'); }).catch(function(e2){ xcSaveNote('لم يُحفظ آخر تعديل'); toast(arabicError(e2)); }); return; }
     if (el.hasAttribute('data-xwing')){ if (!xcLeave()){ el.value = XC.form.payload.wing; return; } XC.wing = el.value; xcOpenDaily(XC.form.payload.date); xcRefresh(); return; }
@@ -11976,6 +12008,8 @@ function bindAdminControl(){
       if (X.saveAgain && XC===X && X.form===form && X.dirty){ const bt = document.querySelector('#xcRoot [data-xc="save"]'); if (bt) bt.click(); } }
     else if (a==='paper'){ const p = XC.form.payload, k = el.getAttribute('data-role'), m = p.paper = p.paper||{}; if (m[k]) delete m[k]; else m[k] = true; XC.dirty = true; xcRefresh(); toast('اضغط «حفظ» لتثبيت ذلك.'); }
     else if (a==='pend'){ XC.pend = !XC.pend; document.getElementById('xcList').innerHTML = xcList(); }
+    else if (a==='prSign') document.getElementById('xcPrFile').click();
+    else if (a==='prSignX'){ if (!confirm('إزالة توقيع مدير المدرسة من النماذج؟')) return; delete XC.base.payload.settings.principalSign; xcSaveBase(); xcRefresh(); toast('أُزيل التوقيع من النماذج.'); }
     else if (a==='cam' || a==='pic') document.getElementById(a==='cam'?'xcCam':'xcPic').click();
     else if (a==='picDel'){ if (!confirm('حذف هذه الصورة من التعهد؟')) return; const p = XC.form.payload; p.photos = xcPicIds(p).filter(function(x){ return x!==id; }); XC.dirty = true; xcPicDraw(); xcDraw(); }
     else if (a==='picUp'){ const X = XC, run = xcPicSend(X, X.form, id); xcPicDraw(); run.catch(function(err){ toast(arabicError(err)); }).then(function(){ if (XC===X) xcPicDraw(); }); }
