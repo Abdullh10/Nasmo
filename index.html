@@ -1077,11 +1077,14 @@ html.cr-open, html.cr-open body{ overflow:hidden; }
 .xc-sgm{ position:fixed; inset:0; z-index:99999; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); background:var(--bg); padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
 .xc-sgv{ overflow:auto; -webkit-overflow-scrolling:touch; background:#6B7785; padding:8px; } .xc-sgv .xc-w{ margin:0 auto; } .xc-sgp{ display:grid; grid-template-rows:auto minmax(0,1fr) auto auto; gap:10px; padding:18px; min-height:0; } .xc-sgp b{ font-size:18px; } .xc-sgp p{ margin:4px 0 0; font-size:14px; color:var(--muted); } .xc-sgp .xc-sge{ color:var(--danger); font-weight:700; min-height:1.5em; margin:0; }
 .xc-sgc{ position:relative; max-height:380px; min-height:0; background:#fff; border:2px dashed #7C8CA0; border-radius:12px; overflow:hidden; } .xc-sgc canvas{ position:absolute; inset:0; width:100%; height:100%; touch-action:none; -webkit-user-select:none; user-select:none; cursor:crosshair; } .xc-sgc span{ position:absolute; inset:0; display:grid; place-items:center; color:#5B6B80; font-size:20px; pointer-events:none; } .xc-sgc span[hidden]{ display:none; } .xc-sgp .xc-btns{ margin:0; } .xc-sgp .btn{ min-height:46px; }
+.xc-sgc img{ position:absolute; inset:0; margin:auto; max-width:88%; max-height:84%; } .xc-sgc img[hidden]{ display:none; } .xc-sgu{ align-items:center; } .xc-sgu>span{ color:#5B6B80; }
 .xc-sgn{ display:flex; align-items:center; gap:10px; } .xc-sgn>div{ flex:1; min-width:0; } .xc-sgz{ display:none; flex:none; }
 @media (orientation:portrait){ .xc-sgm{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1.1fr) minmax(0,1fr); } .xc-sgp{ padding:12px 14px; gap:6px; } }
+@media (orientation:portrait) and (max-width:600px){ .xc-sgm.pic{ grid-template-rows:minmax(0,.85fr) minmax(0,1.15fr); } }
 /* الجوال: مربع توقيع أكبر، وزر لتكبير نص الورقة، وأزرار تناسب الإصبع */
 @media (max-width:600px), (max-height:500px){ .xc-sgz{ display:inline-flex; } .xc-sgm .btn,#xcRoot .btn{ min-height:42px; } }
 @media (max-width:600px) and (orientation:portrait){ .xc-sgm{ grid-template-rows:minmax(0,1fr) minmax(0,1.15fr); } }
+@media (max-height:500px) and (orientation:landscape){ .xc-sgm .btn{ min-height:38px; padding-block:4px; } }
 @media (max-height:500px) and (orientation:landscape){ .xc-sgm{ grid-template-columns:minmax(0,.8fr) minmax(0,1fr); padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); } .xc-sgp{ padding:8px 12px; gap:4px; } .xc-sgp b{ font-size:15px; } .xc-sgp p:not(.xc-sge){ display:none; } .xc-sgp .xc-sge{ min-height:0; font-size:13px; } }
 /* شاشة المتابعة: كل المقاسات من --u (‏1/160 من العرض) */
 .xc-tvbox{ position:relative; width:100%; padding-top:56.25%; border:1px solid var(--border); border-radius:12px; overflow:hidden; } .xc-tvbox>.xc-tv{ position:absolute; inset:0; }
@@ -10627,7 +10630,7 @@ function xcPrName(){ const pr = XC.users.find(function(u){ return u.role==='prin
 /* توقيع مدير المدرسة المرفوع من الإعدادات: يظهر على النموذج المعبأ وحده، لا على الفارغ.
    يرتبط باسم المدير، فإن تغيّر الاسم لا يظهر */
 function xcPrSign(){ const g = XC.base.payload.settings.principalSign; return g && typeof g.img==='string' && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(g.img) && g.name===xcPrName() ? g.img : ''; }
-function xcPs(html, ok, alt){ const v = ok && (xcPrSign() || alt); return v ? html.replace(/<div class="xc-sig">(.*?)<br>(.*?)<br>/, function(m, a, b){ return '<div class="xc-sig ps">'+a+'<br>'+b+'<div class="xc-psg"><img alt="توقيع مدير المدرسة" src="'+v+'"></div>'; }) : html; }
+function xcPs(html, ok, alt, first){ const v = ok && ((first && alt) || xcPrSign() || alt); return v ? html.replace(/<div class="xc-sig">(.*?)<br>(.*?)<br>/, function(m, a, b){ return '<div class="xc-sig ps">'+a+'<br>'+b+'<div class="xc-psg"><img alt="توقيع مدير المدرسة" src="'+v+'"></div>'; }) : html; }
 /* تحسين الجودة دون تغيير الشكل: تُكبَّر الصورة بتنعيم، ويُزال البياض، ويُستعاد لون الحبر عند الحواف، ثم تُقص الأطراف الفارغة */
 async function xcPrShrink(file){
   const url = URL.createObjectURL(file), im = new Image();
@@ -10793,8 +10796,11 @@ function xcSignStroke(ctx, pts, x0, y0, k){
 function xcSignPen(ctx, w){ ctx.strokeStyle = '#12307F'; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round'; }
 /* صورة التوقيع مقصوصة على حدوده وبمقاس خانته، فلا يغيّر توزيع الصفحة */
 const _xcSignImg = {};
+/* توقيع مرفوع صورةً عند الاعتماد: [الصورة، العرض، الارتفاع] بدل خطوط الرسم */
+function xcSignPic(g){ const s = g && Array.isArray(g.s) ? g.s : []; return typeof s[0]==='string' && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(s[0]) && s[1]>0 && s[2]>0 ? { src:s[0], w:+s[1], h:+s[2] } : null; }
 function xcSignImg(g, max, maxH){
   max = max||156; maxH = maxH||36;
+  const pic = xcSignPic(g); if (pic){ const q = Math.min(max/pic.w, maxH*1.2/pic.h, 1); return { src:pic.src, w:Math.round(pic.w*q), h:Math.round(pic.h*q) }; }
   const st = g.s.map(function(l){ return (Array.isArray(l)?l:[]).map(Number).filter(isFinite); }).filter(function(l){ return l.length>1 && l.length%2===0; }); if (!st.length) return null;
   const id = max+'x'+maxH+JSON.stringify(st); if (_xcSignImg[id]) return _xcSignImg[id];
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; st.forEach(function(l){ for (let i=0;i<l.length;i+=2){ x0 = Math.min(x0,l[i]); x1 = Math.max(x1,l[i]); y0 = Math.min(y0,l[i+1]); y1 = Math.max(y1,l[i+1]); } });
@@ -10888,13 +10894,20 @@ function xcDaySign(role){
 /* لوح التوقيع: o.page الورقة المعروضة، وo.done يستلم الخطوط (وإن تعذّر الحفظ يبقى اللوح مفتوحًا بالتوقيع) */
 function xcSignPad(o){
   if (XC_SG) xcSignClose();
-  const el = document.createElement('div'); el.className = 'xc-sgm'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','توقيع '+o.who);
+  const el = document.createElement('div'); el.className = 'xc-sgm'+(o.pic?' pic':''); el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label','توقيع '+o.who);
   el.innerHTML = '<div class="xc-sgv" tabindex="0" aria-label="'+o.view+'"><div></div></div><div class="xc-sgp"><div class="xc-sgn"><div><b>توقيع '+esc(o.who)+': '+esc(o.name)+'</b><p>'+o.hint+'</p></div><button type="button" class="btn btn-ghost btn-sm xc-sgz" data-s="zoom">'+ic('search')+' <span>تكبير النص</span></button></div>'+
-    '<div class="xc-sgc"><canvas></canvas><span>وقّع هنا</span></div><p class="xc-sge" role="alert"></p><div class="xc-btns"><button class="btn btn-primary" data-s="ok">'+ic('check')+' اعتماد التوقيع</button><button class="btn btn-ghost" data-s="clear">مسح</button><button class="btn btn-ghost" data-s="no">إلغاء</button></div></div>';
+    '<div class="xc-sgc"><canvas></canvas><span>وقّع هنا</span>'+(o.pic?'<img alt="صورة التوقيع" hidden>':'')+'</div>'+(o.pic?'<div class="xc-btns xc-sgu"><span>أو</span><button type="button" class="btn btn-ghost btn-sm" data-s="pic">'+ic('plus')+' رفع صورة التوقيع</button>'+(o.last?'<button type="button" class="btn btn-ghost btn-sm" data-s="last">'+ic('check')+' استخدام صورتي السابقة</button>':'')+'<input type="file" accept="image/*" hidden></div>':'')+'<p class="xc-sge" role="alert"></p><div class="xc-btns"><button class="btn btn-primary" data-s="ok">'+ic('check')+' اعتماد التوقيع</button><button class="btn btn-ghost" data-s="clear">مسح</button><button class="btn btn-ghost" data-s="no">إلغاء</button></div></div>';
   document.body.appendChild(el); document.documentElement.classList.add('xc-tv-on');
   const view = el.querySelector('.xc-sgv'), host = view.firstChild, cv = el.querySelector('canvas'), ctx = cv.getContext('2d'), hint = el.querySelector('.xc-sgc span'), err = el.querySelector('.xc-sge'), S = XC_SG = { el:el };
-  let L = [], cur = null, pid = null, W = 0, H = 0, big = false;
-  const paint = function(){ const z = Math.max(2, window.devicePixelRatio||1); ctx.setTransform(z,0,0,z,0,0); ctx.clearRect(0,0,W,H); xcSignPen(ctx, 2.8); L.forEach(function(l){ xcSignStroke(ctx, l, 0, 0, 1); }); hint.hidden = !!L.length; };
+  let L = [], cur = null, pid = null, W = 0, H = 0, big = false, pic = null;
+  const im = el.querySelector('.xc-sgc img'), file = el.querySelector('input[type="file"]');
+  const setPic = function(v){ pic = v; L = []; cur = null; if (im){ im.hidden = !v; if (v) im.src = v[0]; else im.removeAttribute('src'); cv.style.visibility = v ? 'hidden' : ''; } err.textContent = ''; paint(); };
+  if (file) file.addEventListener('change', async function(){
+    const f = file.files[0]; file.value = ''; if (!f) return; err.textContent = 'جارٍ تجهيز الصورة…';
+    try{ const src = await xcPrShrink(f), t = new Image(); t.src = src; await t.decode(); if (src.length>190000) throw new Error('الصورة كبيرة. قصّها حول التوقيع ثم ارفعها.'); if (XC_SG===S) setPic([src, t.naturalWidth, t.naturalHeight]); }
+    catch(x){ err.textContent = x.message; }
+  });
+  const paint = function(){ const z = Math.max(2, window.devicePixelRatio||1); ctx.setTransform(z,0,0,z,0,0); ctx.clearRect(0,0,W,H); xcSignPen(ctx, 2.8); L.forEach(function(l){ xcSignStroke(ctx, l, 0, 0, 1); }); hint.hidden = !!L.length || !!pic; };
   /* في الجوال تُخفى هوامش الورقة ليكبر النص، وعند التكبير يُعرض بحجمه ويُسحب بالإصبع */
   const show = function(){
     const vw = view.clientWidth, small = vw<600;
@@ -10921,12 +10934,14 @@ function xcSignPad(o){
     const b = e.target.closest('[data-s]'), a = b && b.getAttribute('data-s'); if (!a) return;
     if (a==='no'){ xcSignClose(); return; }
     if (a==='zoom'){ big = !big; b.querySelector('span').textContent = big ? 'تصغير النص' : 'تكبير النص'; show(); return; }
-    if (a==='clear'){ L = []; cur = null; err.textContent = ''; paint(); return; }
+    if (a==='clear'){ setPic(null); return; }
+    if (a==='pic'){ file.click(); return; }
+    if (a==='last'){ setPic(o.last); return; }
     let len = 0, n = 0; L.forEach(function(l){ n += l.length; for (let i=2;i<l.length;i+=2) len += Math.hypot(l[i]-l[i-2], l[i+1]-l[i-1]); });
-    if (len<60){ err.textContent = L.length ? 'التوقيع قصير جدًا. وقّع مرة أخرى.' : 'لا يوجد توقيع. وقّع داخل المربع أولًا.'; return; }
+    if (!pic && len<60){ err.textContent = L.length ? 'التوقيع قصير جدًا. وقّع مرة أخرى.' : 'لا يوجد توقيع. '+(o.pic?'وقّع داخل المربع أو ارفع صورة التوقيع.':'وقّع داخل المربع أولًا.'); return; }
     if (n>12000){ err.textContent = 'التوقيع طويل جدًا. امسحه ووقّع مرة أخرى.'; return; }
     b.disabled = true; err.textContent = '';
-    Promise.resolve().then(function(){ return o.done(L); }).then(function(){ if (XC_SG===S) xcSignClose(); }, function(x){ b.disabled = false; err.textContent = 'لم يُحفظ التوقيع: '+String(arabicError(x)).replace(/[.\s]+$/,'')+'. اضغط «اعتماد التوقيع» مرة أخرى.'; });
+    Promise.resolve().then(function(){ return o.done(pic || L); }).then(function(){ if (XC_SG===S) xcSignClose(); }, function(x){ b.disabled = false; err.textContent = 'لم يُحفظ التوقيع: '+String(arabicError(x)).replace(/[.\s]+$/,'')+'. اضغط «اعتماد التوقيع» مرة أخرى.'; });
   });
   window.addEventListener('resize', S.size); document.addEventListener('keydown', S.key); S.size(); el.querySelector('[data-s="no"]').focus({ preventScroll:true });
 }
@@ -11116,7 +11131,7 @@ function xcTrackPages(){
 }
 /* التقرير اليومي: توقيع المدير فوق اسمه بعد اكتمال التقرير، سواء اعتمده بنفسه أو لم يُعتمد بعد؛ فإن اعتمده الوكيل يظهر توقيع الوكيل وحده */
 function xcDailyDone(d0){ const d = xcDailyNorm(d0); return !!d.rows.length && d.rows.every(function(x){ return x.absent!=='' && x.absent!=null; }) && XC_CHECKS.every(function(c){ return !!((d.checks||{})[c[0]]||{}).v; }); }
-function xcPrTop(pages, p, ok){ const d = p && xcDailyNorm(p), a = d && d.date ? xfApproval(d.date) : null, g = xfCovers(a, d||{}) ? a.payload.sign : null; if (!ok || (g && g.role==='vice_principal')) return pages; const m = g && !xcPrSign() ? xcSignImg(g, 170, 40) : null; return pages.map(function(h){ return xcPs(h, true, m && m.src); }); }
+function xcPrTop(pages, p, ok){ const d = p && xcDailyNorm(p), a = d && d.date ? xfApproval(d.date) : null, g = xfCovers(a, d||{}) ? a.payload.sign : null; if (!ok || (g && g.role==='vice_principal')) return pages; const own = xcSignPic(g), m = g && !own && !xcPrSign() ? xcSignImg(g, 170, 40) : own; return pages.map(function(h){ return xcPs(h, true, m && m.src, !!own); }); }
 function xcDayOut(p){ return xcPrTop(xcDailyPages(p), p, xcDailyDone(p)); }
 function xcRecPages(r){ const p = r.payload; return r.kind==='daily' ? xcDayOut(p) : r.kind==='pledge' ? [xcPledgePage(p.type, p)].concat(xcPicPages(p)).map(function(h){ return xcPs(h, !xcLack(p).length); }) : [xcPs(xcSamplePage(p), !!(p.subject && p.grade))]; }
 function xcListPages(list){ return [].concat.apply([], list.map(xcRecPages)); }
@@ -11796,7 +11811,8 @@ document.addEventListener('click', async function(e){
   else if (a==='env') xfView('محضر فتح المظاريف — '+when, [xcEnvelopePage(d.day)]);
   else if (a==='approve' && d.full && isPrincipal(State.user)){
     const keys = {}, reps = d.reps.map(function(r){ keys[r.w||'-'] = xcDayKey(r.p); return r.p; }), vice = State.user.role==='vice_principal', no = d.reps.filter(function(r){ return !r.sp || !r.sc; }).length;
-    xcSignPad({ who:vice?'الوكيل عن مدير المدرسة':'مدير المدرسة', name:State.user.full_name, view:'تقارير اليوم', hint:'راجع التقارير ('+reps.length+')، ثم وقّع. يظهر توقيعك عليها كلها.'+(no?' بعضها ينقصه توقيع المراقب أو لجنة التحكم والضبط.':''),
+    const old = XC.records.filter(function(r){ const g = r.kind==='approval' && r.payload.sign; return g && g.by===State.user.id && xcSignPic(g); }).sort(function(x,y){ return x.payload.sign.at<y.payload.sign.at?1:-1; })[0];
+    xcSignPad({ pic:true, last:old ? old.payload.sign.s : null, who:vice?'الوكيل عن مدير المدرسة':'مدير المدرسة', name:State.user.full_name, view:'تقارير اليوم', hint:'راجع التقارير ('+reps.length+')، ثم وقّع أو ارفع صورة توقيعك. يظهر توقيعك عليها كلها.'+(no?' بعضها ينقصه توقيع المراقب أو لجنة التحكم والضبط.':''),
       page:function(){ return reps.map(function(p){ return xcDailyPages(p).join(''); }).join(''); }, done:async function(L){ await xfStore(date, L, keys); toast('تم اعتماد تقارير اليوم ✓'); } });
   }
   else if (a==='cancel'){ if (!confirm('إلغاء اعتماد تقارير هذا اليوم؟ سيختفي التوقيع منها.')) return; el.disabled = true; try{ await xfStore(date, null, {}); toast('أُلغي الاعتماد.'); }catch(x){ el.disabled = false; toast(arabicError(x)); } }
