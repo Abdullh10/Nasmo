@@ -1165,7 +1165,8 @@ html.cr-open, html.cr-open body{ overflow:hidden; }
 .xc-lines > div > span{ background:#fff; }
 .xc-p{ line-height:2; } .xc-bx{ display:inline-block; position:relative; width:15px; height:15px; border:1.4px solid #000; vertical-align:-2px; margin-left:5px; } .xc-bx.on::after{ content:""; position:absolute; top:2px; left:2px; width:8.5px; height:8.5px; background:#000; }
 .xc-sig{ position:absolute; left:96px; bottom:148px; line-height:2; font-size:15.8px; text-align:right; } .xc-page.tall .xc-sig{ bottom:92px; line-height:1.7; }
-.xc-sig.ps{ text-align:center; line-height:1.55; } .xc-page.tall .xc-sig.ps{ line-height:1.5; } .xc-psg{ height:44px; position:relative; } .xc-psg img{ position:absolute; left:50%; top:50%; max-width:118px; max-height:72px; transform:translate(-50%,-50%); }
+.xc-sig.ps{ text-align:center; line-height:1.55; } .xc-page.tall .xc-sig.ps{ line-height:1.5; } .xc-page.dly .xc-sig.ps{ line-height:1.35; } .xc-page.dly .xc-psg{ height:30px; } .xc-page.dly .xc-psg img{ max-height:58px; }
+.xc-psg{ height:44px; position:relative; } .xc-psg img{ position:absolute; left:50%; top:50%; max-width:118px; max-height:72px; transform:translate(-50%,-50%); }
 .xc-psv{ background:#fff; border:1px solid var(--border,#ddd); border-radius:10px; padding:12px; width:max-content; max-width:100%; margin-bottom:8px; } .xc-psv img{ display:block; max-width:190px; max-height:90px; }
 .xc-foot{ position:absolute; right:84px; bottom:128px; font-size:11.9px; line-height:1.7; } .xc-page.tall .xc-foot{ bottom:98px; }
 .land .xc-foot{ right:80px; bottom:36px; font-size:12.6px; }
@@ -10623,7 +10624,7 @@ function xcLines(n, text, prefix){
   return '<div class="xc-lines">'+'<i></i>'.repeat(rows)+'<div>'+(prefix?'<span>'+prefix+' </span>':'')+(text?'<b>'+esc(text)+'</b>':'')+'</div></div>';
 }
 function xcPrName(){ const pr = XC.users.find(function(u){ return u.role==='principal'; }); return String(XC.base.payload.settings.principal || (pr&&pr.full_name) || '').trim(); }
-/* توقيع مدير المدرسة المرفوع من الإعدادات: يظهر على النموذج المعبأ وحده، لا على الفارغ. والتقارير اليومية يظهر عليها اعتماده من لوحة المتابعة.
+/* توقيع مدير المدرسة المرفوع من الإعدادات: يظهر على النموذج المعبأ وحده، لا على الفارغ.
    يرتبط باسم المدير، فإن تغيّر الاسم لا يظهر */
 function xcPrSign(){ const g = XC.base.payload.settings.principalSign; return g && typeof g.img==='string' && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(g.img) && g.name===xcPrName() ? g.img : ''; }
 function xcPs(html, ok){ const v = ok && xcPrSign(); return v ? html.replace(/<div class="xc-sig">(.*?)<br>(.*?)<br>/, function(m, a, b){ return '<div class="xc-sig ps">'+a+'<br>'+b+'<div class="xc-psg"><img alt="توقيع مدير المدرسة" src="'+v+'"></div>'; }) : html; }
@@ -10647,7 +10648,7 @@ function xcPrCard(){
   const g = XC.base.payload.settings.principalSign, v = xcPrSign(), nm = xcPrName();
   return '<div class="xc-card"><h3>توقيع مدير المدرسة</h3>'+(v ? '<div class="xc-psv"><img src="'+v+'" alt="توقيع مدير المدرسة"></div>' : '')+
     (g && !v ? '<p class="xc-warn">التوقيع المرفوع باسم '+esc(g.name||'—')+'، واسم المدير الآن '+esc(nm||'غير مكتوب')+'، لذلك لا يظهر على النماذج. ارفع توقيع المدير الحالي.</p>' : '')+
-    '<p class="xc-hint">يظهر على التعهدات والمحاضر والعينة العشوائية ومحضر فتح المظاريف بعد تعبئتها، ولا يظهر على النسخ الفارغة. أما التقارير اليومية والملخص فيظهر عليها توقيع المدير أو الوكيل بعد الاعتماد من «متابعة الاختبارات».</p>'+
+    '<p class="xc-hint">يظهر على التعهدات والمحاضر والعينة العشوائية ومحضر فتح المظاريف والتقرير اليومي بعد تعبئتها، ولا يظهر على النسخ الفارغة. وإذا اعتُمد التقرير اليومي من «متابعة الاختبارات» يظهر عليه توقيع من اعتمده بدلًا منه.</p>'+
     '<div class="xc-btns"><button class="btn btn-'+(v?'ghost':'primary')+' btn-sm" data-xc="prSign">'+ic('plus')+(g?' استبدال التوقيع':' رفع صورة التوقيع')+'</button>'+(g?'<button class="btn btn-ghost btn-sm" data-xc="prSignX">'+ic('x')+' إزالة</button>':'')+'<input type="file" id="xcPrFile" accept="image/*" hidden></div></div>';
 }
 function xcSig(){
@@ -11030,7 +11031,7 @@ function xcDailyPages(d0){
     table([50,50], '<tr>'+xcTd('xc-sec','رابعًا: أبرز الملاحظات')+xcTd('xc-sec','خامسًا: المطلوب قبل الاختبار القادم')+'</tr><tr>'+[d.notes,d.next].map(function(t){ return xcTd('top',esc(t),'style="height:calc(62px*var(--k));white-space:pre-wrap"'); }).join('')+'</tr>')+
     (own ? table([50,50], '<tr>'+H(['مراقب الممر'+(d.wing?' — '+esc(xcGrade(d.wing)):'')+' (معد التقرير)','لجنة التحكم والضبط'])+'</tr><tr>'+xcTd('v c',esc(d.preparer))+xcTd('v c',esc(d.ctl))+'</tr><tr>'+sg.map(function(t){ return xcTd('','التوقيع:'+t,'style="height:calc(36px*var(--k))"'); }).join('')+'</tr>') :
     table(mon.map(function(){ return sw; }).concat([sw]), '<tr>'+H(mon.map(function(g){ return (XC.seats?'مراقب ممر ':'مراقب لجان ')+esc(xcGrade(g)); }).concat(['معد التقرير']))+'</tr><tr>'+mon.map(function(g){ return d.monitors[g]; }).concat([d.preparer]).map(function(n){ return xcTd('v c',esc(n)); }).join('')+'</tr><tr>'+mon.concat(['']).map(function(){ return xcTd('','التوقيع:','style="height:calc(36px*var(--k))"'); }).join('')+'</tr>')), extra:xfStamp(d) })];
-  if (many) for (let i=0;i<cases.length;i+=20) out.push(xcPage({ tall:true, title:'كشف حالات الطلاب المرفق بالتقرير اليومي', sub:'اختبار نهاية '+xcTerm(), body: head+table(CW, CH+cases.slice(i,i+20).map(function(c,k){ return caseRow(c,i+k); }).join('')) }));
+  if (many) for (let i=0;i<cases.length;i+=16) out.push(xcPage({ tall:true, title:'كشف حالات الطلاب المرفق بالتقرير اليومي', sub:'اختبار نهاية '+xcTerm(), body: head+table(CW, CH+cases.slice(i,i+16).map(function(c,k){ return caseRow(c,i+k); }).join('')) }));
   return out;
 }
 function xcHallsText(){ const h = xcHalls(), n = h.filter(function(x){ return +xcHallNo(x); }).length; return h.length ? n+(h.length>n?' ولجنة خاصة':'') : ''; }
@@ -11113,7 +11114,9 @@ function xcTrackPages(){
       foot: pi===pages.length-1 ? ['يحفظ بملف أعمال الاختبارات'] : null, extra:'<div class="xc-tri"></div><div class="xc-num">'+(pi+1)+'</div>' });
   });
 }
-function xcRecPages(r){ const p = r.payload; return r.kind==='daily' ? xcDailyPages(p) : r.kind==='pledge' ? [xcPledgePage(p.type, p)].concat(xcPicPages(p)).map(function(h){ return xcPs(h, !xcLack(p).length); }) : [xcPs(xcSamplePage(p), !!(p.subject && p.grade))]; }
+/* التقرير اليومي: توقيع المدير بعد اكتمال التقرير، ما لم يُعتمد من لوحة المتابعة فيظهر توقيع من اعتمده وحده */
+function xcDailyDone(d0){ const d = xcDailyNorm(d0); return !!d.rows.length && d.rows.every(function(x){ return x.absent!=='' && x.absent!=null; }) && XC_CHECKS.every(function(c){ return !!((d.checks||{})[c[0]]||{}).v; }); }
+function xcRecPages(r){ const p = r.payload; return r.kind==='daily' ? xcDailyPages(p).map(function(h,i){ return xcPs(h, !i && xcDailyDone(p) && !(p.date && xfStamp(xcDailyNorm(p)))); }) : r.kind==='pledge' ? [xcPledgePage(p.type, p)].concat(xcPicPages(p)).map(function(h){ return xcPs(h, !xcLack(p).length); }) : [xcPs(xcSamplePage(p), !!(p.subject && p.grade))]; }
 function xcListPages(list){ return [].concat.apply([], list.map(xcRecPages)); }
 /* الملف الكامل بترتيب نماذج الكنترول: فارغة للتعبئة اليدوية، وما يخص الجدول واللجان معبأ */
 const XC_ALL = [
